@@ -1,0 +1,2098 @@
+{
+ "version": 2,
+ "name": "Principale 8 — prises GrandOrgue réelles (24 bits stéréo)",
+ "license": "Giubiasco sample set — préciser la licence auprès de l'auteur",
+ "sampleRate": 48000,
+ "settings": {
+  "maxTransposeSemitones": 6,
+  "defaultRank": "principale-8",
+  "midiOffset": 0
+ },
+ "notes": {
+  "45": {
+   "midi": 45,
+   "frequency": 110.0,
+   "name": "la2",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m045/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m045/a0/hold.wav",
+     "release": "samples/processed/principale-8/m045/r0/release.wav",
+     "holdLoop": {
+      "start": 1.9049583,
+      "end": 5.7829167
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m045/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m045/a0/hold.wav",
+     "release": "samples/processed/principale-8/m045/r1/release.wav",
+     "holdLoop": {
+      "start": 1.9049583,
+      "end": 5.7829167
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.152
+    },
+    {
+     "attack": "samples/processed/principale-8/m045/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m045/a0/hold.wav",
+     "release": "samples/processed/principale-8/m045/r2/release.wav",
+     "holdLoop": {
+      "start": 1.9049583,
+      "end": 5.7829167
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.432
+    },
+    {
+     "attack": "samples/processed/principale-8/m045/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m045/a0/hold.wav",
+     "release": "samples/processed/principale-8/m045/r3/release.wav",
+     "holdLoop": {
+      "start": 1.9049583,
+      "end": 5.7829167
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.499
+    }
+   ]
+  },
+  "46": {
+   "midi": 46,
+   "frequency": 116.54,
+   "name": "la#2",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m046/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m046/a0/hold.wav",
+     "release": "samples/processed/principale-8/m046/r0/release.wav",
+     "holdLoop": {
+      "start": 2.308875,
+      "end": 6.3765208
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m046/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m046/a0/hold.wav",
+     "release": "samples/processed/principale-8/m046/r1/release.wav",
+     "holdLoop": {
+      "start": 2.308875,
+      "end": 6.3765208
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.201
+    },
+    {
+     "attack": "samples/processed/principale-8/m046/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m046/a0/hold.wav",
+     "release": "samples/processed/principale-8/m046/r2/release.wav",
+     "holdLoop": {
+      "start": 2.308875,
+      "end": 6.3765208
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.403
+    },
+    {
+     "attack": "samples/processed/principale-8/m046/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m046/a0/hold.wav",
+     "release": "samples/processed/principale-8/m046/r3/release.wav",
+     "holdLoop": {
+      "start": 2.308875,
+      "end": 6.3765208
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.566
+    }
+   ]
+  },
+  "47": {
+   "midi": 47,
+   "frequency": 123.47,
+   "name": "si2",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m047/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m047/a0/hold.wav",
+     "release": "samples/processed/principale-8/m047/r0/release.wav",
+     "holdLoop": {
+      "start": 2.1171042,
+      "end": 5.5887917
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.615,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m047/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m047/a0/hold.wav",
+     "release": "samples/processed/principale-8/m047/r1/release.wav",
+     "holdLoop": {
+      "start": 2.1171042,
+      "end": 5.5887917
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.615,
+     "maxPress": 0.213
+    },
+    {
+     "attack": "samples/processed/principale-8/m047/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m047/a0/hold.wav",
+     "release": "samples/processed/principale-8/m047/r2/release.wav",
+     "holdLoop": {
+      "start": 2.1171042,
+      "end": 5.5887917
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.615,
+     "maxPress": 0.383
+    },
+    {
+     "attack": "samples/processed/principale-8/m047/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m047/a0/hold.wav",
+     "release": "samples/processed/principale-8/m047/r3/release.wav",
+     "holdLoop": {
+      "start": 2.1171042,
+      "end": 5.5887917
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.615,
+     "maxPress": 0.518
+    }
+   ]
+  },
+  "48": {
+   "midi": 48,
+   "frequency": 130.81,
+   "name": "do3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m048/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m048/a0/hold.wav",
+     "release": "samples/processed/principale-8/m048/r0/release.wav",
+     "holdLoop": {
+      "start": 2.0978333,
+      "end": 5.733375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.659,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m048/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m048/a0/hold.wav",
+     "release": "samples/processed/principale-8/m048/r1/release.wav",
+     "holdLoop": {
+      "start": 2.0978333,
+      "end": 5.733375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.659,
+     "maxPress": 0.233
+    },
+    {
+     "attack": "samples/processed/principale-8/m048/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m048/a0/hold.wav",
+     "release": "samples/processed/principale-8/m048/r2/release.wav",
+     "holdLoop": {
+      "start": 2.0978333,
+      "end": 5.733375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.659,
+     "maxPress": 0.285
+    },
+    {
+     "attack": "samples/processed/principale-8/m048/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m048/a0/hold.wav",
+     "release": "samples/processed/principale-8/m048/r3/release.wav",
+     "holdLoop": {
+      "start": 2.0978333,
+      "end": 5.733375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.659,
+     "maxPress": 0.612
+    }
+   ]
+  },
+  "49": {
+   "midi": 49,
+   "frequency": 138.59,
+   "name": "do#3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m049/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m049/a0/hold.wav",
+     "release": "samples/processed/principale-8/m049/r0/release.wav",
+     "holdLoop": {
+      "start": 1.81675,
+      "end": 4.775125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m049/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m049/a0/hold.wav",
+     "release": "samples/processed/principale-8/m049/r1/release.wav",
+     "holdLoop": {
+      "start": 1.81675,
+      "end": 4.775125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.228
+    },
+    {
+     "attack": "samples/processed/principale-8/m049/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m049/a0/hold.wav",
+     "release": "samples/processed/principale-8/m049/r2/release.wav",
+     "holdLoop": {
+      "start": 1.81675,
+      "end": 4.775125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.448
+    },
+    {
+     "attack": "samples/processed/principale-8/m049/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m049/a0/hold.wav",
+     "release": "samples/processed/principale-8/m049/r3/release.wav",
+     "holdLoop": {
+      "start": 1.81675,
+      "end": 4.775125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.575
+    }
+   ]
+  },
+  "50": {
+   "midi": 50,
+   "frequency": 146.83,
+   "name": "ré3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m050/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m050/a0/hold.wav",
+     "release": "samples/processed/principale-8/m050/r0/release.wav",
+     "holdLoop": {
+      "start": 2.1901042,
+      "end": 6.0415
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.684,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m050/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m050/a0/hold.wav",
+     "release": "samples/processed/principale-8/m050/r1/release.wav",
+     "holdLoop": {
+      "start": 2.1901042,
+      "end": 6.0415
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.684,
+     "maxPress": 0.174
+    },
+    {
+     "attack": "samples/processed/principale-8/m050/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m050/a0/hold.wav",
+     "release": "samples/processed/principale-8/m050/r2/release.wav",
+     "holdLoop": {
+      "start": 2.1901042,
+      "end": 6.0415
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.684,
+     "maxPress": 0.361
+    },
+    {
+     "attack": "samples/processed/principale-8/m050/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m050/a0/hold.wav",
+     "release": "samples/processed/principale-8/m050/r3/release.wav",
+     "holdLoop": {
+      "start": 2.1901042,
+      "end": 6.0415
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.684,
+     "maxPress": 0.525
+    }
+   ]
+  },
+  "51": {
+   "midi": 51,
+   "frequency": 155.56,
+   "name": "ré#3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m051/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m051/a0/hold.wav",
+     "release": "samples/processed/principale-8/m051/r0/release.wav",
+     "holdLoop": {
+      "start": 1.729875,
+      "end": 5.2925417
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.538,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m051/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m051/a0/hold.wav",
+     "release": "samples/processed/principale-8/m051/r1/release.wav",
+     "holdLoop": {
+      "start": 1.729875,
+      "end": 5.2925417
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.538,
+     "maxPress": 0.141
+    },
+    {
+     "attack": "samples/processed/principale-8/m051/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m051/a0/hold.wav",
+     "release": "samples/processed/principale-8/m051/r2/release.wav",
+     "holdLoop": {
+      "start": 1.729875,
+      "end": 5.2925417
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.538,
+     "maxPress": 0.307
+    },
+    {
+     "attack": "samples/processed/principale-8/m051/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m051/a0/hold.wav",
+     "release": "samples/processed/principale-8/m051/r3/release.wav",
+     "holdLoop": {
+      "start": 1.729875,
+      "end": 5.2925417
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.538,
+     "maxPress": 0.582
+    }
+   ]
+  },
+  "52": {
+   "midi": 52,
+   "frequency": 164.81,
+   "name": "mi3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m052/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m052/a0/hold.wav",
+     "release": "samples/processed/principale-8/m052/r0/release.wav",
+     "holdLoop": {
+      "start": 4.5588958,
+      "end": 6.578625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.729,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m052/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m052/a0/hold.wav",
+     "release": "samples/processed/principale-8/m052/r1/release.wav",
+     "holdLoop": {
+      "start": 4.5588958,
+      "end": 6.578625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.729,
+     "maxPress": 0.181
+    },
+    {
+     "attack": "samples/processed/principale-8/m052/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m052/a0/hold.wav",
+     "release": "samples/processed/principale-8/m052/r2/release.wav",
+     "holdLoop": {
+      "start": 4.5588958,
+      "end": 6.578625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.729,
+     "maxPress": 0.408
+    },
+    {
+     "attack": "samples/processed/principale-8/m052/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m052/a0/hold.wav",
+     "release": "samples/processed/principale-8/m052/r3/release.wav",
+     "holdLoop": {
+      "start": 4.5588958,
+      "end": 6.578625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.729,
+     "maxPress": 0.729
+    }
+   ]
+  },
+  "53": {
+   "midi": 53,
+   "frequency": 174.61,
+   "name": "fa3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m053/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m053/a0/hold.wav",
+     "release": "samples/processed/principale-8/m053/r0/release.wav",
+     "holdLoop": {
+      "start": 2.2466875,
+      "end": 5.7617708
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.776,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m053/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m053/a0/hold.wav",
+     "release": "samples/processed/principale-8/m053/r1/release.wav",
+     "holdLoop": {
+      "start": 2.2466875,
+      "end": 5.7617708
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.776,
+     "maxPress": 0.144
+    },
+    {
+     "attack": "samples/processed/principale-8/m053/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m053/a0/hold.wav",
+     "release": "samples/processed/principale-8/m053/r2/release.wav",
+     "holdLoop": {
+      "start": 2.2466875,
+      "end": 5.7617708
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.776,
+     "maxPress": 0.306
+    },
+    {
+     "attack": "samples/processed/principale-8/m053/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m053/a0/hold.wav",
+     "release": "samples/processed/principale-8/m053/r3/release.wav",
+     "holdLoop": {
+      "start": 2.2466875,
+      "end": 5.7617708
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.776,
+     "maxPress": 0.612
+    }
+   ]
+  },
+  "54": {
+   "midi": 54,
+   "frequency": 185.0,
+   "name": "fa#3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m054/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m054/a0/hold.wav",
+     "release": "samples/processed/principale-8/m054/r0/release.wav",
+     "holdLoop": {
+      "start": 1.9985208,
+      "end": 5.6388333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m054/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m054/a0/hold.wav",
+     "release": "samples/processed/principale-8/m054/r1/release.wav",
+     "holdLoop": {
+      "start": 1.9985208,
+      "end": 5.6388333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.163
+    },
+    {
+     "attack": "samples/processed/principale-8/m054/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m054/a0/hold.wav",
+     "release": "samples/processed/principale-8/m054/r2/release.wav",
+     "holdLoop": {
+      "start": 1.9985208,
+      "end": 5.6388333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.305
+    },
+    {
+     "attack": "samples/processed/principale-8/m054/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m054/a0/hold.wav",
+     "release": "samples/processed/principale-8/m054/r3/release.wav",
+     "holdLoop": {
+      "start": 1.9985208,
+      "end": 5.6388333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.5,
+     "maxPress": 0.582
+    }
+   ]
+  },
+  "55": {
+   "midi": 55,
+   "frequency": 196.0,
+   "name": "sol3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m055/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m055/a0/hold.wav",
+     "release": "samples/processed/principale-8/m055/r0/release.wav",
+     "holdLoop": {
+      "start": 1.972,
+      "end": 5.9336042
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.513,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m055/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m055/a0/hold.wav",
+     "release": "samples/processed/principale-8/m055/r1/release.wav",
+     "holdLoop": {
+      "start": 1.972,
+      "end": 5.9336042
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.513,
+     "maxPress": 0.15
+    },
+    {
+     "attack": "samples/processed/principale-8/m055/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m055/a0/hold.wav",
+     "release": "samples/processed/principale-8/m055/r2/release.wav",
+     "holdLoop": {
+      "start": 1.972,
+      "end": 5.9336042
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.513,
+     "maxPress": 0.339
+    },
+    {
+     "attack": "samples/processed/principale-8/m055/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m055/a0/hold.wav",
+     "release": "samples/processed/principale-8/m055/r3/release.wav",
+     "holdLoop": {
+      "start": 1.972,
+      "end": 5.9336042
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.513,
+     "maxPress": 0.563
+    }
+   ]
+  },
+  "56": {
+   "midi": 56,
+   "frequency": 207.65,
+   "name": "sol#3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m056/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m056/a0/hold.wav",
+     "release": "samples/processed/principale-8/m056/r0/release.wav",
+     "holdLoop": {
+      "start": 2.211,
+      "end": 6.3045
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.004,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m056/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m056/a0/hold.wav",
+     "release": "samples/processed/principale-8/m056/r1/release.wav",
+     "holdLoop": {
+      "start": 2.211,
+      "end": 6.3045
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.004,
+     "maxPress": 0.149
+    },
+    {
+     "attack": "samples/processed/principale-8/m056/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m056/a0/hold.wav",
+     "release": "samples/processed/principale-8/m056/r2/release.wav",
+     "holdLoop": {
+      "start": 2.211,
+      "end": 6.3045
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.004,
+     "maxPress": 0.375
+    },
+    {
+     "attack": "samples/processed/principale-8/m056/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m056/a0/hold.wav",
+     "release": "samples/processed/principale-8/m056/r3/release.wav",
+     "holdLoop": {
+      "start": 2.211,
+      "end": 6.3045
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.004,
+     "maxPress": 0.55
+    }
+   ]
+  },
+  "57": {
+   "midi": 57,
+   "frequency": 220.0,
+   "name": "la3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m057/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m057/a0/hold.wav",
+     "release": "samples/processed/principale-8/m057/r0/release.wav",
+     "holdLoop": {
+      "start": 2.2471458,
+      "end": 5.9449375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.931,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m057/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m057/a0/hold.wav",
+     "release": "samples/processed/principale-8/m057/r1/release.wav",
+     "holdLoop": {
+      "start": 2.2471458,
+      "end": 5.9449375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.931,
+     "maxPress": 0.158
+    },
+    {
+     "attack": "samples/processed/principale-8/m057/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m057/a0/hold.wav",
+     "release": "samples/processed/principale-8/m057/r2/release.wav",
+     "holdLoop": {
+      "start": 2.2471458,
+      "end": 5.9449375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.931,
+     "maxPress": 0.32
+    },
+    {
+     "attack": "samples/processed/principale-8/m057/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m057/a0/hold.wav",
+     "release": "samples/processed/principale-8/m057/r3/release.wav",
+     "holdLoop": {
+      "start": 2.2471458,
+      "end": 5.9449375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.931,
+     "maxPress": 0.61
+    }
+   ]
+  },
+  "58": {
+   "midi": 58,
+   "frequency": 233.08,
+   "name": "la#3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m058/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m058/a0/hold.wav",
+     "release": "samples/processed/principale-8/m058/r0/release.wav",
+     "holdLoop": {
+      "start": 2.5803333,
+      "end": 6.3668333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.6,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m058/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m058/a0/hold.wav",
+     "release": "samples/processed/principale-8/m058/r1/release.wav",
+     "holdLoop": {
+      "start": 2.5803333,
+      "end": 6.3668333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.6,
+     "maxPress": 0.134
+    },
+    {
+     "attack": "samples/processed/principale-8/m058/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m058/a0/hold.wav",
+     "release": "samples/processed/principale-8/m058/r2/release.wav",
+     "holdLoop": {
+      "start": 2.5803333,
+      "end": 6.3668333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.6,
+     "maxPress": 0.277
+    },
+    {
+     "attack": "samples/processed/principale-8/m058/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m058/a0/hold.wav",
+     "release": "samples/processed/principale-8/m058/r3/release.wav",
+     "holdLoop": {
+      "start": 2.5803333,
+      "end": 6.3668333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.6,
+     "maxPress": 0.646
+    }
+   ]
+  },
+  "59": {
+   "midi": 59,
+   "frequency": 246.94,
+   "name": "si3",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m059/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m059/a0/hold.wav",
+     "release": "samples/processed/principale-8/m059/r0/release.wav",
+     "holdLoop": {
+      "start": 2.3225625,
+      "end": 6.534625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.827,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m059/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m059/a0/hold.wav",
+     "release": "samples/processed/principale-8/m059/r1/release.wav",
+     "holdLoop": {
+      "start": 2.3225625,
+      "end": 6.534625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.827,
+     "maxPress": 0.175
+    },
+    {
+     "attack": "samples/processed/principale-8/m059/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m059/a0/hold.wav",
+     "release": "samples/processed/principale-8/m059/r2/release.wav",
+     "holdLoop": {
+      "start": 2.3225625,
+      "end": 6.534625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.827,
+     "maxPress": 0.302
+    },
+    {
+     "attack": "samples/processed/principale-8/m059/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m059/a0/hold.wav",
+     "release": "samples/processed/principale-8/m059/r3/release.wav",
+     "holdLoop": {
+      "start": 2.3225625,
+      "end": 6.534625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.827,
+     "maxPress": 0.572
+    }
+   ]
+  },
+  "60": {
+   "midi": 60,
+   "frequency": 261.63,
+   "name": "do4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m060/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m060/a0/hold.wav",
+     "release": "samples/processed/principale-8/m060/r0/release.wav",
+     "holdLoop": {
+      "start": 2.1789167,
+      "end": 5.5088542
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.952,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m060/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m060/a0/hold.wav",
+     "release": "samples/processed/principale-8/m060/r1/release.wav",
+     "holdLoop": {
+      "start": 2.1789167,
+      "end": 5.5088542
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.952,
+     "maxPress": 0.172
+    },
+    {
+     "attack": "samples/processed/principale-8/m060/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m060/a0/hold.wav",
+     "release": "samples/processed/principale-8/m060/r2/release.wav",
+     "holdLoop": {
+      "start": 2.1789167,
+      "end": 5.5088542
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.952,
+     "maxPress": 0.3
+    },
+    {
+     "attack": "samples/processed/principale-8/m060/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m060/a0/hold.wav",
+     "release": "samples/processed/principale-8/m060/r3/release.wav",
+     "holdLoop": {
+      "start": 2.1789167,
+      "end": 5.5088542
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.952,
+     "maxPress": 0.771
+    }
+   ]
+  },
+  "61": {
+   "midi": 61,
+   "frequency": 277.18,
+   "name": "do#4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m061/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m061/a0/hold.wav",
+     "release": "samples/processed/principale-8/m061/r0/release.wav",
+     "holdLoop": {
+      "start": 1.748,
+      "end": 5.76125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.598,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m061/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m061/a0/hold.wav",
+     "release": "samples/processed/principale-8/m061/r1/release.wav",
+     "holdLoop": {
+      "start": 1.748,
+      "end": 5.76125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.598,
+     "maxPress": 0.16
+    },
+    {
+     "attack": "samples/processed/principale-8/m061/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m061/a0/hold.wav",
+     "release": "samples/processed/principale-8/m061/r2/release.wav",
+     "holdLoop": {
+      "start": 1.748,
+      "end": 5.76125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.598,
+     "maxPress": 0.328
+    },
+    {
+     "attack": "samples/processed/principale-8/m061/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m061/a0/hold.wav",
+     "release": "samples/processed/principale-8/m061/r3/release.wav",
+     "holdLoop": {
+      "start": 1.748,
+      "end": 5.76125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.598,
+     "maxPress": 0.631
+    }
+   ]
+  },
+  "62": {
+   "midi": 62,
+   "frequency": 293.66,
+   "name": "ré4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m062/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m062/a0/hold.wav",
+     "release": "samples/processed/principale-8/m062/r0/release.wav",
+     "holdLoop": {
+      "start": 2.1696458,
+      "end": 5.5564583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.57,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m062/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m062/a0/hold.wav",
+     "release": "samples/processed/principale-8/m062/r1/release.wav",
+     "holdLoop": {
+      "start": 2.1696458,
+      "end": 5.5564583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.57,
+     "maxPress": 0.158
+    },
+    {
+     "attack": "samples/processed/principale-8/m062/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m062/a0/hold.wav",
+     "release": "samples/processed/principale-8/m062/r2/release.wav",
+     "holdLoop": {
+      "start": 2.1696458,
+      "end": 5.5564583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.57,
+     "maxPress": 0.299
+    },
+    {
+     "attack": "samples/processed/principale-8/m062/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m062/a0/hold.wav",
+     "release": "samples/processed/principale-8/m062/r3/release.wav",
+     "holdLoop": {
+      "start": 2.1696458,
+      "end": 5.5564583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.57,
+     "maxPress": 0.713
+    }
+   ]
+  },
+  "63": {
+   "midi": 63,
+   "frequency": 311.13,
+   "name": "ré#4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m063/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m063/a0/hold.wav",
+     "release": "samples/processed/principale-8/m063/r0/release.wav",
+     "holdLoop": {
+      "start": 2.5617708,
+      "end": 6.5146667
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.678,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m063/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m063/a0/hold.wav",
+     "release": "samples/processed/principale-8/m063/r1/release.wav",
+     "holdLoop": {
+      "start": 2.5617708,
+      "end": 6.5146667
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.678,
+     "maxPress": 0.153
+    },
+    {
+     "attack": "samples/processed/principale-8/m063/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m063/a0/hold.wav",
+     "release": "samples/processed/principale-8/m063/r2/release.wav",
+     "holdLoop": {
+      "start": 2.5617708,
+      "end": 6.5146667
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.678,
+     "maxPress": 0.308
+    },
+    {
+     "attack": "samples/processed/principale-8/m063/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m063/a0/hold.wav",
+     "release": "samples/processed/principale-8/m063/r3/release.wav",
+     "holdLoop": {
+      "start": 2.5617708,
+      "end": 6.5146667
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.678,
+     "maxPress": 0.618
+    }
+   ]
+  },
+  "64": {
+   "midi": 64,
+   "frequency": 329.63,
+   "name": "mi4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m064/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m064/a0/hold.wav",
+     "release": "samples/processed/principale-8/m064/r0/release.wav",
+     "holdLoop": {
+      "start": 1.5655,
+      "end": 5.7209583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.505,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m064/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m064/a0/hold.wav",
+     "release": "samples/processed/principale-8/m064/r1/release.wav",
+     "holdLoop": {
+      "start": 1.5655,
+      "end": 5.7209583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.505,
+     "maxPress": 0.164
+    },
+    {
+     "attack": "samples/processed/principale-8/m064/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m064/a0/hold.wav",
+     "release": "samples/processed/principale-8/m064/r2/release.wav",
+     "holdLoop": {
+      "start": 1.5655,
+      "end": 5.7209583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.505,
+     "maxPress": 0.276
+    },
+    {
+     "attack": "samples/processed/principale-8/m064/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m064/a0/hold.wav",
+     "release": "samples/processed/principale-8/m064/r3/release.wav",
+     "holdLoop": {
+      "start": 1.5655,
+      "end": 5.7209583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.505,
+     "maxPress": 0.583
+    }
+   ]
+  },
+  "65": {
+   "midi": 65,
+   "frequency": 349.23,
+   "name": "fa4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m065/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m065/a0/hold.wav",
+     "release": "samples/processed/principale-8/m065/r0/release.wav",
+     "holdLoop": {
+      "start": 1.9050625,
+      "end": 5.9993125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.675,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m065/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m065/a0/hold.wav",
+     "release": "samples/processed/principale-8/m065/r1/release.wav",
+     "holdLoop": {
+      "start": 1.9050625,
+      "end": 5.9993125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.675,
+     "maxPress": 0.139
+    },
+    {
+     "attack": "samples/processed/principale-8/m065/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m065/a0/hold.wav",
+     "release": "samples/processed/principale-8/m065/r2/release.wav",
+     "holdLoop": {
+      "start": 1.9050625,
+      "end": 5.9993125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.675,
+     "maxPress": 0.264
+    },
+    {
+     "attack": "samples/processed/principale-8/m065/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m065/a0/hold.wav",
+     "release": "samples/processed/principale-8/m065/r3/release.wav",
+     "holdLoop": {
+      "start": 1.9050625,
+      "end": 5.9993125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.675,
+     "maxPress": 0.604
+    }
+   ]
+  },
+  "66": {
+   "midi": 66,
+   "frequency": 369.99,
+   "name": "fa#4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m066/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m066/a0/hold.wav",
+     "release": "samples/processed/principale-8/m066/r0/release.wav",
+     "holdLoop": {
+      "start": 1.699375,
+      "end": 6.4541875
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.723,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m066/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m066/a0/hold.wav",
+     "release": "samples/processed/principale-8/m066/r1/release.wav",
+     "holdLoop": {
+      "start": 1.699375,
+      "end": 6.4541875
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.723,
+     "maxPress": 0.163
+    },
+    {
+     "attack": "samples/processed/principale-8/m066/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m066/a0/hold.wav",
+     "release": "samples/processed/principale-8/m066/r2/release.wav",
+     "holdLoop": {
+      "start": 1.699375,
+      "end": 6.4541875
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.723,
+     "maxPress": 0.335
+    },
+    {
+     "attack": "samples/processed/principale-8/m066/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m066/a0/hold.wav",
+     "release": "samples/processed/principale-8/m066/r3/release.wav",
+     "holdLoop": {
+      "start": 1.699375,
+      "end": 6.4541875
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.723,
+     "maxPress": 0.541
+    }
+   ]
+  },
+  "67": {
+   "midi": 67,
+   "frequency": 392.0,
+   "name": "sol4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m067/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m067/a0/hold.wav",
+     "release": "samples/processed/principale-8/m067/r0/release.wav",
+     "holdLoop": {
+      "start": 1.6200208,
+      "end": 5.4590625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.691,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m067/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m067/a0/hold.wav",
+     "release": "samples/processed/principale-8/m067/r1/release.wav",
+     "holdLoop": {
+      "start": 1.6200208,
+      "end": 5.4590625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.691,
+     "maxPress": 0.144
+    },
+    {
+     "attack": "samples/processed/principale-8/m067/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m067/a0/hold.wav",
+     "release": "samples/processed/principale-8/m067/r2/release.wav",
+     "holdLoop": {
+      "start": 1.6200208,
+      "end": 5.4590625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.691,
+     "maxPress": 0.238
+    },
+    {
+     "attack": "samples/processed/principale-8/m067/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m067/a0/hold.wav",
+     "release": "samples/processed/principale-8/m067/r3/release.wav",
+     "holdLoop": {
+      "start": 1.6200208,
+      "end": 5.4590625
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.691,
+     "maxPress": 0.608
+    }
+   ]
+  },
+  "68": {
+   "midi": 68,
+   "frequency": 415.3,
+   "name": "sol#4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m068/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m068/a0/hold.wav",
+     "release": "samples/processed/principale-8/m068/r0/release.wav",
+     "holdLoop": {
+      "start": 1.9608542,
+      "end": 6.34325
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.397,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m068/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m068/a0/hold.wav",
+     "release": "samples/processed/principale-8/m068/r1/release.wav",
+     "holdLoop": {
+      "start": 1.9608542,
+      "end": 6.34325
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.397,
+     "maxPress": 0.103
+    },
+    {
+     "attack": "samples/processed/principale-8/m068/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m068/a0/hold.wav",
+     "release": "samples/processed/principale-8/m068/r2/release.wav",
+     "holdLoop": {
+      "start": 1.9608542,
+      "end": 6.34325
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.397,
+     "maxPress": 0.329
+    },
+    {
+     "attack": "samples/processed/principale-8/m068/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m068/a0/hold.wav",
+     "release": "samples/processed/principale-8/m068/r3/release.wav",
+     "holdLoop": {
+      "start": 1.9608542,
+      "end": 6.34325
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.397,
+     "maxPress": 0.566
+    }
+   ]
+  },
+  "69": {
+   "midi": 69,
+   "frequency": 440.0,
+   "name": "la4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m069/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m069/a0/hold.wav",
+     "release": "samples/processed/principale-8/m069/r0/release.wav",
+     "holdLoop": {
+      "start": 2.5775208,
+      "end": 6.4853333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.078,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m069/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m069/a0/hold.wav",
+     "release": "samples/processed/principale-8/m069/r1/release.wav",
+     "holdLoop": {
+      "start": 2.5775208,
+      "end": 6.4853333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.078,
+     "maxPress": 0.121
+    },
+    {
+     "attack": "samples/processed/principale-8/m069/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m069/a0/hold.wav",
+     "release": "samples/processed/principale-8/m069/r2/release.wav",
+     "holdLoop": {
+      "start": 2.5775208,
+      "end": 6.4853333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.078,
+     "maxPress": 0.34
+    },
+    {
+     "attack": "samples/processed/principale-8/m069/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m069/a0/hold.wav",
+     "release": "samples/processed/principale-8/m069/r3/release.wav",
+     "holdLoop": {
+      "start": 2.5775208,
+      "end": 6.4853333
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.078,
+     "maxPress": 0.702
+    }
+   ]
+  },
+  "70": {
+   "midi": 70,
+   "frequency": 466.16,
+   "name": "la#4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m070/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m070/a0/hold.wav",
+     "release": "samples/processed/principale-8/m070/r0/release.wav",
+     "holdLoop": {
+      "start": 1.8966667,
+      "end": 6.6203125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.147,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m070/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m070/a0/hold.wav",
+     "release": "samples/processed/principale-8/m070/r1/release.wav",
+     "holdLoop": {
+      "start": 1.8966667,
+      "end": 6.6203125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.147,
+     "maxPress": 0.131
+    },
+    {
+     "attack": "samples/processed/principale-8/m070/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m070/a0/hold.wav",
+     "release": "samples/processed/principale-8/m070/r2/release.wav",
+     "holdLoop": {
+      "start": 1.8966667,
+      "end": 6.6203125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.147,
+     "maxPress": 0.326
+    },
+    {
+     "attack": "samples/processed/principale-8/m070/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m070/a0/hold.wav",
+     "release": "samples/processed/principale-8/m070/r3/release.wav",
+     "holdLoop": {
+      "start": 1.8966667,
+      "end": 6.6203125
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.147,
+     "maxPress": 0.515
+    }
+   ]
+  },
+  "71": {
+   "midi": 71,
+   "frequency": 493.88,
+   "name": "si4",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m071/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m071/a0/hold.wav",
+     "release": "samples/processed/principale-8/m071/r0/release.wav",
+     "holdLoop": {
+      "start": 2.6126875,
+      "end": 6.5578958
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.585,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m071/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m071/a0/hold.wav",
+     "release": "samples/processed/principale-8/m071/r1/release.wav",
+     "holdLoop": {
+      "start": 2.6126875,
+      "end": 6.5578958
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.585,
+     "maxPress": 0.127
+    },
+    {
+     "attack": "samples/processed/principale-8/m071/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m071/a0/hold.wav",
+     "release": "samples/processed/principale-8/m071/r2/release.wav",
+     "holdLoop": {
+      "start": 2.6126875,
+      "end": 6.5578958
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.585,
+     "maxPress": 0.284
+    },
+    {
+     "attack": "samples/processed/principale-8/m071/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m071/a0/hold.wav",
+     "release": "samples/processed/principale-8/m071/r3/release.wav",
+     "holdLoop": {
+      "start": 2.6126875,
+      "end": 6.5578958
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.585,
+     "maxPress": 0.492
+    }
+   ]
+  },
+  "72": {
+   "midi": 72,
+   "frequency": 523.25,
+   "name": "do5",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m072/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m072/a0/hold.wav",
+     "release": "samples/processed/principale-8/m072/r0/release.wav",
+     "holdLoop": {
+      "start": 2.3795417,
+      "end": 7.7979583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.841,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m072/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m072/a0/hold.wav",
+     "release": "samples/processed/principale-8/m072/r1/release.wav",
+     "holdLoop": {
+      "start": 2.3795417,
+      "end": 7.7979583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.841,
+     "maxPress": 0.12
+    },
+    {
+     "attack": "samples/processed/principale-8/m072/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m072/a0/hold.wav",
+     "release": "samples/processed/principale-8/m072/r2/release.wav",
+     "holdLoop": {
+      "start": 2.3795417,
+      "end": 7.7979583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.841,
+     "maxPress": 0.318
+    },
+    {
+     "attack": "samples/processed/principale-8/m072/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m072/a0/hold.wav",
+     "release": "samples/processed/principale-8/m072/r3/release.wav",
+     "holdLoop": {
+      "start": 2.3795417,
+      "end": 7.7979583
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.841,
+     "maxPress": 0.574
+    }
+   ]
+  },
+  "73": {
+   "midi": 73,
+   "frequency": 554.37,
+   "name": "do#5",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m073/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m073/a0/hold.wav",
+     "release": "samples/processed/principale-8/m073/r0/release.wav",
+     "holdLoop": {
+      "start": 2.1092917,
+      "end": 5.7424375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 2.062,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m073/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m073/a0/hold.wav",
+     "release": "samples/processed/principale-8/m073/r1/release.wav",
+     "holdLoop": {
+      "start": 2.1092917,
+      "end": 5.7424375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 2.062,
+     "maxPress": 0.128
+    },
+    {
+     "attack": "samples/processed/principale-8/m073/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m073/a0/hold.wav",
+     "release": "samples/processed/principale-8/m073/r2/release.wav",
+     "holdLoop": {
+      "start": 2.1092917,
+      "end": 5.7424375
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 2.062,
+     "maxPress": 0.327
+    }
+   ]
+  },
+  "74": {
+   "midi": 74,
+   "frequency": 587.33,
+   "name": "ré5",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m074/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m074/a0/hold.wav",
+     "release": "samples/processed/principale-8/m074/r0/release.wav",
+     "holdLoop": {
+      "start": 1.7487083,
+      "end": 6.3837083
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.692,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m074/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m074/a0/hold.wav",
+     "release": "samples/processed/principale-8/m074/r1/release.wav",
+     "holdLoop": {
+      "start": 1.7487083,
+      "end": 6.3837083
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.692,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m074/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m074/a0/hold.wav",
+     "release": "samples/processed/principale-8/m074/r2/release.wav",
+     "holdLoop": {
+      "start": 1.7487083,
+      "end": 6.3837083
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.692,
+     "maxPress": null
+    }
+   ]
+  },
+  "75": {
+   "midi": 75,
+   "frequency": 622.25,
+   "name": "ré#5",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m075/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m075/a0/hold.wav",
+     "release": "samples/processed/principale-8/m075/r0/release.wav",
+     "holdLoop": {
+      "start": 1.8489167,
+      "end": 6.0671875
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.916,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m075/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m075/a0/hold.wav",
+     "release": "samples/processed/principale-8/m075/r1/release.wav",
+     "holdLoop": {
+      "start": 1.8489167,
+      "end": 6.0671875
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.916,
+     "maxPress": 0.134
+    },
+    {
+     "attack": "samples/processed/principale-8/m075/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m075/a0/hold.wav",
+     "release": "samples/processed/principale-8/m075/r2/release.wav",
+     "holdLoop": {
+      "start": 1.8489167,
+      "end": 6.0671875
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 0.916,
+     "maxPress": 0.254
+    }
+   ]
+  },
+  "76": {
+   "midi": 76,
+   "frequency": 659.26,
+   "name": "mi5",
+   "variants": [
+    {
+     "attack": "samples/processed/principale-8/m076/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m076/a0/hold.wav",
+     "release": "samples/processed/principale-8/m076/r0/release.wav",
+     "holdLoop": {
+      "start": 2.6496458,
+      "end": 6.5899792
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.446,
+     "maxPress": null
+    },
+    {
+     "attack": "samples/processed/principale-8/m076/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m076/a0/hold.wav",
+     "release": "samples/processed/principale-8/m076/r1/release.wav",
+     "holdLoop": {
+      "start": 2.6496458,
+      "end": 6.5899792
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.446,
+     "maxPress": 0.091
+    },
+    {
+     "attack": "samples/processed/principale-8/m076/a0/attack.wav",
+     "hold": "samples/processed/principale-8/m076/a0/hold.wav",
+     "release": "samples/processed/principale-8/m076/r2/release.wav",
+     "holdLoop": {
+      "start": 2.6496458,
+      "end": 6.5899792
+     },
+     "holdLoopFade": 0.02,
+     "releaseLead": 0.12,
+     "releaseFade": 0.02,
+     "attackFade": 0.008,
+     "gain": 1.446,
+     "maxPress": 0.292
+    }
+   ]
+  }
+ },
+ "build": "20261219190002"
+}

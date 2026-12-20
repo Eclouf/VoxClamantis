@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vox Clamantis — GABC · partition · orgue</title>
+<link rel="stylesheet" href="vendor/codemirror/codemirror.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!--sprite d'icônes sobres (traits fins)-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6M9 15h6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-beaker" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></symbol>
+  <symbol id="i-output" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 21h16"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></symbol>
+  <symbol id="i-heading" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+</svg>
+
+<header class="toolbar">
+  <div class="brand">
+    <svg class="brand-icon" aria-hidden="true"><use href="#i-note"/></svg>
+    <span class="brand-name">Vox Clamantis</span>
+    <span class="brand-sub">GABC · orgue</span>
+  </div>
+
+  <nav class="tool-groups" aria-label="Outils">
+
+    <div class="group" role="group" aria-label="Fichier">
+      <label class="select-wrap" title="Charger un exemple GABC">
+        <span class="group-label">Fichier</span>
+        <select id="examples" aria-label="Exemples GABC">
+          <option value="">Exemples…</option>
+        </select>
+      </label>
+      <button id="btn-open" class="tool" title="Ouvrir un fichier .gabc" aria-label="Ouvrir un fichier GABC">
+        <svg aria-hidden="true"><use href="#i-folder"/></svg><span>Ouvrir</span>
+      </button>
+      <button id="btn-clear" class="tool" title="Nouveau document" aria-label="Nouveau document">
+        <svg aria-hidden="true"><use href="#i-file-plus"/></svg><span>Nouveau</span>
+      </button>
+      <button id="btn-preamble" class="tool" title="Insérer un préambule GABC type (name:, book:, mode:…)" aria-label="Insérer un préambule GABC">
+        <svg aria-hidden="true"><use href="#i-heading"/></svg><span>Préambule</span>
+      </button>
+    </div>
+
+    <div class="group" role="group" aria-label="Édition">
+      <span class="group-label">Édition</span>
+      <button id="btn-render" class="tool primary" title="Rendre la partition (Ctrl+Entrée)">
+        <svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Rendre</span>
+      </button>
+      <button id="live-preview" class="tool toggle on" aria-pressed="true" title="Aperçu actualisé pendant la saisie (arrête la lecture en cours)">
+        <svg aria-hidden="true"><use href="#i-eye"/></svg><span>Aperçu</span>
+      </button>
+    </div>
+
+    <div class="group" role="group" aria-label="Export">
+      <span class="group-label">Export</span>
+      <button id="btn-export-svg" class="tool" title="Télécharger la partition en SVG">
+        <svg aria-hidden="true"><use href="#i-download"/></svg><span>SVG</span>
+      </button>
+      <button id="btn-export-png" class="tool" title="Télécharger la partition en PNG">
+        <svg aria-hidden="true"><use href="#i-image"/></svg><span>PNG</span>
+      </button>
+      <button id="btn-export-wav" class="tool" title="Télécharger le rendu sonore en WAV (chant et accompagnement, tels qu'à la lecture)">
+        <svg aria-hidden="true"><use href="#i-note"/></svg><span>WAV</span>
+      </button>
+      <button id="btn-export-mp3" class="tool" title="Télécharger le rendu sonore en MP3 192 kb/s (plus léger)">
+        <svg aria-hidden="true"><use href="#i-note"/></svg><span>MP3</span>
+      </button>
+      <button id="btn-copy-gabc" class="tool" title="Copier le code GABC">
+        <svg aria-hidden="true"><use href="#i-copy"/></svg><span>GABC</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="toolbar-right">
+    <button id="btn-theme" class="tool icon-only" title="Basculer le thème clair / sombre" aria-label="Thème clair ou sombre">
+      <svg aria-hidden="true" class="ic-moon"><use href="#i-moon"/></svg>
+      <svg aria-hidden="true" class="ic-sun" hidden><use href="#i-sun"/></svg>
+    </button>
+    <button id="btn-toggle-code" class="tool icon-only" title="Afficher / masquer le code GABC" aria-label="Basculer le panneau code" aria-pressed="true">
+      <svg aria-hidden="true"><use href="#i-code"/></svg>
+    </button>
+    <button id="btn-toggle-output" class="tool icon-only" title="Afficher / masquer la sortie" aria-label="Basculer le panneau sortie" aria-pressed="true">
+      <svg aria-hidden="true"><use href="#i-output"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="workbench" id="workbench">
+
+  <!-- ===== Zone code source GABC ===== -->
+  <aside class="panel code-panel" id="code-panel" aria-label="Code source GABC">
+    <header class="panel-head">
+      <span class="panel-title">Code source</span>
+      <span class="panel-sub">GABC</span>
+      <span class="spacer"></span>
+      <div class="view-toggle" role="group" aria-label="Affichage du code">
+        <button type="button" class="vtab active" id="btn-view-mixed" aria-pressed="true"
+                title="Paroles et notes mêlées (GABC normal)">Mêlé</button>
+        <button type="button" class="vtab" id="btn-view-split" aria-pressed="false"
+                title="Paroles en haut, notes en bas (césure latine hyphen-la)">Séparé</button>
+      </div>
+    </header>
+    <div class="editor">
+      <div id="gabc-editor" class="cm-host" aria-label="Code source GABC"></div>
+      <div class="split-host" id="gabc-split" hidden>
+        <div class="split-pane" id="split-lyrics-pane">
+          <div class="split-head">
+            <span class="split-title">Paroles</span>
+            <label class="split-check" title="Afficher les paroles découpées en syllabes (tirets). Décoché : texte simple ; les mots inchangés gardent le découpage du GABC, les mots nouveaux ou modifiés sont coupés par hyphen-la.">
+              <input type="checkbox" id="lyrics-syllables" checked> Syllabes
+            </label>
+            <span class="split-hint" id="lyrics-hint" title="Un mot tapé sans tiret est coupé automatiquement (hyphen-la, latin liturgique). « _ » = syllabe vide. « * », « † », « &lt;i&gt;ij.&lt;/i&gt; » vont sur les barres.">tiret = syllabe · sans tiret : césure auto</span>
+            <span class="spacer"></span>
+            <button type="button" class="split-btn" id="btn-syllabify"
+                    title="Réécrire les paroles avec les coupures de syllabes (tirets) appliquées">Couper</button>
+          </div>
+          <div id="gabc-lyrics" class="cm-host" aria-label="Paroles"></div>
+        </div>
+        <div class="split-resizer" id="split-resizer" role="separator" aria-orientation="horizontal"
+             aria-label="Redimensionner paroles / notes" tabindex="0"></div>
+        <div class="split-pane" id="split-notes-pane">
+          <div class="split-head">
+            <span class="split-title">Notes</span>
+            <span class="split-hint">une tranche (…) par syllabe · (f)(g) collés = même syllabe</span>
+          </div>
+          <div id="gabc-notes" class="cm-host" aria-label="Notes GABC"></div>
+        </div>
+        <div class="split-warn" id="split-warn" hidden></div>
+      </div>
+    </div>
+    <footer class="panel-foot">
+      <span id="gabc-stats"></span>
+      <span class="hint">Ctrl+Entrée : rendre</span>
+    </footer>
+  </aside>
+  <div class="resizer" id="code-resizer" role="separator" aria-orientation="vertical"
+       aria-label="Redimensionner le panneau code" tabindex="0"></div>
+
+  <!-- ===== Zone centrale : partition ===== -->
+  <main class="score-area" aria-label="Partition">
+    <div class="score-toolbar">
+      <div class="transport" role="group" aria-label="Lecture">
+        <button id="btn-play" class="tool icon-only" title="Lecture / pause" aria-label="Lecture / pause">
+          <svg aria-hidden="true" class="ic-play"><use href="#i-play"/></svg>
+          <svg aria-hidden="true" class="ic-pause" hidden><use href="#i-pause"/></svg>
+        </button>
+        <button id="btn-stop" class="tool icon-only" title="Stop" aria-label="Stop">
+          <svg aria-hidden="true"><use href="#i-stop"/></svg>
+        </button>
+        <input id="progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progression de la lecture">
+        <span id="time" class="time">0:00 / 0:00</span>
+      </div>
+
+      <span class="vsep" aria-hidden="true"></span>
+
+      <div class="pages" role="group" aria-label="Navigation">
+        <button id="page-prev" class="tool icon-only" title="Page précédente" aria-label="Page précédente">
+          <svg aria-hidden="true"><use href="#i-prev"/></svg>
+        </button>
+        <button id="page-next" class="tool icon-only" title="Page suivante" aria-label="Page suivante">
+          <svg aria-hidden="true"><use href="#i-next"/></svg>
+        </button>
+      </div>
+
+      <span class="vsep" aria-hidden="true"></span>
+
+      <div class="zoombar" role="group" aria-label="Zoom de la partition">
+        <button id="zoom-dec" class="tool icon-only" title="Zoom arrière" aria-label="Zoom arrière (partition)">
+          <svg aria-hidden="true"><use href="#i-zoom-out"/></svg>
+        </button>
+        <button id="score-zoom" class="tool zoom-readout" title="Niveau de zoom — cliquer pour ajuster à la largeur" aria-label="Niveau de zoom">100&nbsp;%</button>
+        <button id="zoom-inc" class="tool icon-only" title="Zoom avant" aria-label="Zoom avant (partition)">
+          <svg aria-hidden="true"><use href="#i-zoom-in"/></svg>
+        </button>
+        <button id="btn-zoom-fit" class="tool icon-only" title="Ajuster la partition à la largeur" aria-label="Ajuster à la largeur">
+          <svg aria-hidden="true"><use href="#i-fit"/></svg>
+        </button>
+      </div>
+
+      <span class="spacer"></span>
+
+      <button id="btn-settings" class="tool icon-only" title="Réglages : son, interprétation, partition" aria-label="Réglages" aria-expanded="true">
+        <svg aria-hidden="true"><use href="#i-settings"/></svg>
+      </button>
+    </div>
+
+    <div class="settings-tabs" role="tablist" aria-label="Réglages">
+      <button class="stab active" data-tab="sound" role="tab" aria-selected="true">Son</button>
+      <button class="stab" data-tab="interp" role="tab" aria-selected="false">Interprétation</button>
+      <button class="stab" data-tab="score" role="tab" aria-selected="false">Partition</button>
+    </div>
+    <!-- Son : timbre et hauteur — s'appliquent à chaud, sans re-rendu -->
+    <div class="settings" id="settings" data-tab="sound">
+      <div class="set-group">
+        <span class="set-cap">Jeu d'orgue</span>
+        <label>Registre
+          <select id="rank">
+            <option value="principale-8">Principale 8'</option>
+            <option value="flauto-8">Flauto 8'</option>
+            <option value="bordone-8">Bordone 8'</option>
+            <option value="subbasso-16">Subbasso 16'</option>
+          </select>
+        </label>
+        <button type="button" id="btn-test" class="set-btn" title="Jouer un la3 avec le registre choisi">Tester</button>
+        <label>Volume <input id="volume" type="range" min="0" max="1" value="0.9" step="0.01"></label>
+      </div>
+      <div class="set-group">
+        <span class="set-cap">Hauteur</span>
+        <label>Par
+          <select id="transpose-mode" title="Référence de transposition">
+            <option value="dominante" selected>Dominante</option>
+            <option value="depart">Note de départ</option>
+            <option value="semitones">Demi-tons</option>
+          </select>
+        </label>
+        <label id="transpose-target-wrap" title="Note sur laquelle placer la référence (dominante ou note de départ) ; « sa note réelle » la garde sur sa vraie note, l'octave étant toujours la plus proche du la 440">placée sur
+          <select id="transpose-target"></select>
+        </label>
+        <label title="Ajustement fin en demi-tons, ajouté au mode choisi">+/-
+          <input id="transpose" type="number" value="0" min="-24" max="24" step="1" size="3"></label>
+        <span id="transpose-info" class="param-note" aria-live="polite"></span>
+      </div>
+      <div class="set-group">
+        <span class="set-cap">Accompagnement</span>
+        <label title="Joue les accords notés au-dessus de la portée ([alt:…]) ; chaque accord est tenu jusqu'au suivant"><input type="checkbox" id="acc-on"> Accords [alt:]</label>
+        <label title="Dominante dans laquelle les accords sont notés : ils sont souvent écrits transposés par rapport à la dominante du mode. Auto = détection d'après la mélodie.">Notés en
+          <select id="acc-dominant">
+            <option value="auto" selected>Auto</option>
+            <option value="0">do</option>
+            <option value="1">ré</option>
+            <option value="2">mi</option>
+            <option value="3">fa</option>
+            <option value="4">sol</option>
+            <option value="5">la</option>
+            <option value="6">si</option>
+          </select>
+        </label>
+        <label title="Jeu du clavier d'accompagnement : accords complets entre do4 et ré5 (du do sous le la 440 au ré au-dessus)">Jeu
+          <select id="acc-rank">
+            <option value="bordone-8" selected>Bordone 8'</option>
+            <option value="principale-8">Principale 8'</option>
+            <option value="flauto-8">Flauto 8'</option>
+          </select>
+        </label>
+        <label title="Pédale Subbasso 16' : tonique de l'accord à l'octave inférieure"><input type="checkbox" id="acc-pedal"> Pédale 16'</label>
+        <label>Volume <input id="acc-volume" type="range" min="0" max="1" value="0.5" step="0.01"></label>
+        <span id="acc-info" class="param-note" aria-live="polite"></span>
+      </div>
+    </div>
+    <!-- Interprétation : rythme et exécution — recalculent la timeline -->
+    <div class="settings hidden" id="settings-interp" data-tab="interp">
+      <div class="set-group">
+        <span class="set-cap">Mouvement</span>
+        <label>Tempo <input id="bpm" type="number" value="100" min="40" max="200" step="1"> BPM</label>
+      </div>
+      <div class="set-group">
+        <span class="set-cap">Méthode de Solesmes</span>
+        <label title="Interprétation selon Dom Mocquereau et Dom Gajard : arsis/thésis des ictus, ligne dynamique et grand rythme, accent latin, épisèmes selon la position, tempo souple. Désactivée par défaut pour un rendu d'orgue sobre (toujours appliquée au futur moteur vocal)."><input type="checkbox" id="expr"> Interprétation Solesmes</label>
+        <label title="Graine de l'aléa d'exécution (jitter, repos, nuances) : même graine = même interprétation">Graine
+          <input id="seed" type="number" value="1" min="0" max="999999" step="1" size="6">
+          <button type="button" id="btn-reseed" class="set-btn" title="Nouvelle exécution (graine au hasard)">Varier</button></label>
+      </div>
+    </div>
+    <!-- Partition : paramètres repris de GABC-Tools-Web (Typo.json) -->
+    <div class="settings params hidden" id="settings-score" data-tab="score">
+      <div class="params-bar">
+        <label title="Échelle d'affichage de la partition (écran seulement, pas dans le JSON)">Échelle
+          <select id="score-scale">
+            <option value="0.85">85 %</option>
+            <option value="1" selected>100 %</option>
+            <option value="1.15">115 %</option>
+            <option value="1.3">130 %</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <span class="param-note" id="params-status"></span>
+        <button type="button" class="set-btn" id="params-reset" title="Revenir aux valeurs par défaut de gabc-tools">Réinitialiser</button>
+      </div>
+      <div class="params-tabs" id="params-tabs" role="tablist" aria-label="Parties de la partition"></div>
+      <div class="params-pane" id="params-pane"></div>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <div id="score" class="score"></div>
+    </div>
+  </main>
+
+  <!-- ===== Zone de sortie ===== -->
+  <aside class="panel output-panel" id="output-panel" aria-label="Sortie">
+    <header class="panel-head">
+      <span class="panel-title">Sortie</span>
+      <span class="panel-sub">génération &amp; export</span>
+    </header>
+    <div id="output-log" class="output-log" aria-live="polite"></div>
+    <details class="tech">
+      <summary>Détails techniques</summary>
+      <p id="status" class="status">prêt</p>
+      <p id="diag" class="status"></p>
+      <div id="coverage" class="coverage"></div>
+      <div id="missing" class="missing"></div>
+    </details>
+  </aside>
+</div>
+
+<input type="file" id="file-input" accept=".gabc,.txt,text/plain" hidden>
+
+<script src="vendor/texsurge.min.js"></script>
+<script src="vendor/codemirror/codemirror.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

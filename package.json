@@ -1,0 +1,11 @@
+{
+  "name": "voxclamantis",
+  "private": true,
+  "description": "GABC → partition TexSurge + lecture interprétée (méthode de Solesmes)",
+  "type": "module",
+  "scripts": {
+    "test": "node tools/run-tests.mjs",
+    "inspect": "node tools/inspect.mjs",
+    "serve": "npx serve ."
+  }
+}
