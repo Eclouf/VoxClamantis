@@ -4,6 +4,8 @@ samples/processed/
 # définition GrandOrgue du jeu Giubiasco (P. Grabowski, redistribution restreinte) :
 # lue seulement par tools/build-banks.py, à placer à la racine pour reconstruire
 Giubiasco.organ
+# ouvrages de référence (lourds / sous droits) : gardés en local seulement
+docs/*.pdf
 # divers
 node_modules/
 __pycache__/
