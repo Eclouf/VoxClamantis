@@ -12,3 +12,9 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# enregistrements de référence (droits réservés, non redistribuables)
+/*.mp3
+
+# apprentissage vocal : copie GregoBase, inventaire local, profils intermédiaires
+data/learn/

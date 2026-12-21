@@ -214,17 +214,29 @@
     <!-- Son : timbre et hauteur — s'appliquent à chaud, sans re-rendu -->
     <div class="settings" id="settings" data-tab="sound">
       <div class="set-group">
+        <span class="set-cap">Chant</span>
+        <div class="view-toggle parts-toggle" id="voice-parts" role="group" aria-label="Qui joue la mélodie"
+             title="Mélodie à l'orgue et/ou chantée par un chœur de synthèse (latin ecclésiastique, interprétation Solesmes) — combinables, au moins un">
+          <button type="button" class="vtab" data-part="organ" aria-pressed="false" title="Orgue (registre ci-contre)">Orgue</button>
+          <button type="button" class="vtab" data-part="men" aria-pressed="false" title="Chœur d'hommes : basses, barytons et ténors à l'unisson">Hommes</button>
+          <button type="button" class="vtab" data-part="women" aria-pressed="false" title="Chœur de femmes : altos et sopranos à l'unisson, une octave au-dessus des hommes">Femmes</button>
+        </div>
+        <label title="Volume des chœurs (hommes et femmes), indépendant de l'orgue">Volume chœurs <input id="choir-volume" type="range" min="0" max="1" value="0.9" step="0.01"></label>
+        <label title="Style d'interprétation mesuré sur les enregistrements d'un chœur (tempo, repos aux barres, legato, nuances, couleur des voyelles)">Style
+          <select id="style"><option value="">Moteur (sans profil)</option></select></label>
+      </div>
+      <div class="set-group">
         <span class="set-cap">Jeu d'orgue</span>
         <label>Registre
           <select id="rank">
             <option value="principale-8">Principale 8'</option>
             <option value="flauto-8">Flauto 8'</option>
-            <option value="bordone-8">Bordone 8'</option>
+            <option value="bordone-8" selected>Bordone 8'</option>
             <option value="subbasso-16">Subbasso 16'</option>
           </select>
         </label>
         <button type="button" id="btn-test" class="set-btn" title="Jouer un la3 avec le registre choisi">Tester</button>
-        <label>Volume <input id="volume" type="range" min="0" max="1" value="0.9" step="0.01"></label>
+        <label title="Volume de l'orgue (mélodie)">Volume <input id="volume" type="range" min="0" max="1" value="0.9" step="0.01"></label>
       </div>
       <div class="set-group">
         <span class="set-cap">Hauteur</span>
@@ -273,7 +285,7 @@
     <div class="settings hidden" id="settings-interp" data-tab="interp">
       <div class="set-group">
         <span class="set-cap">Mouvement</span>
-        <label>Tempo <input id="bpm" type="number" value="100" min="40" max="200" step="1"> BPM</label>
+        <label>Tempo <input id="bpm" type="number" value="108" min="40" max="240" step="1"> BPM</label>
       </div>
       <div class="set-group">
         <span class="set-cap">Méthode de Solesmes</span>

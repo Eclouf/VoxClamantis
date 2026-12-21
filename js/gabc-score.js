@@ -349,6 +349,13 @@ export function buildTimeline(score, svg, opts = {}) {
   const midiOffset = opts.midiOffset !== undefined ? opts.midiOffset : 24;
   // aléa à graine : toute variation « humaine » passe par rand()
   const rand = createRng(opts.seed ?? DEFAULT_SEED);
+  // profil de style appris (tools/learn/profile.py) : repos et retenue des
+  // fins de membre mesurés sur un chœur réel — sinon valeurs par défaut
+  const style = opts.style || null;
+  const restBeats = (lvl) => (style && style.restBeats && style.restBeats[lvl] != null
+    ? style.restBeats[lvl] : REST_BY_LEVEL[lvl]);
+  const finalFactor = (lvl) => (style && style.finalLengthening && style.finalLengthening[lvl] != null
+    ? style.finalLengthening[lvl] : 1);
 
   // groupes SVG par notationIndex (lien direct via g.source, pas positionnel)
   const groupMap = groupMapFor(svg);
@@ -371,6 +378,11 @@ export function buildTimeline(score, svg, opts = {}) {
 
   score.notations.forEach((nt, i) => {
     if (nt.isClef) return; // sécurité : les clefs ne sont pas des événements
+    // altération (bémol « gx », bécarre « gy ») ou guidon : signe sans durée
+    // — auparavant compté comme un repos de 0,4 temps, qui coupait la phrase
+    // au milieu des mots
+    if (nt.accidentalType !== undefined || (exsurge.Accidental && nt instanceof exsurge.Accidental) ||
+        (exsurge.Custos && nt instanceof exsurge.Custos)) return;
 
     const group = groupMap.get(i) || null;
     const sounding = (nt.notes || []).filter((n) => n.pitch && !n.isAccidental);
@@ -390,7 +402,7 @@ export function buildTimeline(score, svg, opts = {}) {
       push({
         kind: "rest", pitch: null, midi: null,
         // léger flottement : le repos n'est pas mathématique non plus
-        beats: REST_BY_LEVEL[lvl] * wobble(rand, 0.1),
+        beats: restBeats(lvl) * wobble(rand, 0.1),
         syllable: "", syllableStart: false, notationIndex: i, groupIndex: group ? i : null,
         noteIndex: null, noteEl: null, marks: {}, sounding: false,
         barLevel: rhythm.barLevel.get(i) || 0
@@ -440,6 +452,7 @@ export function buildTimeline(score, svg, opts = {}) {
         } else {
           beats *= FEMININE_FACTOR;
         }
+        beats *= finalFactor(rh.unitLevelAfter);
       }
       const quilisma = n.shape === QUIL;
       if (quilisma && lastNote) {
@@ -521,7 +534,9 @@ export function buildTimeline(score, svg, opts = {}) {
         nb = 0.03 * wobble(rand, 0.1);
       } else if (ev.barLevel >= 3 && nextN) {
         const icticNext = nextN.rhythm && nextN.rhythm.ictic;
-        nb = (icticNext ? 2.0 : 1.0) * wobble(rand, 0.1);
+        // profil appris : durée médiane mesurée, répartie posé/lever (4:2)
+        const learned = style && style.restBeats && style.restBeats[ev.barLevel];
+        nb = (learned != null ? learned * (icticNext ? 1.33 : 0.67) : (icticNext ? 2.0 : 1.0)) * wobble(rand, 0.1);
       }
       if (nb === null) continue;
       const delta = nb * quarterSec - ev.duration;
@@ -558,7 +573,7 @@ export function buildTimeline(score, svg, opts = {}) {
   // Interprétation (Gajard / Mocquereau) : arsis-thésis, ligne dynamique,
   // accent latin, épisèmes selon la position, tempo souple… (expression.js).
   // Orgue : seulement si l'option est cochée ; voix : toujours.
-  if (opts.expression || opts.voice) applyExpression(events, rand, { voice: !!opts.voice });
+  if (opts.expression || opts.voice) applyExpression(events, rand, { voice: !!opts.voice, style });
 
   return events;
 }

@@ -1,0 +1,314 @@
+"""
+Profils de style par chœur — agrégation des mesures de analyze.py.
+
+Lit data/learn/analysis/*.json (une mesure par enregistrement aligné) et
+produit, pour chaque chœur ayant assez de pièces exploitables :
+  tempo, proportions, pauses et allongement final par niveau de barre,
+  nuances, glissés, justesse des tenues, legato (creux de niveau),
+  répercussions, hauteur chantée et formants des voyelles (LPC sur
+  l'enveloppe spectrale moyenne).
+
+Sorties :
+  data/learn/profiles.json        (détail, avec dispersions)
+  js/voice/style-profiles.js      (paramètres utilisés par le moteur)
+
+Seules des mesures dérivées sont écrites — jamais d'audio.
+
+  python tools/learn/profile.py [--min 8]
+"""
+import argparse
+import glob
+import json
+import os
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LEARN = os.path.join(ROOT, "data", "learn")
+OUT_JS = os.path.join(ROOT, "js", "voice", "style-profiles.js")
+
+# chœurs de femmes (moniales) — les autres sont des chœurs d'hommes
+WOMEN = {"Argentan"}
+# nom affiché et ordre dans le menu
+LABELS = {
+    "Dom Gajard": "Solesmes — Dom Gajard",
+    "Solesmes": "Solesmes (moines)",
+    "Dom Claire": "Solesmes — Dom Claire",
+    "Fontgombault": "Fontgombault",
+    "Triors": "Triors",
+    "ICRSS": "Institut du Christ-Roi",
+    "Argentan": "Argentan (moniales)",
+    "Randol": "Randol",
+}
+# mesures de notre propre moteur (même protocole, phrases de test à 108 BPM)
+# — servent à convertir une mesure cible en facteur de réglage
+OURS = {"dyn_range_db": 7.4, "dip_mot": 7.3, "dip_syllabe": 5.9}
+# repos de référence du moteur (temps) : REST_BY_LEVEL pour 0–2 ; aux barres
+# ≥ 3 la passe « repos dans le rythme » donne 2,0 (posé) / 1,0 (lever),
+# soit 1,5 en moyenne (gabc-score.js)
+REST_REF = {"0": 0.4, "1": 0.5, "2": 0.7, "3": 1.5, "4": 1.5}
+
+
+# Le rapport note+silence (bar_ratio) sous-estime nettement les barres de
+# phrase (Hodie, Dom Gajard : 4,4 temps attaque→attaque mesurés directement,
+# contre ≈ 2 avec la somme note+silence). Désactivé tant que bar_total_beats
+# (mesure directe, analyze.py) n'est pas disponible sur tout le corpus.
+USE_BAR_RATIO = False
+
+
+def bar_total_ratio(ok, lv):
+    """Mesure directe : durée attaque→attaque autour de la barre / la nôtre."""
+    rat = [r["bar_total_ratio"][lv] for r in ok if lv in r.get("bar_total_ratio", {})]
+    # valeurs < 0,35 : la dernière note « écrasée » par l'alignement (quelques
+    # trames) — aberrantes, écartées
+    rat = [x for x in rat if 0.35 < x < 3]
+    return (float(np.median(rat)), len(rat)) if len(rat) >= 8 else (None, len(rat))
+
+
+def cadence_profile(ok):
+    """Ralenti mesuré (rapport à notre modèle) des groupes 2 à 5 avant une barre / la finale."""
+    out = {}
+    for lv in ("2", "3", "4", "end"):
+        d = {}
+        for pos in "2345":
+            v = [r["cadence"][lv][pos] for r in ok if pos in r.get("cadence", {}).get(lv, {})]
+            if len(v) >= 10:
+                d[pos] = round(float(np.clip(np.median(v), 0.8, 1.6)), 3)
+        if d:
+            out[lv] = d
+    return out
+
+
+def word_profile(ok):
+    """Le mot : durée des syllabes selon l'accent, et ampleur de l'accent en intensité."""
+    dur = {}
+    for cls in ("pre", "acc", "post", "fin"):
+        v = []
+        for r in ok:
+            if cls in r.get("word_dur", {}):
+                v += [r["word_dur"][cls]] * max(1, r.get("word_n", {}).get(cls, 1))
+        if len(v) >= 30:
+            dur[cls] = round(float(np.clip(np.median(v), 0.75, 1.35)), 3)
+    # contraste accent – finale, réel / modèle
+    real = [r["word_level_db"]["acc"] - r["word_level_db"]["fin"] for r in ok
+            if "acc" in r.get("word_level_db", {}) and "fin" in r["word_level_db"]]
+    model = [r["word_model_db"]["acc"] - r["word_model_db"]["fin"] for r in ok
+             if "acc" in r.get("word_model_db", {}) and "fin" in r["word_model_db"]]
+    scale = None
+    if len(real) >= 20 and np.median(model) > 0.3:
+        scale = round(float(np.clip(np.median(real) / np.median(model), 0.2, 1.5)), 2)
+    return dur, scale, (round(float(np.median(real)), 2) if real else None, round(float(np.median(model)), 2) if model else None)
+
+
+def bar_shape(gb_id):
+    """Par niveau de barre : (temps du dernier groupe, temps du repos) dans notre timeline."""
+    f = os.path.join(LEARN, "timelines", f"{gb_id}.json")
+    if not os.path.exists(f):
+        return {}
+    tl = json.load(open(f, encoding="utf-8"))
+    nt, rs = tl["notes"], tl["rests"]
+    starts = [n[0] for n in nt]
+    out = {}
+    for r in rs:
+        k = int(np.searchsorted(starts, r[0] + r[1] - 1e-6))
+        if not 0 < k < len(nt):
+            continue
+        j = k - 1; B = nt[j][1]
+        while j > 0 and nt[j - 1][2] == nt[k - 1][2]:
+            j -= 1; B += nt[j][1]
+        out.setdefault(str(r[2]), []).append((B, r[1]))
+    return {lv: (float(np.median([b for b, _ in v])), float(np.median([x for _, x in v]))) for lv, v in out.items()}
+
+
+def bar_ratio(ok, lv):
+    """
+    Durée totale « dernière note + silence » mesurée / la nôtre, à un niveau
+    de barre. Le partage note/silence mesuré est biaisé (la réverbération
+    remplit le silence, les fins en diminuendo passent sous le seuil) mais
+    leur somme — de l'attaque de la dernière note à la reprise — ne l'est pas.
+    """
+    rat = []
+    for r in ok:
+        fl = r.get("final_lengthening", {}).get(lv); pb = r.get("pause_beats", {}).get(lv)
+        sh = bar_shape(r.get("gb_id")).get(lv)
+        if fl is None or pb is None or not sh:
+            continue
+        B, R = sh
+        rat.append((fl * B + pb) / (B + R))
+    return (float(np.median(rat)), len(rat)) if len(rat) >= 5 else (None, len(rat))
+
+SR_ENV = 8000.0        # enveloppes 0–4 kHz, 129 points
+
+
+def med(vals):
+    v = [x for x in vals if x is not None and np.isfinite(x)]
+    return (float(np.median(v)), float(np.percentile(v, 75) - np.percentile(v, 25)), len(v)) if v else (None, None, 0)
+
+
+def formants(env_db, order=10, nmax=4):
+    """Formants (Hz) et largeurs de bande par LPC sur une enveloppe de puissance."""
+    P = 10 ** (np.asarray(env_db) / 10)
+    r = np.fft.irfft(P)[: order + 1]
+    # Levinson-Durbin
+    a = np.zeros(order + 1); a[0] = 1; e = r[0]
+    for i in range(1, order + 1):
+        k = -(r[i] + np.dot(a[1:i], r[i - 1:0:-1])) / e
+        a[1:i + 1] = a[1:i + 1] + k * a[i - 1::-1][:i]
+        e *= 1 - k * k
+    roots = np.roots(a)
+    roots = roots[np.imag(roots) > 0]
+    F = np.angle(roots) * SR_ENV / (2 * np.pi)
+    B = -np.log(np.abs(roots)) * SR_ENV / np.pi
+    sel = (F > 180) & (F < 3800) & (B < 600)
+    idx = np.argsort(F[sel])
+    return [round(float(f)) for f in F[sel][idx][:nmax]], [round(float(b)) for b in B[sel][idx][:nmax]]
+
+
+def peaks(env_db):
+    """Contrôle : maxima locaux de l'enveloppe (Hz)."""
+    e = np.asarray(env_db); hz = np.arange(len(e)) * SR_ENV / 2 / (len(e) - 1)
+    return [round(float(hz[i])) for i in range(1, len(e) - 1) if e[i] > e[i - 1] and e[i] >= e[i + 1]][:5]
+
+
+def vowel_targets(vow):
+    """
+    F2 et F3 seulement : en chœur à l'unisson, le bas du spectre est dominé
+    par les premiers harmoniques et la salle (même bosse vers 400–470 Hz pour
+    toutes les voyelles) → F1 n'est pas mesurable ainsi et reste celui du
+    moteur. Poids w = netteté de la résonance (largeur de bande LPC).
+    """
+    out = {}
+    for v, x in vow.items():
+        F, B = x["F"], x["B"]
+        if len(F) < 3:
+            continue
+        # F[0] = bosse basse ; F2 = premier pôle au-delà de 700 Hz
+        cand = [(f, b) for f, b in zip(F, B) if f > 700]
+        if len(cand) < 2:
+            continue
+        (f2, b2), (f3, b3) = cand[0], cand[1]
+        ok2 = 700 < f2 < 2300; ok3 = 2100 < f3 < 3300
+        w = lambda b: round(float(np.clip((650 - b) / 400, 0, 0.8)), 2)
+        out[v] = {"F2": f2 if ok2 else None, "w2": w(b2) if ok2 else 0,
+                  "F3": f3 if ok3 else None, "w3": w(b3) if ok3 else 0}
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--min", type=int, default=8, help="pièces exploitables minimum par chœur")
+    args = ap.parse_args()
+
+    rows = [json.load(open(f, encoding="utf-8")) for f in glob.glob(os.path.join(LEARN, "analysis", "*.json"))]
+    by = {}
+    for r in rows:
+        by.setdefault(r.get("choir", "?"), []).append(r)
+
+    detail = {}
+    styles = {}
+    print(f"{'chœur':<14}{'pièces':>7}{'ok':>5}  BPM   barres (total/nôtre) 1/2/3/4     nuances  creux syl/mot")
+    for choir, rs in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        ok = [r for r in rs if r.get("ok")]
+        if choir == "?" or len(ok) < args.min:
+            print(f"{choir:<14}{len(rs):>7}{len(ok):>5}  (écarté)")
+            continue
+        d = {"n": len(rs), "ok": len(ok)}
+        spb = med([r.get("s_per_beat") for r in ok])
+        d["s_per_beat"] = spb
+        d["bpm"] = round(60 / spb[0], 1)
+        for key in ("prop_exp", "dyn_range_db", "dyn_slope_db_st", "glide_ms", "arrival_cents",
+                    "held_cents", "center_cents", "repercussion_db", "sung_median_midi", "q_med"):
+            d[key] = med([r.get(key) for r in ok])
+        for key in ("pause_beats", "pause_s", "final_lengthening"):
+            d[key] = {lv: med([r.get(key, {}).get(lv) for r in ok]) for lv in "01234"}
+        d["dips_db"] = {k: med([r.get("dips_db", {}).get(k) for r in ok]) for k in ("note", "syllabe", "mot")}
+        # voyelles : moyenne des enveloppes (dB) pondérée par le nombre de trames
+        vow = {}
+        for v in "aeiou":
+            envs = [(r["vowels"][v]["n"], r["vowels"][v]["env_db"]) for r in ok if v in r.get("vowels", {})]
+            if len(envs) < 5:
+                continue
+            w = np.array([n for n, _ in envs], float)
+            E = np.array([e for _, e in envs])
+            E = E - E.max(1, keepdims=True)                  # niveau relatif par pièce
+            env = (w[:, None] * E).sum(0) / w.sum()
+            F, B = formants(env)
+            vow[v] = {"F": F, "B": B, "peaks": peaks(env), "pieces": len(envs), "frames": int(w.sum()),
+                      "env_db": [round(float(x), 2) for x in env]}
+        d["vowels"] = vow
+        detail[choir] = d
+
+        def val(x, default=None):
+            return round(x[0], 3) if x and x[0] is not None else default
+
+        rest = {}; fin = {}; d["bar_ratio"] = {}
+        for lv in "01234":
+            ratio, nr = bar_total_ratio(ok, lv)          # mesure directe si disponible
+            direct = ratio is not None
+            if not direct:
+                ratio, nr = bar_ratio(ok, lv)
+            d["bar_ratio"][lv] = (ratio, nr)
+            if ratio is None:
+                continue
+            # borne basse prudente : le plus long silence peut être coupé par un
+            # bruit (souffle, salle) → total sous-estimé ; cf. bar_total (analyze.py)
+            # borne basse prudente : les chœurs réels reprennent plus vite après
+            # la barre (≈ 0,6–0,8 de notre durée), mais on garde la respiration
+            ratio = float(np.clip(ratio, 0.8, 1.6))
+            if not direct and not USE_BAR_RATIO:
+                continue
+            rest[lv] = round(REST_REF[lv] * ratio, 2)
+            # la note de cadence n'est jamais raccourcie (ralenti de Solesmes) :
+            # la reprise plus rapide mesurée porte sur le silence seul
+            fin[lv] = round(max(1.0, ratio), 2)
+        d["cadence"] = cadence_profile(ok)
+        wdur, ascale, wc = word_profile(ok)
+        d["word"] = {"dur": wdur, "accentScale": ascale, "acc_minus_fin_db": wc}
+        dm, ds = val(d["dips_db"]["mot"]), val(d["dips_db"]["syllabe"])
+        legato = None
+        if dm and ds:
+            legato = round(float(np.clip(0.5 * (dm / OURS["dip_mot"] + ds / OURS["dip_syllabe"]), 0.4, 1.4)), 2)
+        dyn = val(d["dyn_range_db"])
+        styles[choir] = {
+            "label": LABELS.get(choir, choir),
+            "choir": "women" if choir in WOMEN else "men",
+            "pieces": len(ok),
+            "bpm": int(round(d["bpm"])),
+            "restBeats": rest,                       # durée des repos (temps) par niveau de barre
+            "finalLengthening": fin,                 # facteur sur la dernière note avant la barre
+            "legatoDepth": legato,                   # facteur sur la profondeur des consonnes liées
+            "dynScale": round(float(np.clip(dyn / OURS["dyn_range_db"], 0.5, 1.6)), 2) if dyn else None,
+            "cadence": d["cadence"],                 # ralenti avant les barres / la finale
+            "wordDur": wdur,                         # durée des syllabes selon l'accent
+            "accentScale": ascale,                   # ampleur de l'accent en intensité
+            "heldCents": val(d["held_cents"]),
+            "glideMs": val(d["glide_ms"]),
+            # chœurs de femmes : harmoniques espacés de 400 Hz et plus, l'enveloppe
+            # ne résout plus F2 → pas de voyelles apprises
+            "vowels": vowel_targets(vow) if choir not in WOMEN else {},
+        }
+        br = d["bar_ratio"]
+        print(f"{choir:<14}{len(rs):>7}{len(ok):>5}  {d['bpm']:<5} "
+              + " ".join(f"{(br[lv][0] or 0):4.2f}" for lv in "1234")
+              + f"     {dyn or 0:5.1f}   {ds or 0:4.1f}/{dm or 0:4.1f}")
+        print(f"{'':14}cadences {d['cadence']}")
+        print(f"{'':14}mot {d['word']}")
+
+    os.makedirs(LEARN, exist_ok=True)
+    with open(os.path.join(LEARN, "profiles.json"), "w", encoding="utf-8") as f:
+        json.dump(detail, f, ensure_ascii=False, indent=1)
+    order = [c for c in LABELS if c in styles] + [c for c in styles if c not in LABELS]
+    with open(OUT_JS, "w", encoding="utf-8") as f:
+        f.write("// Généré par tools/learn/profile.py — ne pas modifier à la main.\n"
+                "// Profils de style mesurés sur les enregistrements du Liber Usualis\n"
+                "// (mesures dérivées uniquement : tempo, repos, legato, nuances, formants).\n")
+        f.write("export const STYLE_PROFILES = ")
+        f.write(json.dumps({c: styles[c] for c in order}, ensure_ascii=False, indent=2))
+        f.write(";\n")
+    print(f"\n→ {os.path.relpath(OUT_JS, ROOT)}  ({len(styles)} profils)")
+    for c in order:
+        print(f"  {c:<14}", {v: (x["F2"], x["w2"], x["F3"], x["w3"]) for v, x in styles[c]["vowels"].items()})
+
+
+if __name__ == "__main__":
+    main()

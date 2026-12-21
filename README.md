@@ -79,6 +79,103 @@ La variation humaine (±12 %) est volontaire : deux exécutions ne sont jamais
 identiques. Elle est à **graine** (Réglages → graine / « Varier ») : même
 graine = même exécution.
 
+## Chant vocal (chœur de synthèse)
+
+Onglet Son → **Chant** : trois boutons combinables, **Orgue**, **Hommes**,
+**Femmes** (au moins un actif). La mélodie est alors chantée en direct,
+paroles comprises, par un ou deux chœurs à l'unisson calculés dans le
+navigateur (aucun fichier à télécharger), seuls ou doublés par l'orgue ;
+l'accompagnement reste à l'orgue. Même lecture, surlignage et export WAV /
+MP3 qu'avec l'orgue. Plan : `docs/10`. Tempo par défaut : 108 BPM (celui de Dom Gajard) ; jeu d'orgue par défaut : Bordone 8' ; volume des chœurs réglable à part.
+
+- **Prononciation** (`js/voice/latin-g2p.js`) : latin ecclésiastique à la
+  romaine — c/g doux devant e, i, æ, œ ; ch = k ; gn mouillé ; sc + e/i =
+  ch ; xc = k·ch ; cc = t·tch ; ti + voyelle = tsi ; qu = kw ; h muet
+  (mihi = miki) ; æ, œ = e ; au diphtongue ; r battu, rr roulé.
+- **Placement** (`js/voice/voice-plan.js`) : consonnes d'attaque prises
+  avant le temps, voyelle sur la note et tenue sur tout le mélisme
+  (legato), syllabes d'un même mot liées (consonnes internes plus brèves,
+  voix portée), répercussion douce des notes répétées, consonnes finales
+  en fin de syllabe, inspiration audible aux barres selon la longueur du
+  repos.
+- **Synthèse** (`js/voice/choir-worklet.js`, AudioWorklet) : par chanteur,
+  source glottique KLGLOTT88 avec phase de retour (jitter, shimmer,
+  souffle, micro-instabilité, dérive de justesse, vibrato monastique
+  tardif, attaque légèrement par-dessous et sur le souffle après un
+  silence), 5 formants en cascade + nasales, bruits d'articulation
+  (fricatives progressives, explosions nettes selon le lieu, brève
+  aspiration après p/t/k, affriquées) ; coarticulation par lissage des
+  cibles ; hauteur conduite « en ressort » (glissé en S, erreur
+  d'intonation corrigée à l'oreille — pas de saut net façon correcteur de
+  justesse) ; intensité des voyelles égalisée d'après la puissance
+  mesurée de chaque chanteur.
+- **Pupitres** : 8 chanteurs par chœur, tous sur la même note mais avec
+  leur propre voix — hommes : 3 basses, 2 barytons, 3 ténors ; femmes :
+  4 altos, 4 sopranos (longueur du conduit, formant du chanteur, rondeur,
+  aisance selon la tessiture, justesse, retard, place stéréo).
+- Réverbération d'abbatiale (~3,8 s) dense, sans écho isolé.
+- **Calibrage sur Solesmes** : glissés, mouvement commun de la hauteur,
+  intonation des notes, contraste des nuances, répercussions et clarté du
+  timbre ont été réglés par mesure sur l'enregistrement du répons *Hodie
+  nobis cælorum* dirigé par Dom Gajard (suivi de hauteur aligné note à note
+  sur la partition). Le tempo de cet enregistrement correspond à environ
+  108 BPM dans Vox Clamantis.
+- **Legato de phrase** : comme à Solesmes, la voix ne s'interrompt qu'aux
+  barres ; les consonnes entre deux mots d'une même phrase sont liées.
+- **Couleur des voyelles** apprise sur ce même enregistrement : u = « ou »
+  détendu, i moins pincé, e un peu plus ouvert.
+- **Voix individuelles** : chaque chanteur a sa propre manière de former les
+  voyelles, sa résonance, sa clarté, son grain (souffle, rugosité), parfois
+  une pointe de nasalité, avec ou sans léger vibrato.
+- **Schola en arc de cercle, prise à trois micros** (gauche, centre, droite) :
+  chaque chantre a ses trajets propres jusqu'aux micros (distance, réflexion
+  du sol). Des voix presque à l'unisson additionnées en un seul point
+  s'annulaient par moments (battements : creux, « pff » de souffle) ; chaque
+  micro entendant une autre combinaison, ces annulations ne se perçoivent
+  plus. Chaque chantre a aussi son minutage (anticipe ou retient chaque
+  note, ±20–30 ms), la longueur de ses consonnes et ses respirations
+  (moment, ampleur, parfois sautée).
+- Hommes une octave sous la hauteur de l'orgue (dominante ≈ la3), femmes à
+  la hauteur de l'orgue (≈ la4). L'interprétation Solesmes est toujours
+  appliquée à la voix. Deux chœurs ensemble demandent environ deux fois
+  plus de calcul (lecture en direct : prévoir une machine pas trop lente).
+- Limite : c'est une synthèse — intelligible et naturelle dans la
+  conduite, mais le timbre reste celui d'un chœur synthétique, pas d'un
+  enregistrement.
+
+### Styles appris sur des enregistrements (`tools/learn/`)
+
+Le menu **Style** (onglet Son) applique un profil mesuré sur les
+enregistrements d'un chœur réel (Solesmes — Dom Gajard par défaut,
+Fontgombault, Triors, Institut du Christ-Roi…) : tempo, durée des repos par
+niveau de barre, profondeur du legato, ampleur des nuances, F2/F3 des
+voyelles, **ralenti des cadences** (notes qui précèdent une barre ou la
+finale, mesuré position par position) et **vie du mot** (le mot existe par
+la durée de ses syllabes — accent un peu élargi, finales plus brèves — plus
+que par l'intensité). « Moteur (sans profil) » revient aux valeurs par
+défaut.
+
+Timbre des chœurs calé sur le spectre moyen d'enregistrements réels :
+hommes avec « formant du chanteur » (Dom Gajard, Triors, Fontgombault),
+femmes plus douces et plus soufflées (moniales d'Argentan).
+
+Les profils sont produits hors ligne à partir d'un corpus local
+(dossiers = lieu, fichiers = nom de la pièce) :
+
+```bash
+python tools/learn/corpus.py      # inventaire + appariement GregoBase (dump CC0) → data/learn/
+node   tools/learn/timelines.mjs  # timeline de chaque GABC apparié
+python tools/learn/analyze.py     # suivi de hauteur, alignement sur la partition, mesures (reprenable)
+python tools/learn/profile.py     # agrégation par chœur → js/voice/style-profiles.js
+```
+
+Requiert Python 3 + numpy et ffmpeg. Seules des **mesures dérivées** sont
+conservées (`data/learn/` n'est pas versionné ; `style-profiles.js` ne
+contient que des nombres) : aucun audio n'est copié. Un chœur à l'unisson
+donne une couleur moyenne, pas des voix individuelles ; le premier formant
+n'est pas mesurable ainsi (dominé par les harmoniques graves et la salle),
+seuls F2 et F3 sont appris.
+
 ## Accompagnement (accords `[alt:…]`)
 
 Option **Son → Accompagnement** : les accords notés au-dessus de la portée
@@ -173,6 +270,7 @@ js/modal.js         finale / dominante modales (transposition)
 js/rng.js           aléa à graine (déterminisme)
 js/samplebank.js    banque d'échantillons (lookup, transposition bornée)
 js/engine.js        moteur Web Audio (voix attaque/tenue/release)
+js/voice/           chœur de synthèse : latin-g2p, voice-plan, choir-worklet, voice-engine, multi-engine, style-profiles (généré)
 js/playback.js      ordonnanceur + synchronisation + clic-to-seek
 js/audio-export.js  export WAV / MP3 du rendu sonore (OfflineAudioContext)
 js/mp3-worker.js    encodage MP3 (vendor/lamejs.js, LGPL, non modifié)

@@ -139,6 +139,10 @@ const MORA_SWELL = 0.02;
  * Applique la couche d'expression.
  * `rand` = générateur à graine de la timeline (déterminisme).
  * opts.voice : indicatif (le moteur vocal lira aussi ev.swell).
+ * opts.style : profil appris (tools/learn/profile.py) — accentScale (ampleur
+ *   de l'accent en intensité), wordDur { pre, acc, post, fin } (durée des
+ *   syllabes selon l'accent), cadence { "2"|"3"|"4"|"end": { "2".."5" } }
+ *   (ralenti des notes qui précèdent une barre / la finale, mesuré).
  */
 export function applyExpression(events, rand = Math.random, opts = {}) {
   const tempo = new Map();      // événement -> facteur de durée (multiplicatif)
@@ -148,6 +152,10 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
   const mul = (e, f) => tempo.set(e, (tempo.get(e) || 1) * f);
   const add = (e, b) => extra.set(e, (extra.get(e) || 0) + b);
   const dv = (e, d) => vel.set(e, (vel.get(e) ?? VEL_BASE) + d);
+  const style = opts.style || null;
+  const accScale = style && style.accentScale != null ? style.accentScale : 1;
+  const wordDur = (style && style.wordDur) || null;
+  const cadence = (style && style.cadence) || null;
 
   const last = [...events].reverse().find((e) => e.kind === "note");
   const segs = segments(events);
@@ -285,6 +293,15 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
     if (!words.has(e.wordIndex)) words.set(e.wordIndex, []);
     words.get(e.wordIndex).push(e);
   }
+  // notes suivies d'une barre : relèvent de la cadence, pas du profil de mot
+  const beforeBar = new Set();
+  for (let k = 0; k < events.length; k++) {
+    if (events[k].kind !== "rest") continue;
+    for (let m = k - 1; m >= 0 && events[m].kind === "note"; m--) {
+      beforeBar.add(events[m]);
+      if (events[m].syllableStart) break;
+    }
+  }
   for (const ws of words.values()) {
     const len = ws[0].wordLength || 1;
     if (len < 2) continue;                                 // monosyllabe : neutre
@@ -293,9 +310,16 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
     if (acc === null) { const a = ws.find((e) => e.accented); acc = a ? a.posInWord : null; }
     if (acc === null) continue;
     for (const e of ws) {
+      const p0 = e.posInWord;
+      // profil appris : le mot existe par la DURÉE de ses syllabes (accent
+      // un peu élargi, post-toniques plus brèves) plus que par l'intensité
+      if (wordDur) {
+        const cls = p0 < acc ? "pre" : p0 === acc ? "acc" : (p0 === len - 1 ? "fin" : "post");
+        if (wordDur[cls] && !(beforeBar.has(e) && wordDur[cls] < 1)) mul(e, wordDur[cls]);
+      }
       if (!vel.has(e)) continue;
       const p = e.posInWord;
-      const w = e.syllableStart ? 1 : 0.5;                 // mélisme : surtout l'attaque
+      const w = (e.syllableStart ? 1 : 0.5) * accScale;    // mélisme : surtout l'attaque
       if (p < acc) dv(e, ACCENT_PRE * w * (p + 1) / acc);
       else if (p === acc) {
         const thetic = e.rhythm && e.rhythm.ictic && e.ictusKind === "thetic";
@@ -309,14 +333,35 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
   }
 
   // B4 : ritardando sur les dernières notes avant une barre de phrase/pièce
+  // (+ profil appris : rapport mesuré, position par position, au modèle)
+  const cadAt = (key, n) => (cadence && cadence[key] && cadence[key][String(n + 1)]) || 1;
   for (let k = 0; k < events.length; k++) {
-    if (events[k].kind !== "rest" || (events[k].barLevel || 0) < 3) continue;
+    const lvl = events[k].barLevel || 0;
+    if (events[k].kind !== "rest" || lvl < (cadence ? 2 : 3)) continue;
+    const key = String(Math.min(4, lvl));
     let n = 0;
-    for (let m = k - 1; m >= 0 && n < RIT.length; m--) {
+    for (let m = k - 1; m >= 0 && n < 5; m--) {
       const e = events[m];
       if (e.kind !== "note") break;
       if (e.rhythm && e.rhythm.enjambedAfter) break;
-      mul(e, RIT[n++]);
+      const base = lvl >= 3 && n < RIT.length ? RIT[n] : 1;
+      // la dernière note (n = 0) relève de la retenue de barre (finalLengthening)
+      const f = base * (n >= 1 ? cadAt(key, n) : 1);
+      if (f !== 1) mul(e, f);
+      n++;
+    }
+  }
+  // cadence finale de la pièce : notes qui précèdent la finale
+  if (cadence && cadence.end && last) {
+    const li = events.indexOf(last);
+    let n = 1;
+    for (let m = li - 1; m >= 0 && n < 5; m--) {
+      const e = events[m];
+      if (e.kind === "rest") continue;
+      if (e.kind !== "note") break;
+      const f = cadAt("end", n);
+      if (f !== 1) mul(e, f);
+      n++;
     }
   }
 

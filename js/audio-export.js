@@ -7,6 +7,7 @@
 // ce que l'on entend au lecteur.
 
 import { OrganEngine } from "./engine.js";
+import { VoiceEngine } from "./voice/voice-engine.js";
 
 const SAMPLE_RATE = 48000;   // celui des banques : aucun rééchantillonnage
 const LEAD_IN = 0.1;         // s de silence avant la première note
@@ -16,7 +17,7 @@ const PEAK_MAX = 0.98;       // la somme des pistes ne doit pas écrêter
 
 /**
  * Rend les pistes et renvoie { buffer, peak, gain, duration }.
- * @param tracks [{ bank, events, volume, transpose, releaseLead? }]
+ * @param tracks [{ bank | voice:{choir, seed}, events, volume, transpose, releaseLead? }]
  * @param duration durée de la pièce (s)
  */
 export async function renderOffline(tracks, duration) {
@@ -24,6 +25,15 @@ export async function renderOffline(tracks, duration) {
   const ctx = new OfflineAudioContext(2, len, SAMPLE_RATE);
   const engines = [];
   for (const t of tracks) {
+    if (t.voice && t.events && t.events.length) {
+      // chœur : notes accumulées puis transmises à la création du nœud
+      const eng = new VoiceEngine(ctx, { choir: t.voice.choir, seed: t.voice.seed, style: t.voice.style || null, offline: true, volume: t.volume, transpose: t.transpose || 0 });
+      engines.push(eng);
+      await eng.prepare(t.events);
+      for (const ev of t.events) if (ev.sounding && ev.midi !== null) eng.noteOn(ev, LEAD_IN + ev.start);
+      await eng.commit();
+      continue;
+    }
     if (!t.bank || !t.events || !t.events.length) continue;
     const eng = new OrganEngine(ctx, t.bank, {
       volume: t.volume, transpose: t.transpose || 0, releaseLead: t.releaseLead ?? null

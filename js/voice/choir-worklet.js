@@ -1,0 +1,878 @@
+// choir-worklet.js — chœur à l'unisson par synthèse formantique (AudioWorklet).
+//
+// Chaque chanteur est un modèle source-filtre complet (d'après Klatt 1980 /
+// KLGLOTT88) :
+//  - source glottique : dérivée du débit (impulsion polynomiale, quotient
+//    ouvert variable avec l'effort), avec les irrégularités d'une vraie
+//    voix — jitter (période), shimmer (amplitude), souffle synchrone de
+//    l'ouverture, dérive lente de justesse, vibrato quasi nul (monastique)
+//    qui ne s'installe que sur les notes tenues, « scoop » d'attaque ;
+//  - conduit vocal : 6 formants en cascade + paire pôle/zéro nasale, dont
+//    les cibles suivent l'articulation avec des constantes de temps de
+//    coarticulation (transitions consonne ↔ voyelle, glissement entre
+//    voyelles) ;
+//  - bruit d'articulation en parallèle : fricatives (s, ʃ, f, v), bruits
+//    d'explosion des occlusives selon le lieu (lèvres, dents, voile),
+//    affriquées (tʃ, dʒ, ts, dz), battement du r, inspirations.
+// L'unisson naît des différences entre chanteurs : pupitres mêlés (basses,
+// barytons, ténors / altos, sopranos) chantant tous la même note avec leur
+// propre conduit vocal et leur aisance selon la tessiture, léger désaccord,
+// retard d'attaque propre, conduite de la hauteur « en ressort » (glissé en
+// S, erreur d'intonation corrigée à l'oreille), micro-instabilité de la
+// hauteur et des formants, place stéréo. Dans un mot, les consonnes
+// marquées w=1 gardent la voix portée (legato).
+//
+// Schola en arc de cercle prise par trois micros (gauche, centre, droite) :
+// chaque chantre a ses trajets propres (distance, réflexion du sol), son
+// minutage (anticipe / retient chaque note), la longueur de ses consonnes
+// et ses respirations.
+//
+// Messages (port) : { type: "note", t, midi, vel, acc, rep, segs:[{a,b,ph,amp}] }
+// (temps absolus du contexte), { type: "stop" }, { type: "choir", choir }.
+// processorOptions : { choir, voices, seed, notes } (notes : rendu hors ligne).
+
+const SR = sampleRate;
+const CTRL = 32;                 // pas de contrôle (0,67 ms à 48 kHz)
+const DT = CTRL / SR;
+const TAU2 = 2 * Math.PI;
+const kOf = (tau) => 1 - Math.exp(-DT / Math.max(1e-4, tau));
+
+// formants (Hz) et largeurs de bande des voyelles latines, voix d'hommes
+// et de femmes (voyelles pures, jamais réduites). Couleur ajustée par
+// mesure sur Solesmes (Dom Gajard, Hodie) : u = « ou » détendu (F2 ≈ 1050 Hz),
+// i moins pincé, e un peu plus ouvert, 3e formant groupé vers 2,5–2,65 kHz.
+const VOWELS = {
+  men: {
+    a: { F: [710, 1150, 2600, 3300, 3900], B: [80, 90, 120, 130, 170] },
+    e: { F: [440, 1700, 2540, 3300, 3900], B: [70, 90, 120, 130, 170] },
+    i: { F: [330, 2080, 2650, 3400, 4000], B: [55, 90, 130, 130, 170] },
+    o: { F: [480, 820, 2550, 3300, 3900], B: [75, 85, 120, 130, 170] },
+    u: { F: [340, 950, 2400, 3250, 3850], B: [65, 85, 120, 130, 170] }
+  },
+  women: {
+    a: { F: [880, 1300, 2850, 3900, 4700], B: [90, 100, 140, 180, 220] },
+    e: { F: [500, 1950, 2900, 3900, 4700], B: [80, 100, 140, 180, 220] },
+    i: { F: [350, 2500, 3050, 4000, 4700], B: [60, 100, 150, 180, 220] },
+    o: { F: [540, 920, 2800, 3900, 4700], B: [85, 95, 140, 180, 220] },
+    u: { F: [380, 1050, 2750, 3900, 4700], B: [70, 95, 140, 180, 220] }
+  }
+};
+
+// spectres de bruit : deux passe-bande [F, largeur, gain] + part passe-haut
+const NOISE = {
+  s:      { b1: [6000, 2200, 1.0], b2: [8500, 3000, 0.45], hp: 0.15, g: 0.4 },
+  S:      { b1: [2900, 900, 1.0], b2: [4600, 1800, 0.55], hp: 0.05, g: 0.75 },
+  f:      { b1: [4500, 5000, 0.6], b2: [8000, 5000, 0.5], hp: 0.5, g: 0.16 },
+  lab:    { b1: [900, 1000, 1.0], b2: [2400, 2500, 0.35], hp: 0, g: 1.1 },
+  alv:    { b1: [4300, 1800, 1.0], b2: [6200, 2600, 0.5], hp: 0.15, g: 0.95 },
+  velF:   { b1: [2900, 900, 1.0], b2: [4200, 1600, 0.4], hp: 0, g: 1.4 },
+  velB:   { b1: [1600, 700, 1.0], b2: [3000, 1600, 0.4], hp: 0, g: 1.4 },
+  breath: { b1: [1500, 1600, 1.0], b2: [3400, 2600, 0.6], hp: 0.25, g: 0.22 }
+};
+
+// consonnes : type, voisement, lieu / bruit, cibles
+const CONS = {
+  p: { k: "stop", vo: 0, pl: "lab" }, b: { k: "stop", vo: 1, pl: "lab" },
+  t: { k: "stop", vo: 0, pl: "alv" }, d: { k: "stop", vo: 1, pl: "alv" },
+  k: { k: "stop", vo: 0, pl: "vel" }, g: { k: "stop", vo: 1, pl: "vel" },
+  tS: { k: "affr", vo: 0, pl: "alv", nz: "S" }, dZ: { k: "affr", vo: 1, pl: "alv", nz: "S" },
+  ts: { k: "affr", vo: 0, pl: "alv", nz: "s" }, dz: { k: "affr", vo: 1, pl: "alv", nz: "s" },
+  f: { k: "fric", vo: 0, pl: "lab", nz: "f" }, v: { k: "fric", vo: 1, pl: "lab", nz: "f" },
+  s: { k: "fric", vo: 0, pl: "alv", nz: "s" }, S: { k: "fric", vo: 0, pl: "pal", nz: "S" },
+  m: { k: "nasal", pl: "lab", F2: 1100, Z: 1000 },
+  n: { k: "nasal", pl: "alv", F2: 1600, Z: 1750 },
+  J: { k: "nasal", pl: "pal", F2: 2150, Z: 2400 },
+  l: { k: "liq" }, r: { k: "tap" }, R: { k: "trill" },
+  j: { k: "glide", v: "i" }, w: { k: "glide", v: "u" }
+};
+// Égalisation d'intensité : un chantre « place » ses voyelles, i et u ne
+// s'effondrent pas face à a et o, et une voyelle dont un formant tombe sur
+// une harmonique n'explose pas. On MESURE la puissance de la voyelle que
+// produit chaque chanteur (par unité de voisement et de niveau, lissée sur
+// 50 ms) et on la ramène PARTIELLEMENT vers une référence — fiable à toute
+// hauteur, quel que soit le conduit du pupitre.
+const VGAIN = { a: 1, e: 0.95, i: 0.9, o: 1, u: 0.88 };   // intensité propre
+const EQ_P = 0.42;                       // gain ∝ (réf / puissance)^0,42 : il reste ~15 % de l'écart (en dB)
+const POW_REF = { men: 0.63, women: 0.75 }; // puissance médiane mesurée des voyelles
+const KPOW = 1 - Math.exp(-DT / 0.05);   // lissage de la mesure de puissance
+// largeurs de bande en voix chantée : les pertes à la glotte ouverte et
+// dans les parois amortissent les résonances (des formants trop étroits
+// « sonnent » comme un filtre de synthétiseur)
+const BWX = [1.5, 1.3, 1.2, 1.15, 1.1];
+// Timbre propre à chaque chœur — mesuré (spectre moyen à long terme) sur
+// Dom Gajard / Triors / Fontgombault (hommes) et Argentan (moniales) :
+//  hommes : « formant du chanteur » (plateau 2,5–3,5 kHz), fermeture
+//           glottique franche ;
+//  femmes : voix plus douce, résonances hautes amorties (−5 à −8 dB entre
+//           1 et 4,5 kHz par rapport aux hommes), plus de souffle (air
+//           au-dessus de 5 kHz), quotient ouvert plus grand.
+const TIMBRE = {
+  men:   { bwx: [1, 1, 1.4, 0.9, 0.7], f1Min: 1.08, flut: 0.01, breath: [0.03, 0.06], air: 0.012, taAdd: -0.004, fc: [2600, 4500] },
+  women: { bwx: [1.5, 1.6, 2.2, 2.2, 2.2], f1Min: 1.18, flut: 0.024, breath: [0.06, 0.06], air: 0.02, taAdd: 0.016, fc: [1400, 2400] }
+};
+// loci de F2 / F3 (transitions consonne → voyelle)
+const LOCUS = { lab: [900, 2300], alv: [1750, 2750], pal: [2200, 2900] };
+
+// Pupitres : tous chantent la MÊME note, mais avec leur propre instrument.
+//  fs : longueur du conduit (F1, F2) ; hi : formants hauts F3–F5 (« formant
+//  du chanteur », plus bas et plus sombre chez la basse) ; c : centre de
+//  tessiture (MIDI réel) — au-dessus, la voix se tend et s'éclaircit,
+//  au-dessous elle se voile et s'affaiblit ; oq : quotient ouvert
+//  (voix plus ronde / plus timbrée) ; br : brillance propre.
+const TYPES = {
+  men: [
+    { name: "basse", fs: 0.93, hi: 0.91, c: 50, oq: 0.58, br: -0.12, lev: 1.05 },
+    { name: "baryton", fs: 0.98, hi: 0.96, c: 55, oq: 0.54, br: 0, lev: 1 },
+    { name: "ténor", fs: 1.05, hi: 1.02, c: 60, oq: 0.5, br: 0.12, lev: 0.95 }
+  ],
+  women: [
+    { name: "alto", fs: 0.95, hi: 0.95, c: 62, oq: 0.72, br: -0.06, lev: 1.05 },
+    { name: "soprano", fs: 1.04, hi: 1.01, c: 70, oq: 0.66, br: 0.1, lev: 0.95 }
+  ]
+};
+// répartition dans le chœur (pupitres mêlés dans l'espace stéréo)
+const ROSTER = { men: [0, 2, 1, 0, 2, 1, 0, 2], women: [0, 1, 0, 1, 1, 0, 1, 0] };
+
+/* ---------- aléa reproductible ---------- */
+function rngFrom(seed) {
+  let x = (seed >>> 0) || 0x9e3779b9;
+  return () => {
+    x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+    return x / 4294967296;
+  };
+}
+
+/* ---------- filtres ---------- */
+// résonateur de Klatt (gain unité en continu) : y = A x + B y1 + C y2
+function resCoef(out, o, F, BW) {
+  const C = -Math.exp(-TAU2 * BW / SR);
+  const B = 2 * Math.exp(-Math.PI * BW / SR) * Math.cos(TAU2 * Math.min(F, SR * 0.45) / SR);
+  out[o] = 1 - B - C; out[o + 1] = B; out[o + 2] = C;
+}
+// passe-bande RBJ à gain crête unité
+function bpCoef(out, o, F, BW) {
+  const w = TAU2 * Math.min(F, SR * 0.45) / SR;
+  const q = Math.max(0.3, F / BW);
+  const al = Math.sin(w) / (2 * q);
+  const a0 = 1 + al;
+  out[o] = al / a0; out[o + 1] = -2 * Math.cos(w) / a0; out[o + 2] = (1 - al) / a0;
+}
+
+/* ---------- schola en arc, prise à trois micros ---------- */
+const DL_LEN = 4096, DL_MASK = DL_LEN - 1;     // ligne à retard par chantre (≥ 43 ms)
+const SOUND = 343;                              // m/s
+const MICS = [                                  // gauche, centre (en avant), droite — hauteur 2,6 m
+  { x: -1.6, y: -4.6 }, { x: 0, y: -4.2 }, { x: 1.6, y: -4.6 }
+];
+const MIC_Z = 2.6, MOUTH_Z = 1.6, CENTER_MIX = 0.55, FLOOR_G = 0.35, REF_D = 3.0;
+/**
+ * Trajets d'un chantre vers les trois micros : [ { d, g, df, gf } ] (retards en
+ * échantillons, gains), chantres répartis sur un arc ouvert vers les micros.
+ */
+function singerPaths(idx, n, rand, gauss) {
+  const R = 2.6 + gauss() * 0.08;
+  const th = (n > 1 ? (idx / (n - 1) - 0.5) : 0) * (110 * Math.PI / 180) + gauss() * 0.03;
+  const sx = R * Math.sin(th), sy = -R * (1 - Math.cos(th)) + gauss() * 0.1;
+  const mz = MOUTH_Z + gauss() * 0.06;
+  return MICS.map((m) => {
+    const h2 = (m.x - sx) ** 2 + (m.y - sy) ** 2;
+    const d = Math.sqrt(h2 + (MIC_Z - mz) ** 2);
+    const dfl = Math.sqrt(h2 + (MIC_Z + mz) ** 2);         // image par le sol
+    return {
+      d: Math.round((d - REF_D) / SOUND * sampleRate), g: 1 / d,
+      df: Math.round((dfl - REF_D) / SOUND * sampleRate), gf: FLOOR_G / dfl
+    };
+  });
+}
+
+/* ---------- un chanteur ---------- */
+class Singer {
+  constructor(rand, choir, idx, n) {
+    this.rand = rand;
+    this.gauss = () => { let s = 0; for (let i = 0; i < 4; i++) s += rand(); return (s - 2) * 1.73; };
+    this.choir = choir;
+    const ty = TYPES[choir][ROSTER[choir][idx % 8] % TYPES[choir].length];
+    this.type = ty;
+    // personnalité (pupitre + individu)
+    // retard d'attaque (s) : resserré — un chœur exercé attaque ensemble ;
+    // un étalement plus large émiettait les consonnes en « frottement »
+    this.lag = 0.003 + rand() * 0.015;
+    this.detune = this.gauss() * (choir === "women" ? 3.5 : 7);   // cents
+    this.fscale = ty.fs * (1 + this.gauss() * 0.02);   // longueur du conduit
+    this.hiScale = ty.hi * (1 + this.gauss() * 0.015);
+    this.oq0 = ty.oq + this.gauss() * 0.05;       // quotient ouvert
+    const tb = TIMBRE[choir];
+    this.timbre = tb;
+    this.breathy = tb.breath[0] + rand() * tb.breath[1];   // souffle
+    // signature vocale individuelle : chacun a SA façon de former les
+    // voyelles (écarts propres de chaque formant), une voix plus ou moins
+    // résonante, claire ou sombre, voilée ou rugueuse, parfois un peu nasale
+    this.fOff = [0, 1, 2, 3].map(() => 1 + this.gauss() * 0.035);
+    this.bwS = 0.8 + rand() * 0.55;               // résonance (largeurs de bande)
+    this.brOff = this.gauss() * 0.12;             // clarté propre
+    this.jitA = 0.003 + rand() * 0.006;           // rugosité : jitter
+    this.shimA = 0.02 + rand() * 0.04;            //            shimmer
+    this.nasBase = rand() < 0.3 ? 0.12 + rand() * 0.1 : 0;   // timbre légèrement nasal
+    // conduite de la hauteur : ressort amorti (glissé en S, léger
+    // dépassement) — pas le saut instantané d'un correcteur de justesse
+    // Changement de note NET et LIÉ : la voix passe d'une note à l'autre en
+    // ~40 ms sans glissando audible ni dépassement (amortissement critique),
+    // la voix restant continue — c'est le legato, pas le portamento.
+    // Glissé mesuré chez Dom Gajard ≈ 200–250 ms (20→80 %) ; on vise ≈ 120 ms :
+    // la voix « porte » d'une note à l'autre sans traîner (amortissement
+    // critique, jamais de dépassement), milieu du passage sur le changement.
+    this.pw = TAU2 * (2.7 + rand() * 0.6);        // pulsation (rad/s)
+    this.pz = 0.98 + rand() * 0.04;               // amortissement (≈ critique)
+    this.pLead = 0.05 + rand() * 0.025;           // départ anticipé : passage centré
+    this.pv = 0;                                  // vitesse (demi-tons/s)
+    this.noteErr = 0;                             // erreur d'intonation, corrigée peu à peu
+    this.flut = [rand() * TAU2, rand() * TAU2, rand() * TAU2];
+    this.fw = [0, 0]; this.fwT = [0, 0]; this.fwTimer = 0;   // micro-variation F1/F2
+    this.restT = 1;                               // s passées sans chanter
+    this.asp = 0; this.aspT = 0;                  // aspiration après p/t/k
+    this.ta = 0.03;                               // phase de retour glottique
+    this.vibRate = 4.6 + rand() * 1.2;
+    // vibrato monastique, seulement sur les tenues (essayé plus présent chez
+    // les femmes : la fondamentale balayant F1 accentue les creux de niveau)
+    this.vibDepth = rand() < 0.25 ? 0.01 : 0.03 + rand() * 0.08;   // demi-tons (certains sans vibrato)
+    this.tremRate = 1.1 + rand() * 0.9;           // fluctuation lente d'intensité
+    this.tremPhase = rand() * TAU2;
+    this.sinceOn = 1;                             // s depuis la dernière attaque
+    // ---- place dans la schola : arc de cercle, trois micros ----
+    // Des voix presque à l'unisson, additionnées en un seul point, s'annulent
+    // par moments (battements) : creux de niveau, « pff » de souffle. Chaque
+    // micro est à une distance différente de chaque chantre et entend donc
+    // une autre combinaison des voix : quand elles s'annulent pour l'un,
+    // elles ne s'annulent pas pour les autres — comme dans un vrai
+    // enregistrement. Trajet direct + réflexion sur le sol, par micro.
+    this.mic = singerPaths(idx, n, rand, this.gauss);
+    this.dl = new Float32Array(DL_LEN);
+    this.dlPos = 0;
+    // ---- individualité du chantre ----
+    // minutage : tendance propre (anticipe / retient) + écart propre à chaque note
+    this.tBias = this.gauss() * 0.008;
+    this.off = this.tBias; this.offT = this.tBias; this.offNote = -1;
+    // longueur propre des consonnes d'attaque (×0,8 à ×1,2)
+    this.consK = 0.8 + rand() * 0.4;
+    // respirations : propres à chacun (moment, ampleur, parfois sautée)
+    this.brSeg = null; this.brSkip = false; this.brAmp = 1; this.brShift = 0;
+    this.relSeg = null; this.relEarly = 0;
+    // état articulatoire
+    this.F = [500, 1500, 2500, 3300, 3850];
+    this.B = [80, 90, 120, 160, 200];
+    this.av = 0; this.an = 0; this.nas = 0; this.level = 0.7; this.effort = 0.5;
+    this.f0m = 57; this.vibPhase = rand() * TAU2; this.held = 0; this.lastMidi = null;
+    this.drift = 0; this.driftT = 0; this.driftTimer = 0;
+    this.phase = rand(); this.jit = 1; this.shim = 1;
+    this.lastVowel = "a";
+    this.nzF = 1000; this.burst = 0; this.burstKey = null;
+    this.noiseKey = "s";
+    // filtres
+    this.rc = new Float64Array(6 * 3);  this.rs = new Float64Array(6 * 2);
+    // 6e formant fixe (≈ 4,5 kHz) : la voix réelle garde de l'énergie au-dessus
+    // de F5 — sans lui le haut du spectre s'effondre (son étouffé)
+    resCoef(this.rc, 15, (choir === "women" ? 5000 : 4100) * this.hiScale, choir === "women" ? 500 : 380);
+    this.npc = new Float64Array(3); this.nps = new Float64Array(2);
+    this.nzc = new Float64Array(3); this.nzs = new Float64Array(2);
+    this.bc = new Float64Array(6); this.bs = new Float64Array(8);
+    this.nb = [1, 0.5, 0.15];
+    this.tilt = 0; this.kt = 0.5; this.hpPrev = 0; this.airPrev = 0;
+    this.powV = {};                     // puissance mesurée par voyelle (égalisation)
+    this.avPrev = 0; this.anPrev = 0; this.levPrev = 0.7;
+    this.seed = (rand() * 4294967296) >>> 0 || 1;
+    this.segPtr = 0; this.notePtr = 0;
+  }
+
+  noise() {   // bruit blanc rapide (xorshift), ±1
+    let x = this.seed;
+    x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+    this.seed = x;
+    return x / 2147483648 - 1;
+  }
+}
+
+class ChoirProcessor extends AudioWorkletProcessor {
+  constructor(options) {
+    super();
+    const o = (options && options.processorOptions) || {};
+    this.nVoices = Math.max(1, Math.min(16, o.voices || 8));
+    this.seed = o.seed || 12345;
+    this.segs = [];     // { a, b, ph, amp, note }
+    this.notes = [];    // { t, midi, vel, acc, rep }
+    this.setStyle(o.style || null);
+    this.setChoir(o.choir || "men");
+    this.lastPrune = 0;
+    const crand = rngFrom((this.seed * 7 + 3) >>> 0);
+    this.cp = { rand: crand, gauss: () => { let q = 0; for (let i = 0; i < 4; i++) q += crand(); return (q - 2) * 1.73; },
+      timer: 0, target: 0, slow: 0, ptr: 0, note: 0, noteNow: 0, lastMidi: null };
+    this.common = 0;
+    this.dc = new Float64Array(4);
+    for (const n of o.notes || []) this.addNote(n, true);
+    this.port.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "note") this.addNote(m, false);
+      else if (m.type === "stop") this.stop();
+      else if (m.type === "choir") this.setChoir(m.choir);
+      else if (m.type === "style") this.setStyle(m.style);
+    };
+  }
+
+  /**
+   * Profil de style appris (tools/learn/profile.py) : F2/F3 des voyelles
+   * mesurés sur un chœur réel (rapport à nos tables, pondéré par la netteté
+   * de la mesure, appliqué aux deux pupitres), profondeur des consonnes liées
+   * et ampleur des nuances. null → valeurs du moteur.
+   */
+  setStyle(st) {
+    const V = {};
+    for (const g of ["men", "women"]) {
+      V[g] = {};
+      for (const [v, d] of Object.entries(VOWELS[g])) V[g][v] = { F: d.F.slice(), B: d.B.slice() };
+    }
+    const vt = (st && st.vowels) || {};
+    for (const [v, m] of Object.entries(vt)) {
+      if (!VOWELS.men[v]) continue;
+      const base = VOWELS[st.choir === "women" ? "women" : "men"][v].F;
+      for (const [i, Fk, wk] of [[1, "F2", "w2"], [2, "F3", "w3"]]) {
+        if (!m[Fk] || !m[wk]) continue;
+        const r = 1 + m[wk] * (m[Fk] / base[i] - 1);
+        const rc = Math.max(0.85, Math.min(1.15, r));      // garde-fou
+        V.men[v].F[i] *= rc; V.women[v].F[i] *= rc;
+      }
+    }
+    this.vowels = V;
+    this.legatoDepth = st && st.legatoDepth ? Math.max(0.4, Math.min(1.4, st.legatoDepth)) : 1;
+    this.dynExp = 4.8 * (st && st.dynScale ? Math.max(0.5, Math.min(1.6, st.dynScale)) : 1);
+  }
+
+  setChoir(choir) {
+    this.choir = choir === "women" ? "women" : "men";
+    const rand = rngFrom(this.seed);
+    this.singers = [];
+    for (let i = 0; i < this.nVoices; i++) this.singers.push(new Singer(rand, this.choir, i, this.nVoices));
+    // niveau moyen de la prise identique quelle que soit la géométrie
+    let E = 0;
+    for (const s of this.singers) {
+      const [l, c, r] = s.mic, e = (m) => m.g * m.g + m.gf * m.gf;
+      E += e(l) + e(r) + 2 * CENTER_MIX * CENTER_MIX * e(c);
+    }
+    const k = Math.sqrt(this.nVoices / E);
+    for (const s of this.singers) for (const m of s.mic) { m.g *= k; m.gf *= k; }
+    // somme de voix partiellement corrélées
+    this.outGain = 0.55 / Math.sqrt(this.nVoices);
+  }
+
+  stop() {
+    this.segs = []; this.notes = [];
+    this.cp.ptr = 0;
+    for (const s of this.singers) { s.segPtr = 0; s.notePtr = 0; }
+  }
+
+  addNote(m, offline) {
+    const now = offline ? 0 : currentTime;
+    const note = { t: m.t, midi: m.midi, vel: m.vel, acc: !!m.acc, rep: m.rep || 0 };
+    let segs = m.segs.map((s) => ({ a: s.a, b: s.b, ph: s.ph, amp: s.amp || 1, note }));
+    // attaque déjà partiellement passée (départ de lecture, retard) :
+    // les consonnes sont comprimées entre maintenant et le temps
+    const pre = segs.filter((s) => s.b <= note.t + 1e-6 && s.ph !== "breath");
+    const start = pre.length ? Math.min(...pre.map((s) => s.a)) : note.t;
+    segs = segs.filter((s) => !(s.ph === "breath" && s.a < now));
+    if (start < now) {
+      if (note.t <= now + 0.01) segs = segs.filter((s) => !pre.includes(s));
+      else {
+        const f = (note.t - now) / (note.t - start);
+        for (const s of pre) { s.a = note.t - (note.t - s.a) * f; s.b = note.t - (note.t - s.b) * f; }
+      }
+    }
+    // début du groupe de consonnes d'attaque (longueur propre à chaque chantre)
+    const ons = segs.filter((s) => s.b <= note.t + 1e-6 && s.ph !== "breath" && !VOWELS.men[s.ph]);
+    if (ons.length) note.onA = Math.min(...ons.map((s) => s.a));
+    insertSorted(this.notes, note, (x) => x.t);
+    for (const s of segs) insertSorted(this.segs, s, (x) => x.a);
+  }
+
+  prune(now) {
+    if (now - this.lastPrune < 1) return;
+    this.lastPrune = now;
+    const keepS = this.segs.findIndex((s) => s.b > now - 0.5);
+    const cutS = keepS < 0 ? this.segs.length : keepS;
+    // les notes servent à la hauteur : on garde la dernière commencée
+    let cutN = 0;
+    while (cutN + 1 < this.notes.length && this.notes[cutN + 1].t < now - 0.5) cutN++;
+    if (cutS > 0) this.segs.splice(0, cutS);
+    if (cutN > 0) { this.notes.splice(0, cutN); this.cp.ptr = Math.max(0, this.cp.ptr - cutN); }
+    for (const s of this.singers) {
+      s.segPtr = Math.max(0, s.segPtr - cutS);
+      s.notePtr = Math.max(0, s.notePtr - cutN);
+    }
+  }
+
+  /**
+   * Hauteur commune du chœur (demi-tons) : une très légère respiration
+   * d'ensemble (±4 cents, lente) — de la vie sur les tenues, mais chaque
+   * note reste juste (pas d'intonation flottante d'une note à l'autre).
+   */
+  choirPitch(t) {
+    const c = this.cp;
+    c.timer -= DT;
+    if (c.timer <= 0) { c.target = c.gauss() * 0.04; c.timer = 0.4 + c.rand() * 0.6; }
+    c.slow += (c.target - c.slow) * kOf(0.3);
+    while (c.ptr < this.notes.length && this.notes[c.ptr].t <= t) {
+      if (this.notes[c.ptr].midi !== c.lastMidi) { c.note = 0; c.lastMidi = this.notes[c.ptr].midi; }
+      c.ptr++;
+    }
+    c.noteNow += (c.note - c.noteNow) * kOf(0.12);
+    this.common = c.slow + c.noteNow;
+  }
+
+  /** Segment actif à l'instant tv (pointeur du chanteur). */
+  activeSeg(s, tv) {
+    const segs = this.segs;
+    while (s.segPtr < segs.length && segs[s.segPtr].b <= tv) s.segPtr++;
+    let best = null;
+    for (let j = s.segPtr; j < segs.length && segs[j].a <= tv; j++) {
+      if (segs[j].b > tv && (!best || segs[j].a >= best.a)) { best = segs[j]; s.segIdx = j; }
+    }
+    // consonnes d'attaque à la longueur propre du chantre : le groupe
+    // [onA, t] de la note est étiré/comprimé vers le temps (la voyelle reste
+    // sur la note) ; plus court → la voyelle précédente dure un peu plus
+    const k = s.consK;
+    if (Math.abs(k - 1) < 0.02) return best;
+    const notes = this.notes;
+    for (let j = s.notePtr; j < Math.min(notes.length, s.notePtr + 3); j++) {
+      const n = notes[j];
+      if (n.onA === undefined || n.t <= tv) continue;
+      const span = n.t - n.onA, start = n.t - span * k;
+      if (tv >= start) return this.segAt(s, n.t - (n.t - tv) / k);
+      if (k < 1 && tv >= n.onA) return this.segAt(s, n.onA - 1e-4);
+      break;
+    }
+    return best;
+  }
+
+  /** Segment à l'instant tq (proche du pointeur, sans le déplacer). */
+  segAt(s, tq) {
+    const segs = this.segs;
+    let best = null;
+    for (let j = Math.max(0, s.segPtr - 8); j < Math.min(segs.length, s.segPtr + 10); j++) {
+      const g = segs[j];
+      if (g.a <= tq && g.b > tq && (!best || g.a >= best.a)) { best = g; s.segIdx = j; }
+    }
+    return best;
+  }
+
+  /** Prochaine voyelle après (ou autour de) un segment : coarticulation. */
+  vowelNear(seg, s) {
+    const segs = this.segs;
+    const i = segs[s.segIdx] === seg ? s.segIdx : segs.indexOf(seg);
+    for (let j = i + 1; j < Math.min(segs.length, i + 6); j++) {
+      if (VOWELS.men[segs[j].ph]) return segs[j].ph;
+      if (segs[j].ph === "breath") break;
+    }
+    return s.lastVowel;
+  }
+
+  control(s, tv) {
+    const V = this.vowels[this.choir];
+    const women = this.choir === "women";
+    // ---- note courante (hauteur, effort) ----
+    const notes = this.notes;
+    while (s.notePtr + 1 < notes.length && notes[s.notePtr + 1].t <= tv + 0.012) s.notePtr++;
+    const note = notes.length && notes[s.notePtr].t <= tv + 0.012 ? notes[s.notePtr] : null;
+    // minutage propre : à chaque note, le chantre anticipe ou retient un peu
+    // (±20–30 ms au total avec sa tendance), sans à-coup (glissement continu)
+    if (s.notePtr !== s.offNote) { s.offNote = s.notePtr; s.offT = s.tBias + s.gauss() * 0.011; }
+    s.off += (Math.max(-0.03, Math.min(0.03, s.offT)) - s.off) * kOf(0.15);
+    // hauteur visée : la note suivante dès le début du glissé (centré sur
+    // le changement de note, comme un chanteur qui « porte » la voix)
+    const nx = notes[s.notePtr + 1];
+    const pnote = note && nx && nx.t <= tv + s.pLead && nx.t - (note.t + 0) > 0.08 ? nx : note;
+    const seg = this.activeSeg(s, tv);
+
+    let Ft = s.F, Bt = s.B, avT = 0, anT = 0, nasT = 0, noiseKey = s.noiseKey;
+    let tauF = 0.04, tauAvUp = 0.012, tauAvDn = 0.05, tauAn = 0.004, aspT = 0;
+    const ph = seg ? seg.ph : null;
+    const fs = s.fscale, hs = s.hiScale;
+    const vow = (v) => {
+      const d = V[v];
+      return {
+        F: d.F.map((f, i) => (i < 2 ? f * fs : f * hs) * (i < 4 ? s.fOff[i] : 1)),
+        B: d.B.map((b, i) => b * BWX[i] * s.timbre.bwx[i] * s.bwS)
+      };
+    };
+    // consonne liée (dans le mot w=1, ou entre deux mots d'une phrase w=2) :
+    // la voix reste portée (legato)
+    const inWord = !!(seg && seg.w);
+
+    if (!seg) {
+      avT = 0; anT = 0;
+    } else if (V[ph]) {
+      const d = vow(ph);
+      Ft = d.F; Bt = d.B; avT = VGAIN[ph]; nasT = s.nasBase;
+      s.lastVowel = ph;
+      // ré-articulation : impulsion douce au début de la note
+      const n = seg.note;
+      if (n && n.rep && tv - n.t >= 0 && tv - n.t < 0.035) avT *= 1 - 0.3 * n.rep;
+      if (n && n.rep) tauAvUp = 0.018;
+      // avant une respiration, chacun quitte la note à son moment
+      const nxs = this.segs[s.segIdx + 1];
+      if (nxs && nxs.ph === "breath") {
+        if (s.relSeg !== seg) { s.relSeg = seg; s.relEarly = s.rand() * 0.08; }
+        if (tv > seg.b - s.relEarly) avT = 0;
+      }
+    } else if (ph === "breath") {
+      // chacun respire à sa façon : un peu plus tôt ou plus tard, plus ou
+      // moins audiblement, parfois pas du tout (il a gardé son souffle)
+      if (s.brSeg !== seg) {
+        s.brSeg = seg; s.brSkip = s.rand() < 0.3;
+        s.brAmp = 0.35 + s.rand() * 0.5; s.brShift = s.gauss() * 0.05;
+      }
+      const x = (tv - seg.a - s.brShift) / Math.max(0.01, seg.b - seg.a);
+      anT = s.brSkip ? 0 : 0.9 * seg.amp * s.brAmp * Math.sin(Math.PI * Math.min(1, Math.max(0, x)));
+      noiseKey = "breath";
+      const d = vow(s.lastVowel === "i" ? "e" : "a");
+      Ft = d.F; Bt = d.B;
+    } else {
+      const c = CONS[ph];
+      const nv = vow(this.vowelNear(seg, s));
+      const F = nv.F.slice(), B = nv.B.slice();
+      // consonne liée (legato) : la voyelle se prolonge à travers la consonne
+      // — transition plus douce et lieu d'articulation moins marqué, au lieu
+      // d'un saut voyelle → consonne → voyelle à chaque syllabe
+      tauF = inWord ? 0.028 : 0.018;
+      const lp = inWord ? 0.65 : 1;
+      const into = tv - seg.a, len = seg.b - seg.a, x = into / Math.max(1e-3, len);
+      // enveloppe d'un bruit tenu : montée et descente progressives
+      const ramp = Math.min(1, 0.25 + x / 0.3, 0.25 + (1 - x) / 0.25);
+      const locus = (pl) => {
+        let L = LOCUS[pl];
+        if (pl === "vel") L = F[1] > 1500 ? [F[1] + 250, F[2] - 100] : [1300, 2350];
+        F[1] = F[1] + 0.7 * lp * (L[0] - F[1]);
+        F[2] = F[2] + 0.5 * lp * (L[1] - F[2]);
+      };
+      switch (c ? c.k : "") {
+        case "stop": {
+          locus(c.pl); F[0] = 220;
+          const burstLen = Math.min(0.018, len * 0.3);
+          if (into < len - burstLen) {
+            avT = c.vo ? (inWord ? 0.3 : 0.15) : (inWord ? 0.25 : 0);   // barre de voisement (b, d, g) ; voix portée sous la consonne en legato
+            tauAvDn = inWord ? 0.015 : 0.006;
+          } else {
+            noiseKey = c.pl === "vel" ? (nv.F[1] > 1500 ? "velF" : "velB") : c.pl;
+            const bx = (into - (len - burstLen)) / burstLen;
+            // relâchement de l'occlusion puis bruit qui s'éteint — DOUX : un
+            // transitoire sec (pointe en 1 ms), synchrone chez tous les
+            // chanteurs, s'entendait comme un claquement à chaque t, d, p, k
+            // (aucun dans les enregistrements de Solesmes). Plus discret encore
+            // dans la phrase liée.
+            anT = (c.vo ? 0.5 : 0.85) * (inWord ? 0.45 : 0.7) * Math.exp(-2.5 * bx);
+            tauAn = 0.003;
+            avT = c.vo ? 0.4 : 0;
+            // latin à l'italienne : p, t, k NON aspirés — à peine un souffle
+            // en attaque de phrase, rien dans la phrase (sinon « h » parasite
+            // entre les syllabes)
+            if (!c.vo && !inWord) aspT = 0.2;
+          }
+          break;
+        }
+        case "affr": {
+          locus(c.pl); F[0] = 240;
+          if (x < 0.4) { avT = c.vo ? (inWord ? 0.28 : 0.14) : (inWord ? 0.15 : 0); tauAvDn = inWord ? 0.014 : 0.006; }
+          else {
+            const fx = (x - 0.4) / 0.6;
+            noiseKey = c.nz; anT = (c.vo ? 0.55 : 1) * (inWord ? 0.7 : 0.85) * Math.min(1, 0.3 + (1 - fx) / 0.3);
+            tauAn = 0.004;
+            avT = c.vo ? 0.35 : 0;
+          }
+          break;
+        }
+        case "fric": {
+          if (c.pl === "lab") locus("lab"); else locus("alv");
+          if (c.pl === "pal") { F[1] = 1900; F[2] = 2500; }
+          F[0] = 300; noiseKey = c.nz; anT = (c.vo ? 0.5 : 1) * ramp;
+          avT = c.vo ? (inWord ? 0.6 : 0.42) : (inWord ? 0.12 : 0);
+          tauAvDn = inWord ? 0.016 : 0.01; tauAn = 0.008;
+          break;
+        }
+        case "nasal": {
+          F[0] = 260; F[1] = c.F2 * fs; F[2] = (women ? 2850 : 2450) * fs;
+          B[0] = 100; B[1] = 200; B[2] = 300;
+          avT = inWord ? 0.7 : 0.46; nasT = 1; s.nzF = c.Z;
+          if (inWord) tauAvDn = 0.02;
+          break;
+        }
+        case "liq": {   // l clair italien
+          F[0] = 360; F[1] = (women ? 1500 : 1250) * fs; F[2] = (women ? 3000 : 2750) * fs;
+          B[0] = 110; B[1] = 160; B[2] = 260;
+          avT = inWord ? 0.75 : 0.52;
+          if (inWord) tauAvDn = 0.02;
+          break;
+        }
+        case "tap": {   // r battu : brève occlusion de la pointe
+          F[0] = 420; F[1] = 1450 * fs; F[2] = 2300 * fs;
+          avT = inWord ? 0.6 : 0.32; tauAvDn = 0.004; tauAvUp = 0.006; tauF = 0.012;
+          break;
+        }
+        case "trill": { // r roulé : 2 à 3 battements
+          F[0] = 420; F[1] = 1450 * fs; F[2] = 2300 * fs;
+          avT = 0.6 + 0.35 * Math.cos(TAU2 * 26 * into);
+          tauAvDn = 0.003; tauAvUp = 0.003;
+          break;
+        }
+        case "glide": {
+          const g = vow(c.v);
+          F[0] = g.F[0] * 0.9; F[1] = c.v === "i" ? g.F[1] * 1.05 : g.F[1] * 0.9; F[2] = g.F[2];
+          avT = 0.85; tauF = 0.022;
+          break;
+        }
+        default: avT = 0.5;
+      }
+      // profil appris : creux des consonnes voisées liées plus ou moins
+      // profond (legato mesuré entre syllabes et entre mots)
+      if (inWord && avT >= 0.25 && avT < 0.85) avT = Math.min(0.92, 1 - (1 - avT) * this.legatoDepth);
+      Ft = F; Bt = B;
+    }
+
+    // ---- lissage (coarticulation) ----
+    const kF = kOf(tauF);
+    for (let i = 0; i < 5; i++) { s.F[i] += (Ft[i] - s.F[i]) * kF; s.B[i] += (Bt[i] - s.B[i]) * kF; }
+    // vraie attaque seulement après un silence (repos, respiration) :
+    // une consonne sourde au milieu de la phrase ne relance pas la voix
+    const fromSilence = s.restT > 0.1 && avT > 0.3;
+    if (!seg || ph === "breath") s.restT += DT; else s.restT = 0;
+    if (fromSilence) s.sinceOn = 0;
+    s.sinceOn += DT;
+    const tauUp = fromSilence ? 0.035 : tauAvUp;
+    s.av += (avT - s.av) * kOf(avT > s.av ? tauUp : tauAvDn);
+    s.an += (anT - s.an) * kOf(tauAn);
+    s.nas += (nasT - s.nas) * kOf(0.015);
+    s.asp += (aspT - s.asp) * kOf(aspT > s.asp ? 0.002 : 0.011);
+    if (noiseKey !== s.noiseKey) { s.noiseKey = noiseKey; this.noiseCoefs(s); }
+
+    // ---- hauteur ----
+    const ty = s.type;
+    if (note) {
+      const pm = pnote.midi;
+      if (pm !== s.lastMidi) {
+        s.held = 0;
+        // chaque chanteur arrive un peu à côté puis se corrige à l'oreille
+        if (s.lastMidi !== null) s.noteErr = s.gauss() * 0.015;
+        s.lastMidi = pm;
+      }
+      s.noteErr *= 1 - kOf(0.25);
+      // + légère respiration commune du chœur (±4 cents)
+      const target = pm + s.detune / 100 + s.drift + s.noteErr + this.common;
+      if (fromSilence) { s.f0m = target - 0.12; s.pv = 0; }   // attaque légèrement par-dessous
+      // ressort amorti : départ doux, glissé en S, léger dépassement
+      const err = target - s.f0m;
+      s.pv += (s.pw * s.pw * err - 2 * s.pz * s.pw * s.pv) * DT;
+      s.f0m += s.pv * DT;
+      // tessiture : au-dessus du centre du pupitre la voix se tend
+      // (plus timbrée), au-dessous elle se voile et perd de la force
+      const d = note.midi - ty.c;
+      const eff = Math.min(1, Math.max(0, (note.vel - 0.55) / 0.5 + (note.acc ? 0.12 : 0) + ty.br + s.brOff + 0.03 * d));
+      s.effort += (eff - s.effort) * kOf(0.12);
+      const tess = d < -4 ? Math.max(0.55, 1 + 0.06 * (d + 4)) : d > 9 ? Math.max(0.7, 1 - 0.04 * (d - 9)) : 1;
+      // nuances : contraste mesuré chez Solesmes ≈ 8 dB entre notes douces
+      // et fortes, et la voix s'enfle quand la mélodie monte (≈ 0,3 dB/demi-ton)
+      const lev = 0.73 * Math.pow(Math.max(0.3, note.vel) / 0.8, this.dynExp) * ty.lev * tess *
+        Math.pow(10, 0.06 * Math.max(-8, Math.min(10, d)) / 20);
+      s.level += (lev - s.level) * kOf(0.08);
+      s.lowVoice = d < -4 ? Math.min(1, (-4 - d) / 6) : 0;
+    }
+    s.held += DT;
+    // extinction : la hauteur fléchit très légèrement quand la voix se tait
+    if (!seg && s.av > 0.02) s.f0m -= 0.0025;
+    // dérive lente de justesse
+    s.driftTimer -= DT;
+    if (s.driftTimer <= 0) { s.driftT = s.gauss() * 0.04; s.driftTimer = 0.3 + s.rand() * 0.5; }
+    s.drift += (s.driftT - s.drift) * kOf(0.35);
+    // vibrato monastique : faible, seulement sur les notes tenues
+    s.vibPhase += TAU2 * s.vibRate * DT;
+    const vibAmt = Math.min(1, Math.max(0, (s.held - 0.3) / 0.4)) * s.vibDepth;
+    // micro-instabilité permanente (« flutter », ≈ ±4 cents) : une voix
+    // n'est jamais une fréquence fixe
+    const fl = s.flut;
+    fl[0] += TAU2 * 12.7 * DT; fl[1] += TAU2 * 7.1 * DT; fl[2] += TAU2 * 4.7 * DT;
+    // (plus marquée chez les femmes : leur son, dominé par la fondamentale,
+    // « bat » sinon entre les voix jusqu'à s'annuler)
+    const flutter = s.timbre.flut * (Math.sin(fl[0]) + Math.sin(fl[1]) + Math.sin(fl[2]));
+    const fm = s.f0m + vibAmt * Math.sin(s.vibPhase) + flutter;
+    s.f0 = 440 * Math.pow(2, (fm - 69) / 12);
+    // les formants bougent un peu, eux aussi (mâchoire, langue jamais figées)
+    s.fwTimer -= DT;
+    if (s.fwTimer <= 0) { s.fwT = [s.gauss() * 0.018, s.gauss() * 0.014]; s.fwTimer = 0.15 + s.rand() * 0.25; }
+    s.fw[0] += (s.fwT[0] - s.fw[0]) * kOf(0.12);
+    s.fw[1] += (s.fwT[1] - s.fw[1]) * kOf(0.12);
+
+    // ---- coefficients ----
+    // F1 jamais sous la fondamentale (accord du formant, voix aiguës). Chez
+    // les femmes, un F1 collé à la fondamentale en fait presque un son pur :
+    // huit voix presque à l'unisson « battent » alors jusqu'à s'annuler
+    // (creux de 10 à 15 dB) → F1 un peu au-dessus, et plus large
+    const F1 = Math.max(s.F[0] * (1 + s.fw[0]), s.f0 * s.timbre.f1Min);
+    resCoef(s.rc, 0, F1, s.B[0]);
+    resCoef(s.rc, 3, s.F[1] * (1 + s.fw[1]), s.B[1]);
+    for (let i = 2; i < 5; i++) resCoef(s.rc, i * 3, s.F[i], s.B[i]);
+    // paire nasale : pôle 270 Hz et zéro mobile, neutralisés hors nasale
+    const nzF = 270 + s.nas * (s.nzF - 270);
+    resCoef(s.npc, 0, 270, 100);
+    resCoef(s.nzc, 0, nzF, 100 + s.nas * 80);
+    s.oq = s.oq0 - 0.15 * s.effort;
+    // phase de retour : fermeture plus franche avec l'effort (voix timbrée),
+    // plus douce sinon (voix ronde)
+    s.ta = Math.max(0.006, 0.032 - 0.018 * s.effort + s.timbre.taAdd);
+    // inclinaison spectrale : voix claire et présente (le chœur de Solesmes
+    // a nettement plus d'énergie entre 1,5 et 5 kHz qu'une voix étouffée)
+    const fc = s.timbre.fc[0] + s.timbre.fc[1] * s.effort;
+    s.kt = 1 - Math.exp(-TAU2 * fc / SR);
+    // égalisation (toutes les 8 pas de contrôle ≈ 5 ms), sur les voyelles
+    // seulement : les consonnes gardent leur creux naturel
+    // Mesure mémorisée PAR VOYELLE : au changement de voyelle, la correction
+    // est d'emblée celle de la nouvelle voyelle (une mesure unique, lissée
+    // sur 50 ms, appliquait d'abord la correction de la voyelle précédente
+    // puis rattrapait → « pompage » du niveau à chaque syllabe).
+    s.measure = V[ph] ? ph : null;
+    if (s.measure) {
+      const pw = s.powV[ph];
+      const first = s.eqT === undefined;
+      s.eqT = Math.min(4, Math.max(0.25, Math.pow(POW_REF[this.choir] / (pw || POW_REF[this.choir]), EQ_P) * VGAIN[ph]));
+      if (first) s.eq = s.eqT;          // 1re voyelle : pas de rattrapage audible
+    }
+    s.eq = (s.eq || 1) + ((s.eqT || 1) - (s.eq || 1)) * kOf(0.06);
+    // attaque sur le souffle, puis voix pleine (≈ 100 ms)
+    s.breathNow = s.breathy * (1 + 2.5 * Math.exp(-s.sinceOn / 0.07) + 1.5 * (s.lowVoice || 0));
+    s.tremPhase += TAU2 * s.tremRate * DT;
+    s.trem = 1 + 0.035 * Math.sin(s.tremPhase);
+  }
+
+  noiseCoefs(s) {
+    const n = NOISE[s.noiseKey] || NOISE.s;
+    bpCoef(s.bc, 0, n.b1[0], n.b1[1]);
+    bpCoef(s.bc, 3, n.b2[0], n.b2[1]);
+    s.nb = [n.b1[2] * n.g, n.b2[2] * n.g, n.hp * n.g];
+  }
+
+  synth(s, L, R, off, len) {
+    const rc = s.rc, rs = s.rs, bc = s.bc, bs = s.bs;
+    const avA = s.avPrev, avB = s.av, anA = s.anPrev, anB = s.an;
+    const lvA = s.levPrev, lvB = s.level * s.trem * s.eq, breathy = s.breathNow;
+    const inc0 = s.f0 / SR;
+    const oq = s.oq, kt = s.kt, ta = s.ta, asp = s.asp;
+    // antirésonateur (zéro nasal) : coefficients inverses du résonateur
+    const zA = 1 / s.nzc[0], zB = -s.nzc[1] / s.nzc[0], zC = -s.nzc[2] / s.nzc[0];
+    const pA = s.npc[0], pB = s.npc[1], pC = s.npc[2];
+    const nmix = s.nas;
+    const airK = s.timbre.air * (0.6 + 0.8 * s.breathy / 0.1);
+    const mic = s.mic;
+    let acc = 0;
+    for (let i = 0; i < len; i++) {
+      const fr = i / len;
+      const av = avA + (avB - avA) * fr, an = anA + (anB - anA) * fr, lv = lvA + (lvB - lvA) * fr;
+      // ---- source glottique ----
+      s.phase += inc0 * s.jit;
+      if (s.phase >= 1) {
+        s.phase -= 1;
+        s.jit = 1 + s.gauss() * s.jitA;          // jitter (propre au chanteur)
+        s.shim = 1 + s.gauss() * s.shimA;        // shimmer
+      }
+      const x = s.phase / oq;
+      const open = x < 1;
+      // dérivée du débit KLGLOTT88, prolongée par une phase de retour
+      // exponentielle (modèle LF) : pas de marche à la fermeture — moins
+      // de repliement, timbre moins « buzzer »
+      let g = open ? (2 * x - 3 * x * x) : -Math.exp((oq - s.phase) / ta);
+      const nz = s.noise();
+      g = g * av * s.shim + nz * (breathy * av * (open ? 1 : 0.3) + asp * 0.4);
+      s.tilt += kt * (g - s.tilt);               // inclinaison spectrale (effort)
+      let y = s.tilt * lv;
+      // ---- nasalité : zéro puis pôle ----
+      if (nmix > 0.01) {
+        const z = zA * y + zB * s.nzs[0] + zC * s.nzs[1];
+        s.nzs[1] = s.nzs[0]; s.nzs[0] = y;
+        const p = pA * z + pB * s.nps[0] + pC * s.nps[1];
+        s.nps[1] = s.nps[0]; s.nps[0] = p;
+        y = y + (p - y) * nmix;
+      }
+      // ---- 6 formants en cascade ----
+      for (let f = 0; f < 6; f++) {
+        const o3 = f * 3, o2 = f * 2;
+        const out = rc[o3] * y + rc[o3 + 1] * rs[o2] + rc[o3 + 2] * rs[o2 + 1];
+        rs[o2 + 1] = rs[o2]; rs[o2] = out; y = out;
+      }
+      // ---- bruit d'articulation (parallèle) ----
+      let fric = 0;
+      if (an > 1e-4) {
+        const w = s.noise() * an;
+        const b1 = bc[0] * w - bc[0] * bs[1] - bc[1] * bs[2] - bc[2] * bs[3];
+        bs[1] = bs[0]; bs[0] = w; bs[3] = bs[2]; bs[2] = b1;
+        const b2 = bc[3] * w - bc[3] * bs[5] - bc[4] * bs[6] - bc[5] * bs[7];
+        bs[5] = bs[4]; bs[4] = w; bs[7] = bs[6]; bs[6] = b2;
+        const hp = w - s.hpPrev; s.hpPrev = w;
+        fric = (b1 * s.nb[0] + b2 * s.nb[1] + hp * 0.5 * s.nb[2]) * lv;
+      }
+      acc += y * y;
+      // souffle aigu rayonné (air au-dessus de ~5 kHz), proportionnel à la voix
+      const na = s.noise(); const air = (na - s.airPrev) * airK * av * lv; s.airPrev = na;
+      const v0 = y * 0.55 + fric * 0.9 + air;
+      // prise : trois micros (direct + sol), gauche + centre / droite + centre
+      const dl = s.dl, p0 = s.dlPos;
+      dl[p0] = v0;
+      const mL = mic[0], mC = mic[1], mR = mic[2];
+      const xl = mL.g * dl[(p0 - mL.d) & DL_MASK] + mL.gf * dl[(p0 - mL.df) & DL_MASK];
+      const xc = mC.g * dl[(p0 - mC.d) & DL_MASK] + mC.gf * dl[(p0 - mC.df) & DL_MASK];
+      const xr = mR.g * dl[(p0 - mR.d) & DL_MASK] + mR.gf * dl[(p0 - mR.df) & DL_MASK];
+      s.dlPos = (p0 + 1) & DL_MASK;
+      L[off + i] += xl + CENTER_MIX * xc;
+      R[off + i] += xr + CENTER_MIX * xc;
+    }
+    s.avPrev = avB; s.anPrev = anB; s.levPrev = lvB;
+    // puissance de la voyelle par unité de voisement et de niveau :
+    // mesure de l'égalisation (voir control)
+    if (s.measure && avB > 0.3) {
+      const p = acc / len / (lvB * lvB * avB * avB);
+      const q = s.powV[s.measure];
+      s.powV[s.measure] = q === undefined ? p : q + (p - q) * KPOW;
+    }
+  }
+
+  process(_inputs, outputs) {
+    const out = outputs[0];
+    const L = out[0], R = out[1] || out[0];
+    const n = L.length;
+    L.fill(0); if (R !== L) R.fill(0);
+    const t0 = currentTime;
+    this.prune(t0);
+    if (!this.segs.length && this.singers.every((s) => s.av < 1e-4 && s.an < 1e-4)) return true;
+    for (let off = 0; off < n; off += CTRL) {
+      const len = Math.min(CTRL, n - off);
+      const t = t0 + off / SR;
+      this.choirPitch(t);
+      for (const s of this.singers) {
+        this.control(s, t - s.lag - s.off);
+        this.synth(s, L, R, off, len);
+      }
+    }
+    // gain de sortie + coupe-continu (la phase de retour glottique a une
+    // composante continue que les résonateurs laissent passer)
+    const g = this.outGain, dc = this.dc;
+    for (let i = 0; i < n; i++) {
+      const l = L[i] * g;
+      dc[1] = l - dc[0] + 0.9985 * dc[1]; dc[0] = l; L[i] = dc[1];
+      if (R !== L) {
+        const r = R[i] * g;
+        dc[3] = r - dc[2] + 0.9985 * dc[3]; dc[2] = r; R[i] = dc[3];
+      }
+    }
+    return true;
+  }
+}
+
+function insertSorted(arr, item, key) {
+  const k = key(item);
+  let lo = 0, hi = arr.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (key(arr[mid]) <= k) lo = mid + 1; else hi = mid; }
+  arr.splice(lo, 0, item);
+}
+
+registerProcessor("vox-choir", ChoirProcessor);

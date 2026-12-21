@@ -1,0 +1,92 @@
+// test-voice.mjs — moteur vocal : prononciation du latin ecclésiastique et
+// placement temporel des phonèmes.   node tools/test-voice.mjs
+import assert from "node:assert/strict";
+import { test, finish, timeline } from "./harness.mjs";
+import { g2pWord } from "../js/voice/latin-g2p.js";
+import { buildVoicePlan } from "../js/voice/voice-plan.js";
+
+const ph = (w) => g2pWord(w.split("-"))
+  .map((s) => s.onset.join(".") + "[" + (s.nuc || []).join("") + "]" + s.coda.join(".")).join(" | ");
+
+await test("G2P : règles de la prononciation romaine", () => {
+  assert.equal(ph("Hó-di-e"), "[o] | d[i] | [e]", "h muet");
+  assert.equal(ph("Chri-stus"), "k.r[i] | s.t[u]s", "ch = k");
+  assert.equal(ph("cæ-ló-rum"), "tS[e] | l[o] | r[u]m", "c + æ = tch, æ = e");
+  assert.equal(ph("Vír-gi-ne"), "v[i]r | dZ[i] | n[e]", "g + i = dj");
+  assert.equal(ph("na-sci"), "n[a] | S[i]", "sc + i = ch");
+  assert.equal(ph("di-gná-tus"), "d[i] | J[a] | t[u]s", "gn = gn mouillé");
+  assert.equal(ph("ex-cél-sis"), "[e]k | S[e]l | s[i]s", "xc + e = k·ch");
+  assert.equal(ph("grá-ti-a"), "g.r[a] | ts[i] | [a]", "ti + voyelle = tsi");
+  assert.equal(ph("ho-stí-a"), "[o] | s.t[i] | [a]", "pas après s");
+  assert.equal(ph("qui-a"), "k.w[i] | [a]", "qu = kw");
+  assert.equal(ph("mi-hi"), "m[i] | k[i]", "mihi = miki");
+  assert.equal(ph("Ec-ce"), "[e]t | tS[e]", "cc + e = t·tch");
+  assert.equal(ph("lau-dá-te"), "l[aw] | d[a] | t[e]", "au diphtongue");
+  assert.equal(ph("Al-le-lú-ia"), "[a]l | l[e] | l[u] | j[a]", "i initial devant voyelle = glide");
+  assert.equal(ph("e-lé-i-son"), "[e] | l[e] | [i] | s[o]n", "e-le-i-son en 4 syllabes");
+});
+
+await test("plan : attaque avant le temps, voyelle sur la note, coda en fin de syllabe", async () => {
+  const evs = await timeline("(c4) Chri(g)stus(hg) est.(g) (::)", { voice: true });
+  const notes = evs.filter((e) => e.kind === "note");
+  const plan = buildVoicePlan(evs);
+  const chri = plan.get(notes[0]).segs;
+  assert.deepEqual(chri.map((s) => s.ph), ["k", "r", "i"]);
+  assert.ok(chri[0].a < 0 && chri[1].b === 0, "k, r avant le temps");
+  assert.equal(chri[2].a, 0, "voyelle sur la note");
+  const stus1 = plan.get(notes[1]).segs.map((s) => s.ph);
+  assert.deepEqual(stus1, ["s", "t", "u"], "attaque s, t de « stus »");
+  const stus2 = plan.get(notes[2]);
+  assert.deepEqual(stus2.segs.map((s) => s.ph), ["u", "s"], "mélisme : voyelle tenue, coda à la fin");
+  const est = plan.get(notes[3]);
+  assert.deepEqual(est.segs.map((s) => s.ph), ["e", "s", "t"]);
+  assert.ok(est.segs[2].b > notes[3].duration, "« est. » : la coda déborde dans le repos");
+  assert.ok(est.release);
+});
+
+await test("plan : répercussion des notes répétées, respiration aux barres", async () => {
+  const evs = await timeline("(c4) Al(g)le(hhh)lú(g) (::) ia(g)", { voice: true });
+  const notes = evs.filter((e) => e.kind === "note");
+  const plan = buildVoicePlan(evs);
+  const le = notes.filter((e) => e.syllable === "le");
+  assert.equal(plan.get(le[0]).rep, 0);
+  assert.equal(plan.get(le[1]).rep, 1, "2e h répété : ré-articulation");
+  const ia = plan.get(notes[notes.length - 1]).segs;
+  assert.equal(ia[0].ph, "breath", "inspiration après la double barre");
+  assert.ok(ia[0].b < 0);
+});
+
+await test("plan : syllabes liées dans le mot et dans la phrase, détachées aux barres", async () => {
+  const evs = await timeline("(c4) Do(g)mi(h)nus(g) me(h)us.(g) (::)", { voice: true });
+  const notes = evs.filter((e) => e.kind === "note");
+  const plan = buildVoicePlan(evs);
+  const seg = (k) => plan.get(notes[k]).segs;
+  const mi = seg(1).find((s) => s.ph === "m");
+  const me = seg(3).find((s) => s.ph === "m");
+  assert.equal(mi.w, 1, "m de « mi » : consonne interne, voix portée");
+  assert.equal(me.w, 2, "m de « me » : début de mot, mais lié dans la phrase");
+  assert.equal(seg(2).find((s) => s.ph === "s").w, 2, "coda « nus » suivie d'un mot : liée");
+  const us = seg(4).find((s) => s.ph === "s");
+  assert.equal(us.w, undefined, "coda devant la barre : détachée");
+});
+
+await test("style appris : repos aux barres et retenue finale du profil", async () => {
+  const gabc = "(c4) Do(g)mi(h)nus(g) (,) me(h)us(g) (;) Al(h)le(g)lu(h)ia.(g) (::)";
+  const restAt = (evs, lvl) => evs.filter((e) => e.kind === "rest" && e.barLevel === lvl);
+  const base = await timeline(gabc, { voice: true, seed: 3 });
+  const long = await timeline(gabc, { voice: true, seed: 3,
+    style: { restBeats: { 0: 1.2, 1: 1.2, 2: 1.2, 3: 2.5, 4: 2.5 }, finalLengthening: { 1: 1.4, 2: 1.4 } } });
+  const lv = [...new Set(restAt(base, 1).concat(restAt(base, 2)).map((e) => e.barLevel))];
+  assert.ok(lv.length > 0, "la pièce test a des barres de niveau 1 ou 2");
+  for (const l of lv) {
+    const b = restAt(base, l), s = restAt(long, l);
+    assert.equal(b.length, s.length);
+    // une barre enjambée (temps composé coupé) reste quasi nulle : voulu
+    b.forEach((r, k) => assert.ok(r.beats < 0.1 ? s[k].beats < 0.1 : s[k].beats > r.beats,
+      `repos de niveau ${l} allongé par le profil`));
+  }
+  const total = (evs) => evs.reduce((x, e) => x + e.duration, 0);
+  assert.ok(total(long) > total(base), "pièce plus longue avec le profil");
+});
+
+finish();

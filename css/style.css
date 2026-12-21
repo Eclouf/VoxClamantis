@@ -194,6 +194,8 @@ button { font-family: inherit; }
 .vtab:hover { color: var(--text); }
 .vtab.active { background: var(--accent-soft); color: var(--accent); }
 .vtab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.parts-toggle { gap: 2px; }
+.parts-toggle .vtab { font-size: 12.5px; padding: 3px 12px; }
 .editor.is-split > #gabc-editor { display: none; }
 .split-host { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .split-host[hidden] { display: none; }

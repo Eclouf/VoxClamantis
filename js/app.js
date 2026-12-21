@@ -3,6 +3,9 @@ import { createContext, renderScore, updateScore, notationGroups, buildTimeline,
 import { initGabcEditor, getGabc, setGabc, scrollGabcTop, selectAllGabc } from "./gabc-editor.js";
 import { SampleBank } from "./samplebank.js";
 import { OrganEngine } from "./engine.js";
+import { VoiceEngine } from "./voice/voice-engine.js";
+import { MultiEngine } from "./voice/multi-engine.js";
+import { STYLE_PROFILES } from "./voice/style-profiles.js";
 import { Player } from "./playback.js";
 import { computeRefs } from "./modal.js";
 import { buildAccompaniment, extractChordMarks, STEP_NAMES } from "./accompaniment.js";
@@ -36,7 +39,15 @@ const state = {
   player: null,
   engine: null,
   audioCtx: null,
-  rankId: "principale-8",
+  rankId: "bordone-8",
+  choirVolume: parseFloat(LS.get("vc-choir-vol", "0.9")),
+  // style d'interprétation appris sur un chœur réel (tools/learn/) :
+  // repos, retenues, legato, nuances, couleur des voyelles — "" = moteur seul
+  styleId: LS.get("vc-style", "Dom Gajard"),
+  // qui joue la mélodie : orgue et/ou chœurs de synthèse (js/voice/),
+  // combinables — au moins une partie
+  parts: loadParts(),
+  voiceEngines: {},       // "men" / "women" → VoiceEngine (créés à la demande)
   lastMissing: [],
   refs: { first: null, dominant: null },
   livePreview: LS.get("vc-live", "1") === "1",
@@ -103,6 +114,52 @@ function initAudio() {
     applyTranspose();
   }
   return state.audioCtx;
+}
+
+/* Parties de la mélodie : { organ, men, women } (booléens). */
+function loadParts() {
+  const raw = LS.get("vc-parts", null) ?? LS.get("vc-voice", "organ");   // ancien réglage unique
+  const set = new Set(String(raw).split(","));
+  const p = { organ: set.has("organ"), men: set.has("men"), women: set.has("women") };
+  if (!p.organ && !p.men && !p.women) p.organ = true;
+  return p;
+}
+const CHOIRS = ["men", "women"];
+const PART_NAMES = { organ: "Orgue", men: "Chœur d'hommes", women: "Chœur de femmes" };
+const activeChoirs = () => CHOIRS.filter((c) => state.parts[c]);
+const anyChoir = () => activeChoirs().length > 0;
+/** Libellé des parties actives (journal) ; l'orgue avec son registre. */
+function partsLabel() {
+  return [
+    ...(state.parts.organ ? [$("rank").selectedOptions[0].textContent] : []),
+    ...activeChoirs().map((c) => PART_NAMES[c])
+  ].join(" + ");
+}
+
+/** Profil de style actif (ou null). */
+function currentStyle() {
+  return STYLE_PROFILES[state.styleId] || null;
+}
+
+function voiceEngine(choir) {
+  let eng = state.voiceEngines[choir];
+  if (!eng) {
+    eng = state.voiceEngines[choir] = new VoiceEngine(state.audioCtx, {
+      choir, volume: state.choirVolume, seed: choir === "men" ? 20260 : 31415, style: currentStyle()
+    });
+    eng.onError = (e) => { $("diag").textContent += ` | ERREUR voix: ${e && e.message}`; };
+  }
+  eng.transpose = state.engine ? state.engine.transpose : 0;
+  return eng;
+}
+
+/** Moteur de la mélodie : orgue et/ou chœurs, joués ensemble. */
+function melodyEngine() {
+  const list = [
+    ...(state.parts.organ ? [state.engine] : []),
+    ...activeChoirs().map(voiceEngine)
+  ];
+  return list.length === 1 ? list[0] : new MultiEngine(list);
 }
 
 async function ensureAudio() {
@@ -180,7 +237,7 @@ async function renderOnce() {
     // timeline : midi = hauteur de base (pitch + offset) ; la transposition
     // est appliquée à chaud par le moteur (engine.transpose), comme
     // GrandOrgue — pas besoin de re-rendre la partition
-    const bpm = parseFloat($("bpm").value) || 100;
+    const bpm = parseFloat($("bpm").value) || 108;
     // la hauteur absolue est fixée par le recentrage de registre puis par
     // la transposition (onglet Son) — plus de décalage MIDI manuel
     const userOffset = 0;
@@ -197,11 +254,14 @@ async function renderOnce() {
     // même graine pour les deux passes : le recentrage de registre ne
     // change que les hauteurs, pas l'interprétation
     const seed = state.seed;
+    const voice = anyChoir();
     state.events = buildTimeline(state.score, state.svgs, {
       bpm,
       midiOffset: userOffset,
       expression: expr,
-      seed
+      voice,
+      seed,
+      style: currentStyle()
     });
     // centrage automatique : le milieu de la tessiture vise la4 = 440 Hz,
     // clampé pour rester dans la couverture exacte de la banque
@@ -211,7 +271,9 @@ async function renderOnce() {
         bpm,
         midiOffset: userOffset + shift,
         expression: expr,
-        seed
+        voice,
+        seed,
+        style: currentStyle()
       });
     }
     const sounding = state.events.filter((e) => e.sounding).length;
@@ -224,7 +286,7 @@ async function renderOnce() {
     applyTranspose();
 
     // player
-    state.player = new Player(state.engine, bank);
+    state.player = new Player(melodyEngine(), bank);
     state.player.onProgress = updateProgress;
     state.player.onEnded = () => { setPlayIcon(false); };
     await state.player.load(state.events, { groups: state.groups, bpm, chordMarks: extractChordMarks(state.score) });
@@ -245,7 +307,7 @@ async function renderOnce() {
         `<b>Détails</b> ${state.groups.length} groupes · ${state.score.notations.length} notations · ` +
         `${sounding} notes · ${state.events.length} événements · ${fmt(state.player.duration)}` +
         (shift ? ` · registre ${shift > 0 ? "+" : ""}${shift} st` : "") +
-        ` &nbsp;·&nbsp; <b>Paramètres</b> ${$("rank").selectedOptions[0].textContent} · ${bpm} BPM · transpo ${applyTranspose.last ?? $("transpose").value} st`,
+        ` &nbsp;·&nbsp; <b>Paramètres</b> ${partsLabel()} · ${bpm} BPM · transpo ${applyTranspose.last ?? $("transpose").value} st`,
       warnings: missing.length
         ? [`${missing.length} note(s) hors couverture de la banque : ${missing.map((m) => `${midiName(m)} (${m})`).join(", ")}`]
         : [],
@@ -505,12 +567,15 @@ async function exportAudio(format = "wav") {
   const label = format.toUpperCase();
   $("status").textContent = `export ${label} : rendu audio en cours…`;
   try {
-    const tracks = [{
-      bank: state.engine.bank,
-      events: state.events,
-      volume: parseFloat($("volume").value),
-      transpose: state.engine.transpose
-    }];
+    const vol = parseFloat($("volume").value);
+    const tracks = [
+      ...(state.parts.organ ? [{ bank: state.engine.bank, events: state.events, volume: vol, transpose: state.engine.transpose }] : []),
+      ...activeChoirs().map((choir) => ({
+        voice: { choir, seed: choir === "men" ? 20260 : 31415, style: currentStyle() },
+        events: state.events, volume: state.choirVolume, transpose: state.engine.transpose
+      }))
+    ];
+    const nMelody = tracks.length;
     // accompagnement tel que le lecteur le joue (vide si désactivé)
     for (const t of state.player.accTracks) {
       tracks.push({
@@ -543,8 +608,8 @@ async function exportAudio(format = "wav") {
         `<b>Fichier</b> ${escapeHtml(name)} &nbsp;·&nbsp; ` +
         `<b>Format</b> ${format === "mp3" ? `MP3 ${MP3_KBPS} kb/s` : "WAV 16 bits"} stéréo ${sr / 1000} kHz &nbsp;·&nbsp; ` +
         `<b>Durée</b> ${fmt(r.duration)} · ${(blob.size / 1048576).toFixed(1)} Mo &nbsp;·&nbsp; ` +
-        `<b>Contenu</b> ${$("rank").selectedOptions[0].textContent}` +
-        (tracks.length > 1 ? ` + accompagnement` : "") +
+        `<b>Contenu</b> ${partsLabel()}` +
+        (tracks.length > nMelody ? ` + accompagnement` : "") +
         ` &nbsp;·&nbsp; <b>Calcul</b> ${secs} s`,
       warnings: [
         ...(r.gain < 1 ? [`niveau réduit de ${(-20 * Math.log10(r.gain)).toFixed(1)} dB pour éviter l'écrêtage`] : []),
@@ -708,6 +773,15 @@ function initResizer() {
 $("btn-render").addEventListener("click", render);
 $("btn-test").addEventListener("click", async () => {
   await ensureAudio();
+  if (anyChoir()) {
+    for (const c of activeChoirs()) {
+      const eng = voiceEngine(c);
+      await eng.ready;
+      eng.testNote(57, state.audioCtx.currentTime + 0.1);
+    }
+    $("diag").textContent = `test : ${activeChoirs().map((c) => PART_NAMES[c].toLowerCase()).join(" + ")}, « A » sur la3`;
+    if (!state.parts.organ) return;
+  }
   const bank = await loadBank(state.rankId);
   state.engine.bank = bank;
   const ref = await bank.resolve(57); // la3
@@ -726,6 +800,29 @@ $("progress").addEventListener("input", async (e) => {
 $("volume").addEventListener("input", (e) => {
   if (state.engine) state.engine.setVolume(parseFloat(e.target.value));
 });
+// parties de la mélodie : boutons combinables (au moins un actif) —
+// re-rend (la timeline vocale applique toujours l'interprétation Solesmes,
+// et le lecteur change de moteur)
+function showParts() {
+  for (const b of document.querySelectorAll("#voice-parts [data-part]")) {
+    const on = !!state.parts[b.dataset.part];
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  }
+  $("rank").disabled = !state.parts.organ;
+}
+for (const b of document.querySelectorAll("#voice-parts [data-part]")) {
+  b.addEventListener("click", () => {
+    const k = b.dataset.part;
+    const next = { ...state.parts, [k]: !state.parts[k] };
+    if (!next.organ && !next.men && !next.women) return;   // au moins une partie
+    state.parts = next;
+    LS.set("vc-parts", Object.keys(next).filter((p) => next[p]).join(","));
+    showParts();
+    render();
+  });
+}
+showParts();
 // Transposition : trois modes —
 //  · « dominante » : la teneur du mode (mode: du préambule GABC) est
 //    alignée sur la note cible ; finale = dernière note de la pièce hors
@@ -746,6 +843,7 @@ function applyTranspose() {
   const t = base + adj;
   applyTranspose.last = t;
   showTransposeInfo(mode, base);
+  for (const v of Object.values(state.voiceEngines)) v.transpose = t;
   if (state.engine && state.engine.transpose !== t) {
     state.engine.transpose = t;
     if (state.accEngine) state.accEngine.transpose = t;
@@ -828,6 +926,34 @@ async function updateAccompaniment() {
 $("acc-on").checked = state.accOn;
 $("acc-dominant").value = state.accDominant;
 $("acc-volume").value = String(state.accVolume);
+if (!Number.isFinite(state.choirVolume)) state.choirVolume = 0.9;
+$("choir-volume").value = String(state.choirVolume);
+$("choir-volume").addEventListener("input", (e) => {
+  state.choirVolume = parseFloat(e.target.value);
+  LS.set("vc-choir-vol", String(state.choirVolume));
+  for (const v of Object.values(state.voiceEngines)) v.setVolume(state.choirVolume);
+});
+// style d'interprétation : menu rempli depuis les profils appris
+if ($("style")) {
+  const sel = $("style");
+  for (const [id, p] of Object.entries(STYLE_PROFILES)) {
+    const o = document.createElement("option");
+    o.value = id; o.textContent = p.label;
+    o.title = `${p.pieces} pièces mesurées · ≈ ${p.bpm} BPM`;
+    sel.appendChild(o);
+  }
+  if (!(state.styleId in STYLE_PROFILES)) state.styleId = "";
+  sel.value = state.styleId;
+  sel.addEventListener("change", () => {
+    state.styleId = sel.value;
+    LS.set("vc-style", state.styleId);
+    const st = currentStyle();
+    for (const v of Object.values(state.voiceEngines)) v.setStyle(st);
+    // tempo propre au chœur (mesuré) — reste réglable ensuite
+    if (st && st.bpm) $("bpm").value = String(st.bpm);
+    render();
+  });
+}
 // (garde : une page index.html restée en cache sans ces contrôles ne doit
 // pas faire échouer tout le script — lecture comprise)
 if ($("acc-rank")) {
