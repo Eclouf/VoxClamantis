@@ -89,4 +89,21 @@ await test("style appris : repos aux barres et retenue finale du profil", async 
   assert.ok(total(long) > total(base), "pièce plus longue avec le profil");
 });
 
+await test("neumes : clivis et pes doublement pointés (ed.. = e.d.), sommet du torculus arrondi", async () => {
+  const notesOf = async (g) => (await timeline(g, { voice: true, seed: 1 })).filter((e) => e.kind === "note");
+  const a = await notesOf("(c4) A(ed..) (::)"), b = await notesOf("(c4) A(e.d.) (::)");
+  const one = await notesOf("(c4) A(ed.) (::)");
+  assert.ok(a[0].beats > one[0].beats * 1.5, "ed.. : la 1re note de la clivis est pointée aussi");
+  assert.ok(Math.abs(a[0].beats - b[0].beats) < 0.15 && Math.abs(a[1].beats - b[1].beats) < 0.15,
+    "ed.. et e.d. donnent les mêmes valeurs");
+  const p = await notesOf("(c4) A(ef..) (::)"), q = await notesOf("(c4) A(e.f.) (::)");
+  assert.ok(Math.abs(p[0].beats - q[0].beats) < 0.15 && Math.abs(p[1].beats - q[1].beats) < 0.15,
+    "pes : ef.. et e.f. donnent les mêmes valeurs");
+  const t = await notesOf("(c4) Do(dfe)mi(gh)nus(g) (::)");
+  const top = t[1];
+  assert.ok(top.round, "sommet du torculus marqué arrondi");
+  assert.ok(top.velocity <= Math.max(t[0].velocity, t[2].velocity) + 1e-9, "sommet pas plus fort que ses voisines");
+  assert.ok(!t[0].round && !t[2].round);
+});
+
 finish();

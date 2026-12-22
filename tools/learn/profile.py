@@ -194,6 +194,43 @@ def vowel_targets(vow):
     return out
 
 
+# correction de couleur des voyelles : 4 filtres en cloche (Hz, Q) appliqués
+# par chantre selon la voyelle chantée (choir-worklet.js, VEQ_BANDS)
+VEQ_BANDS = [(380, 1.2), (1000, 1.2), (2100, 1.0), (3400, 1.0)]
+VEQ_WEIGHT = 0.7      # on ne corrige que 70 % de l'écart mesuré (pas d'excès)
+VEQ_MAX = 5.0         # dB
+
+
+def peak_db(f, f0, q, g=1.0):
+    """réponse (dB) d'un filtre en cloche RBJ de gain g dB"""
+    sr = 48000.0
+    A = 10 ** (g / 40); w0 = 2 * np.pi * f0 / sr; al = np.sin(w0) / (2 * q)
+    b = np.array([1 + al * A, -2 * np.cos(w0), 1 - al * A]); a = np.array([1 + al / A, -2 * np.cos(w0), 1 - al / A])
+    z = np.exp(-1j * 2 * np.pi * f / sr)
+    H = (b[0] + b[1] * z + b[2] * z * z) / (a[0] + a[1] * z + a[2] * z * z)
+    return 20 * np.log10(np.abs(H))
+
+
+def vowel_eq(real, ours, weight=VEQ_WEIGHT, vmax=VEQ_MAX):
+    """Correction par voyelle : écart réel − nous de l'enveloppe, RELATIF à la
+    voyelle moyenne (la couleur d'ensemble est réglée ailleurs), ajusté par
+    moindres carrés sur 4 filtres en cloche entre 250 Hz et 4 kHz."""
+    vs = [v for v in "aeiou" if v in real and v in ours]
+    if len(vs) < 4:
+        return None
+    hz = np.arange(129) * 31.25
+    m = (hz >= 250) & (hz <= 4000)
+    R = {v: np.array(real[v]) for v in vs}; O = {v: np.array(ours[v]) for v in vs}
+    Rm = np.mean([R[v] for v in vs], 0); Om = np.mean([O[v] for v in vs], 0)
+    B = np.stack([peak_db(hz[m], f0, q) for f0, q in VEQ_BANDS], 1)       # réponse à +1 dB
+    out = {}
+    for v in vs:
+        D = ((R[v] - Rm) - (O[v] - Om))[m]
+        g = np.linalg.lstsq(B, D, rcond=None)[0] * weight
+        out[v] = [round(float(np.clip(x, -vmax, vmax)), 2) for x in g]
+    return out
+
+
 ACOUSTIC_KEYS = ("slope_low", "slope_mid", "slope_high", "drop150", "tail_corr", "corr")
 DEFAULT_RT = 3.8
 
@@ -272,6 +309,8 @@ def main():
     styles = {}
     acm = acoustics_by_choir()
     model = acoustic_model()
+    vcf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vowel_calib.json")
+    vcal = json.load(open(vcf, encoding="utf-8")) if os.path.exists(vcf) else {}
     print(f"{'chœur':<14}{'pièces':>7}{'ok':>5}  BPM   barres (total/nôtre) 1/2/3/4     nuances  creux syl/mot")
     for choir, rs in sorted(by.items(), key=lambda kv: -len(kv[1])):
         ok = [r for r in rs if r.get("ok")]
@@ -353,6 +392,15 @@ def main():
             # ne résout plus F2 → pas de voyelles apprises
             "vowels": vowel_targets(vow) if choir not in WOMEN else {},
         }
+        part = "women" if choir in WOMEN else "men"
+        if part in vcal:
+            real = {v: x["env_db"] for v, x in vow.items()}
+            # femmes : harmoniques espacées de 400 Hz et plus, enveloppe mal
+            # dessinée → correction prudente (cf. vowels : pas de formants appris)
+            veq = vowel_eq(real, vcal[part]["env_db"], *((0.6, 4.0) if part == "women" else (VEQ_WEIGHT, VEQ_MAX)))
+            if veq:
+                styles[choir]["vowelEq"] = veq          # couleur par voyelle (4 bandes, dB)
+                print(f"{'':14}voyelles (dB à 380/1000/2100/3400 Hz) {veq}")
         if choir in acm:
             d["acoustics"] = acm[choir]
             ac = acoustic_settings(acm[choir], model) if model else None

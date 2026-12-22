@@ -122,7 +122,7 @@ export class VoiceEngine {
       if (!p || !ev.sounding || ev.midi === null) return null;
       const midi = ev.midi + this.transpose + CHOIR_OFFSET[this.choir];
       const msg = {
-        type: "note", t: when, midi, vel: ev.velocity ?? 0.8, acc: !!ev.accented, rep: p.rep,
+        type: "note", t: when, midi, vel: ev.velocity ?? 0.8, acc: !!ev.accented, rep: p.rep, round: !!ev.round,
         segs: p.segs.map((s) => ({ a: when + s.a, b: when + s.b, ph: s.ph, amp: s.amp, w: s.w }))
       };
       if (this.offline && !this.node) this._queue.push(msg);

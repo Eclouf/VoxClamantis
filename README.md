@@ -68,7 +68,11 @@ Le rythme suit Dom Mocquereau (*Le Nombre musical grégorien*) et Dom Gajard
 - **toujours** : ictus (épisème vertical, notes longues, neumes, pressus,
   quilisma, oriscus écrit), temps composés de 2 ou 3 temps premiers,
   hiérarchie des barres et repos « dans le rythme », mora vocis,
-  enjambements, cadence finale (finale = 2 temps exacts) ;
+  enjambements, cadence finale (finale = 2 temps exacts) ; clivis et pes
+  doublement pointés : `ed..` / `ef..` comme `e.d.` / `e.f.` (un point sur
+  chaque note) ;
+  torculus arrondi au sommet (note haute ni accentuée ni frappée, voix
+  conduite en douceur à la montée et à la descente) ;
 - **option « Interprétation Solesmes »** (Réglages, désactivée par défaut pour
   l'orgue) : ictus arsiques/thétiques, ligne dynamique et grand rythme,
   accent latin, épisèmes selon la position, tempo souple (élan, ritardando
@@ -151,7 +155,9 @@ MP3 qu'avec l'orgue. Plan : `docs/10`. Tempo par défaut : 108 BPM (celui de Dom
   additionnées en un seul point s'annulaient par moments (battements :
   creux, « pff » de souffle) ; chaque micro entendant une autre combinaison,
   ces annulations ne se perçoivent plus. Chaque chantre a aussi sa
-  puissance, son minutage (anticipe ou retient chaque note, ±20–30 ms), la
+  puissance, son minutage (anticipe ou retient chaque note, ±20 ms environ),
+sa justesse (petit écart propre, erreur à chaque note qu'il corrige peu à
+peu), la
   longueur de ses consonnes et ses respirations (moment, ampleur, parfois
   sautée). En fin de phrase, chacun quitte la note à son moment et s'éteint
   à sa façon (70 à 140 ms) ; d'une note à l'autre, la nuance est conduite
@@ -181,6 +187,64 @@ Timbre des chœurs calé sur le spectre moyen d'enregistrements réels :
 hommes avec « formant du chanteur » (Dom Gajard, Triors, Fontgombault),
 femmes plus douces et plus soufflées (moniales d'Argentan).
 
+**Couleur de chaque voyelle** : pour chaque chœur, l'enveloppe spectrale de
+chaque voyelle (relative à la moyenne des cinq) est comparée à celle que
+produit le moteur sur la même pièce ; l'écart est ajusté sur 4 filtres en
+cloche (380, 1000, 2100, 3400 Hz) que chaque chantre suit d'une voyelle à
+l'autre. Correction volontairement partielle (70 %, ±5 dB pour les hommes ;
+60 %, ±4 dB pour les femmes, dont les harmoniques espacées rendent la
+mesure moins sûre). La référence « moteur » (`tools/learn/vowel_calib.json`)
+se mesure sur des rendus **sans** cette correction
+(`python tools/learn/vowel_calib.py --men H.wav --women F.wav`), à refaire
+après tout changement du timbre du moteur.
+
+**Timbre selon la hauteur, appris sur des voix seules (VocalSet)** : une
+voix ne garde pas la même couleur du grave à l'aigu. Sur VocalSet
+(Wilkins et al. 2018, CC BY 4.0 : 20 chanteurs professionnels, voix droite,
+gammes, arpèges et sons tenus sur les cinq voyelles), on mesure, demi-ton par
+demi-ton autour du centre de la tessiture de chaque chanteur, l'ouverture de
+la glotte (H1−H2), l'éclat (2–5 kHz / 0,1–1 kHz) et le souffle dans les
+aigus (harmonicité 2–5 kHz). Le moteur, rendu à sec chantre par chantre
+(`tools/learn/dry-render.mjs`), est mesuré de la même façon ; une table par
+pupitre (`PITCH_TIMBRE` dans le worklet : quotient ouvert, éclat, souffle de
+−9 à +9 demi-tons) corrige ses tendances : dans l'aigu, la voix des hommes
+ne s'éclaircit plus sans fin et garde un peu de souffle, celle des femmes
+laisse dominer la fondamentale (glotte plus ouverte) ; dans le grave, la
+voix des femmes est moins soufflée. Sensibilités mesurées en boucle fermée,
+correction appliquée à 70 % (des solistes lyriques ne sont pas des moines :
+seules les tendances sont reprises, la couleur absolue reste celle des chœurs
+grégoriens). Les écarts entre chantres (quotient ouvert, clarté) ont été
+élargis à mi-chemin de ceux de VocalSet.
+
+**Écarts entre choristes, mesurés sur un vrai chœur** : le Choral Singing
+Dataset (Cuesta et al. 2018, CC BY-NC 4.0 : 4 chanteurs par pupitre
+enregistrés ensemble, un micro chacun, hauteur corrigée à la main) donne,
+entre choristes d'un même pupitre, un écart de justesse propre de ≈ 5 cents,
+une erreur à chaque note de ≈ 11 cents, ≈ 35 ms d'écart de minutage à
+chaque changement de note et un glissé de 65 à 85 ms (`tools/learn/ensemble.py`).
+Le moteur, mesuré de la même façon sur les mêmes mélodies
+(`tools/learn/ensemble-render.mjs`, hauteur relevée dans le moteur), était
+trop parfait note à note (3 cents, 11 ms) et glissait trop lentement
+(113 ms) : erreurs reprises à mi-chemin (≈ 6 cents, ≈ 20 ms), glissé à
+≈ 85 ms. Seuls ces quelques écarts-types sont repris (aucun audio), et pas
+jusqu'au bout : ce sont des choristes amateurs guidés au casque, dans un
+répertoire avec vibrato.
+
+**Spectre des consonnes, appris sur une lecture latine** : trois chapitres de
+*De Imitatione Christi* lus pour LibriVox (domaine public, un seul lecteur ;
+prononciation ecclésiastique — le « ch » de *sci*, *ce*, *ci* forme un groupe
+net vers 2,7–3,4 kHz, distinct du « s » vers 3,7–6 kHz). Sans alignement
+phonème par phonème, on repère dans le signal les fricatives (≈ 3300 s,
+1200 ch, 160 f) et les respirations, et on compare la FORME de leur spectre à
+celle du moteur (`tools/learn/consonants.py`, rendus
+`tools/learn/consonant-render.mjs`) ; le bruit du moteur se calcule
+exactement, ses bandes sont donc ajustées directement (`noise_fit.json`),
+puissance inchangée : s centré vers 5,5 kHz et retombant au-delà (moins
+sifflant), ch vers 3,4 kHz sans médium, f plat, respiration sombre. Écart de
+forme au réel : s 5,4 → 3,5 dB, ch 6,2 → 4,1, f 4,3 → 1,5, respiration
+11,8 → 6,9. Les explosions (p, t, k) ne se laissent pas isoler ainsi (la
+voyelle suivante domine la fenêtre) : inchangées.
+
 **Acoustique du lieu** : chaque profil porte aussi l'église où le chœur a
 été enregistré — durée de réverbération (de 2,9 s pour l'Institut du
 Christ-Roi à 5,2 s pour Triors), part de réverbération, couleur grave /
@@ -202,6 +266,34 @@ node   tools/learn/timelines.mjs  # timeline de chaque GABC apparié
 python tools/learn/analyze.py     # suivi de hauteur, alignement sur la partition, mesures (reprenable)
 python tools/learn/acoustics.py   # acoustique des lieux (extinctions, décroissances) (reprenable)
 python tools/learn/profile.py     # agrégation par chœur → js/voice/style-profiles.js
+```
+
+Timbre selon la hauteur (VocalSet, à télécharger dans `data/learn/vocalset/`) :
+
+```bash
+python tools/learn/vocalset.py --vocalset data/learn/vocalset/VocalSet.zip   # voix réelles
+node   tools/learn/dry-render.mjs men D/men ; node tools/learn/dry-render.mjs women D/women
+python tools/learn/vocalset.py --ours D/men D/women                          # notre moteur
+# sensibilités : mêmes rendus avec une correction connue (VOX_VOWELS=aiu, 4e argument
+# '{"oq":0.08}', '{"fc":0.3}', '{"br":0.5}'), mesurés avec --name sens_oq / sens_fc / sens_br
+python tools/learn/vocalset_fit.py   # → table PITCH_TIMBRE (à reporter dans choir-worklet.js)
+```
+
+Écarts entre choristes (Choral Singing Dataset, dans `data/learn/csd/`) :
+
+```bash
+python tools/learn/ensemble.py --csd data/learn/csd/ChoralSingingDataset.zip
+node   tools/learn/ensemble-render.mjs men CSD_LI_bass_notes.lab D/LI_bass.json   # idem par pupitre
+python tools/learn/ensemble.py --ours D
+```
+
+Consonnes (lectures LibriVox dans `data/learn/librivox/`) :
+
+```bash
+python tools/learn/consonants.py --real data/learn/librivox/*.mp3
+node   tools/learn/consonant-render.mjs men D/men     # idem women
+python tools/learn/consonants.py --ours D/men          # → ours_consonants.json (copier en ours_men.json / ours_women.json)
+python tools/learn/consonants.py --fit                 # → noise_fit.json (à reporter dans NOISE)
 ```
 
 Requiert Python 3 + numpy et ffmpeg. Seules des **mesures dérivées** sont

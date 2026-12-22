@@ -40,6 +40,16 @@ function collect(score, sungPitches, opts = {}) {
     if (!nt.notes) return;
     const sounding = nt.notes.filter((n) => n.pitch && !n.isAccidental);
     if (!sounding.length) return;
+    // clivis ou pes doublement pointé : « ed.. » / « ef.. » s'écrivent comme
+    // « e.d. » / « e.f. » — le parseur range les deux points sur la seconde
+    // note ; un point par note
+    if ((kind === "Clivis" || kind === "Podatus") && sounding.length === 2) {
+      const [a, b] = sounding;
+      if ((b.morae || []).length >= 2 && !(a.morae || []).length) {
+        a.morae = [b.morae[0]];
+        b.morae = b.morae.slice(1);
+      }
+    }
 
     const syl = syllables.get(i) || null;
     sounding.forEach((n, j) => {
@@ -462,6 +472,8 @@ export function analyzeRhythm(score, opts = {}) {
       unitLevelBefore: n.unitLevelBefore,
       lastInGroup: n.lastInGroup,
       firstInGroup: n.posInGroup === 0,
+      posInGroup: n.posInGroup,
+      groupSize: n.groupSize,
       pitch: n.pitch,
       syllable: n.syllable,
       syllableInfo: n.syllableInfo,

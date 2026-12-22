@@ -145,6 +145,7 @@ const MORA_SWELL = 0.02;
  *   (ralenti des notes qui précèdent une barre / la finale, mesuré).
  */
 export function applyExpression(events, rand = Math.random, opts = {}) {
+  const roundTops = [];        // torculus : [sommet, note avant, note après]
   const tempo = new Map();      // événement -> facteur de durée (multiplicatif)
   const extra = new Map();      // événement -> temps ajoutés (additif)
   const noShorten = new Set();  // événements à ne pas abréger (aléa < 1 annulé)
@@ -262,6 +263,13 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
             && prev.syllableStart) dv(prev, PRE_PRESSUS);
       }
       if (r && r.neumeKind === "Clivis") noShorten.add(e);
+      // torculus : sommet arrondi — la voix passe par-dessus sans le
+      // frapper (pas d'accent sur la note haute, conduite de hauteur
+      // adoucie à la montée et à la descente, cf. e.round → moteur vocal)
+      if (r && r.neumeKind === "Torculus" && r.posInGroup === 1 && prev && next) {
+        e.round = true;
+        roundTops.push([e, prev, next]);
+      }
       if (e.marks && e.marks.liquescent) dv(e, LIQUESCENT_GAIN);
 
       // B8
@@ -365,6 +373,10 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
     }
   }
 
+  // torculus : le sommet n'est pas plus fort que les notes qui l'entourent
+  for (const [e, p, n] of roundTops) {
+    if (vel.has(e) && vel.has(p) && vel.has(n)) vel.set(e, Math.min(vel.get(e), Math.max(vel.get(p), vel.get(n))));
+  }
   // vélocités : arrivée douce de la finale, bornes
   if (last && vel.has(last)) dv(last, -FINAL_SOFTEN);
   for (const [e, v] of vel) e.velocity = Math.min(1.05, Math.max(0.5, v));
