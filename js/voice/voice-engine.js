@@ -16,6 +16,8 @@ const loaded = new WeakMap();   // contexte → promesse addModule
 // hommes : une octave sous la hauteur de l'orgue (dominante ≈ la3) ;
 // femmes : à la hauteur de l'orgue (dominante ≈ la4)
 const CHOIR_OFFSET = { men: -12, women: 0 };
+// acoustique par défaut (sans profil de lieu) : grande abbatiale
+const ACOUSTICS = { rt60: 3.8, wet: 0.42, lowRatio: 1.12, highRatio: 0.5 };
 
 export class VoiceEngine {
   /**
@@ -30,6 +32,7 @@ export class VoiceEngine {
     this.voices = opts.voices || 8;
     this.seed = opts.seed || 20260;
     this.style = opts.style || null;     // profil appris (style-profiles.js)
+    this.mics = opts.mics || null;       // prise : "ortf" | "ab" | "abc" (défaut du worklet)
     this.transpose = opts.transpose ?? 0;
     this.offline = !!opts.offline;
     this.bank = null;               // compatibilité (lecture : pas de banque)
@@ -47,12 +50,12 @@ export class VoiceEngine {
     this.master.connect(lim);
     lim.connect(ctx.destination);
 
-    const wet = opts.wet ?? 0.42;
-    this.dry = ctx.createGain(); this.dry.gain.value = 1 - wet * 0.45;
-    this.wet = ctx.createGain(); this.wet.gain.value = wet;
+    this.wetOpt = opts.wet ?? null;
+    this.dry = ctx.createGain();
+    this.wet = ctx.createGain();
     this.reverb = ctx.createConvolver();
     this.reverb.normalize = true;
-    this.reverb.buffer = abbeyImpulse(ctx, 3.8);
+    this._applyAcoustics();
     this.dry.connect(this.master);
     this.reverb.connect(this.wet);
     this.wet.connect(this.master);
@@ -63,7 +66,7 @@ export class VoiceEngine {
   _createNode(notes) {
     this.node = new AudioWorkletNode(this.ctx, "vox-choir", {
       numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
-      processorOptions: { choir: this.choir, voices: this.voices, seed: this.seed, style: this.style, notes }
+      processorOptions: { choir: this.choir, voices: this.voices, seed: this.seed, style: this.style, mics: this.mics, notes }
     });
     this.node.connect(this.dry);
     this.node.connect(this.reverb);
@@ -80,8 +83,26 @@ export class VoiceEngine {
     this.master.gain.setTargetAtTime(Math.min(1, Math.max(0, v)), this.ctx.currentTime, 0.02);
   }
 
+  /**
+   * Acoustique du lieu (profil appris : style.acoustics) — durée de
+   * réverbération par bande et part de réverbération ; défaut : abbatiale.
+   */
+  _applyAcoustics() {
+    const ac = (this.style && this.style.acoustics) || {};
+    const rt = ac.rt60 ?? ACOUSTICS.rt60, wet = this.wetOpt ?? ac.wet ?? ACOUSTICS.wet;
+    const key = [rt, ac.lowRatio, ac.highRatio].join();
+    if (key !== this._acKey) {
+      this._acKey = key;
+      this.reverb.buffer = abbeyImpulse(this.ctx, rt, ac.lowRatio ?? ACOUSTICS.lowRatio, ac.highRatio ?? ACOUSTICS.highRatio);
+    }
+    const t = this.ctx.currentTime;
+    this.dry.gain.setValueAtTime(1 - wet * 0.45, t);
+    this.wet.gain.setValueAtTime(wet, t);
+  }
+
   setStyle(style) {
     this.style = style || null;
+    this._applyAcoustics();
     if (this.node) this.node.port.postMessage({ type: "style", style: this.style });
   }
 
@@ -144,15 +165,15 @@ function loadModule(ctx) {
  *  - queue diffuse qui s'installe progressivement, en trois bandes :
  *    graves longs, médiums, aigus qui s'éteignent vite (air, pierre).
  */
-function abbeyImpulse(ctx, rt60) {
+function abbeyImpulse(ctx, rt60, lowRatio = 1.12, highRatio = 0.5) {
   const sr = ctx.sampleRate;
   const len = Math.round(sr * (rt60 * 1.15 + 0.2));
   const buf = ctx.createBuffer(2, len, sr);
   const pre = Math.round(0.012 * sr);
   const bands = [            // [coupure basse, coupure haute, RT60, gain]
-    [0, 450, rt60 * 1.12, 0.9],
+    [0, 450, rt60 * lowRatio, 0.9],
     [450, 3000, rt60, 1.0],
-    [3000, 12000, rt60 * 0.5, 0.45]
+    [3000, 12000, rt60 * highRatio, 0.45]
   ];
   for (let c = 0; c < 2; c++) {
     let seed = c ? 0x68e31da4 : 0x2545f491;
@@ -164,7 +185,8 @@ function abbeyImpulse(ctx, rt60) {
       const u = (k + Math.abs(rnd())) / nEarly;
       const t = 0.01 + 0.08 * Math.sqrt(u);                 // densité croissante
       const i0 = pre + Math.round(t * sr);
-      const a = rnd() * 0.22 * Math.exp(-t / 0.07);
+      // (allégé : les réflexions géométriques de l'église viennent du worklet)
+      const a = rnd() * 0.13 * Math.exp(-t / 0.07);
       const w = 8 + Math.floor(Math.abs(rnd()) * 40);
       for (let j = 0; j < w; j++) x[i0 + j] += a * Math.sin(Math.PI * (j + 0.5) / w) / Math.sqrt(w / 8);
     }

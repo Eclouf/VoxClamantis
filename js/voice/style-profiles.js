@@ -1,6 +1,7 @@
 // Généré par tools/learn/profile.py — ne pas modifier à la main.
 // Profils de style mesurés sur les enregistrements du Liber Usualis
-// (mesures dérivées uniquement : tempo, repos, legato, nuances, formants).
+// (mesures dérivées uniquement : tempo, repos, legato, nuances, formants,
+// acoustique du lieu).
 export const STYLE_PROFILES = {
   "Dom Gajard": {
     "label": "Solesmes — Dom Gajard",
@@ -89,6 +90,14 @@ export const STYLE_PROFILES = {
         "F3": 2383,
         "w3": 0.8
       }
+    },
+    "acoustics": {
+      "rt60": 3.43,
+      "wet": 0.4,
+      "lowRatio": 1.0,
+      "highRatio": 0.51,
+      "room": 0.9,
+      "tailCorr": 0.73
     }
   },
   "Solesmes": {
@@ -176,6 +185,14 @@ export const STYLE_PROFILES = {
         "F3": 2340,
         "w3": 0.8
       }
+    },
+    "acoustics": {
+      "rt60": 4.09,
+      "wet": 0.44,
+      "lowRatio": 1.03,
+      "highRatio": 0.48,
+      "room": 1.08,
+      "tailCorr": 0.33
     }
   },
   "Fontgombault": {
@@ -263,6 +280,14 @@ export const STYLE_PROFILES = {
         "F3": null,
         "w3": 0
       }
+    },
+    "acoustics": {
+      "rt60": 4.05,
+      "wet": 0.43,
+      "lowRatio": 1.3,
+      "highRatio": 0.5,
+      "room": 1.07,
+      "tailCorr": 0.53
     }
   },
   "Triors": {
@@ -350,6 +375,14 @@ export const STYLE_PROFILES = {
         "F3": 2527,
         "w3": 0.72
       }
+    },
+    "acoustics": {
+      "rt60": 4.95,
+      "wet": 0.48,
+      "lowRatio": 1.05,
+      "highRatio": 0.42,
+      "room": 1.3,
+      "tailCorr": 0.25
     }
   },
   "ICRSS": {
@@ -435,6 +468,14 @@ export const STYLE_PROFILES = {
         "F3": 2456,
         "w3": 0.57
       }
+    },
+    "acoustics": {
+      "rt60": 2.75,
+      "wet": 0.36,
+      "lowRatio": 1.02,
+      "highRatio": 0.46,
+      "room": 0.72,
+      "tailCorr": 0.32
     }
   },
   "Argentan": {
@@ -486,6 +527,14 @@ export const STYLE_PROFILES = {
     "accentScale": 0.56,
     "heldCents": 12.95,
     "glideMs": 235.0,
-    "vowels": {}
+    "vowels": {},
+    "acoustics": {
+      "rt60": 4.81,
+      "wet": 0.47,
+      "lowRatio": 0.95,
+      "highRatio": 0.43,
+      "room": 1.27,
+      "tailCorr": 0.16
+    }
   }
 };

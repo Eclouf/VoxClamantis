@@ -194,6 +194,70 @@ def vowel_targets(vow):
     return out
 
 
+ACOUSTIC_KEYS = ("slope_low", "slope_mid", "slope_high", "drop150", "tail_corr", "corr")
+DEFAULT_RT = 3.8
+
+
+def acoustics_by_choir():
+    """médianes des mesures acoustiques (acoustics.py) par chœur"""
+    by = {}
+    for f in glob.glob(os.path.join(LEARN, "acoustics", "*.json")):
+        r = json.load(open(f, encoding="utf-8"))
+        if r.get("ok"):
+            by.setdefault(r["choir"], []).append(r)
+    return {c: dict({k: float(np.median([r[k] for r in rs])) for k in ACOUSTIC_KEYS}, n=len(rs))
+            for c, rs in by.items() if len(rs) >= 8}
+
+
+def acoustic_model():
+    """Calage sur nos rendus (acoustics_calib.json) : modèles linéaires
+    pente médium ~ (1/RT60, wet) et chute à 150 ms ~ (1/RT60, wet)."""
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "acoustics_calib.json")
+    if not os.path.exists(f):
+        return None
+    rows = [r for r in json.load(open(f, encoding="utf-8")) if r.get("ok")]
+    if len(rows) < 3:
+        return None
+    A = np.array([[1, 1 / r["rt60"], r["wet"]] for r in rows])
+    cs = np.linalg.lstsq(A, np.array([r["slope_mid"] for r in rows]), rcond=None)[0]
+    cd = np.linalg.lstsq(A, np.array([r["drop150"] for r in rows]), rcond=None)[0]
+    ref = min(rows, key=lambda r: abs(r["rt60"] - DEFAULT_RT) + abs(r["wet"] - 0.42))
+    return {"slope": cs, "drop": cd, "ref": ref, "rows": len(rows)}
+
+
+def acoustic_settings(m, M):
+    """Réglages (rt60, wet, bandes, taille) reproduisant les mesures m du lieu.
+
+    Pente et chute réagissent toutes deux à la durée ET à la quantité de
+    réverbération, de façon voisine : les inverser séparément est instable.
+    On cherche donc un seul curseur s de « réverbérance » le long d'une
+    trajectoire physique — église plus grande : réverbération plus longue
+    (RT60 = 3,8 s × s) et plus présente au micro (wet = 0,42 × √s) — qui
+    reproduit au mieux les deux mesures (pondérées par leur bruit)."""
+    def pred(rt, wet, c):
+        return c[0] + c[1] / rt + c[2] * wet
+    best = None
+    for sc in np.exp(np.linspace(np.log(0.5), np.log(2.0), 301)):
+        rt, wet = DEFAULT_RT * sc, 0.42 * np.sqrt(sc)
+        e = ((pred(rt, wet, M["slope"]) - m["slope_mid"]) / 1.5) ** 2 +             ((pred(rt, wet, M["drop"]) - m["drop150"]) / 0.15) ** 2
+        if best is None or e < best[0]:
+            best = (e, sc, rt, wet)
+    _, sc, rt, wet = best
+    ref = M["ref"]
+    # bandes : rapport des pentes grave/médium et aigu/médium, relatif au nôtre
+    # (bornes étroites : la voix elle-même pèse sur ces rapports)
+    low = ref["lowRatio"] * (m["slope_mid"] / m["slope_low"]) / (ref["slope_mid"] / ref["slope_low"])
+    high = ref["highRatio"] * (m["slope_mid"] / m["slope_high"]) / (ref["slope_mid"] / ref["slope_high"])
+    return {
+        "rt60": round(float(rt), 2), "wet": round(float(wet), 2),
+        "lowRatio": round(float(np.clip(low, 0.95, 1.3)), 2),
+        "highRatio": round(float(np.clip(high, 0.35, 0.7)), 2),
+        # taille de l'église : la durée de réverbération croît avec elle
+        "room": round(float(np.clip(sc, 0.7, 1.4)), 2),
+        "tailCorr": round(m["tail_corr"], 2),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min", type=int, default=8, help="pièces exploitables minimum par chœur")
@@ -206,6 +270,8 @@ def main():
 
     detail = {}
     styles = {}
+    acm = acoustics_by_choir()
+    model = acoustic_model()
     print(f"{'chœur':<14}{'pièces':>7}{'ok':>5}  BPM   barres (total/nôtre) 1/2/3/4     nuances  creux syl/mot")
     for choir, rs in sorted(by.items(), key=lambda kv: -len(kv[1])):
         ok = [r for r in rs if r.get("ok")]
@@ -287,6 +353,12 @@ def main():
             # ne résout plus F2 → pas de voyelles apprises
             "vowels": vowel_targets(vow) if choir not in WOMEN else {},
         }
+        if choir in acm:
+            d["acoustics"] = acm[choir]
+            ac = acoustic_settings(acm[choir], model) if model else None
+            if ac:
+                styles[choir]["acoustics"] = ac        # acoustique du lieu (réverbération, taille)
+            print(f"{'':14}acoustique {acm[choir]['n']} pièces → {ac}")
         br = d["bar_ratio"]
         print(f"{choir:<14}{len(rs):>7}{len(ok):>5}  {d['bpm']:<5} "
               + " ".join(f"{(br[lv][0] or 0):4.2f}" for lv in "1234")
@@ -301,7 +373,8 @@ def main():
     with open(OUT_JS, "w", encoding="utf-8") as f:
         f.write("// Généré par tools/learn/profile.py — ne pas modifier à la main.\n"
                 "// Profils de style mesurés sur les enregistrements du Liber Usualis\n"
-                "// (mesures dérivées uniquement : tempo, repos, legato, nuances, formants).\n")
+                "// (mesures dérivées uniquement : tempo, repos, legato, nuances, formants,\n"
+                "// acoustique du lieu).\n")
         f.write("export const STYLE_PROFILES = ")
         f.write(json.dumps({c: styles[c] for c in order}, ensure_ascii=False, indent=2))
         f.write(";\n")

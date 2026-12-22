@@ -125,16 +125,38 @@ MP3 qu'avec l'orgue. Plan : `docs/10`. Tempo par défaut : 108 BPM (celui de Dom
 - **Couleur des voyelles** apprise sur ce même enregistrement : u = « ou »
   détendu, i moins pincé, e un peu plus ouvert.
 - **Voix individuelles** : chaque chanteur a sa propre manière de former les
-  voyelles, sa résonance, sa clarté, son grain (souffle, rugosité), parfois
+  voyelles, sa résonance, sa clarté, son grain (souffle pulsé à chaque
+  ouverture de la glotte, irrégularités de période et d'amplitude qui ont
+  une mémoire d'un cycle à l'autre ; réglé sur la netteté des harmoniques
+  et le souffle aigu mesurés sur les vrais chœurs ; interaction source-
+  conduit : le premier formant s'élargit et monte un peu à mesure que la
+  glotte s'ouvre), sa propre façon de former chaque voyelle, la couleur et
+  la force de ses consonnes, son r roulé — écarts modérés, ceux de chantres
+  d'un même chœur —, parfois
   une pointe de nasalité, avec ou sans léger vibrato.
-- **Schola en arc de cercle, prise à trois micros** (gauche, centre, droite) :
-  chaque chantre a ses trajets propres jusqu'aux micros (distance, réflexion
-  du sol). Des voix presque à l'unisson additionnées en un seul point
-  s'annulaient par moments (battements : creux, « pff » de souffle) ; chaque
-  micro entendant une autre combinaison, ces annulations ne se perçoivent
-  plus. Chaque chantre a aussi son minutage (anticipe ou retient chaque
-  note, ±20–30 ms), la longueur de ses consonnes et ses respirations
-  (moment, ampleur, parfois sautée).
+- **Schola en arc de cercle, prise de son d'après un protocole réel** :
+  arc serré centré sur les micros (chaque voix à distance à peu près égale),
+  une rangée jusqu'à 6 voix, deux rangées en quinconce au-delà, chanteurs
+  espacés de ~0,9 m, voix les plus fortes au fond et sur les bords. Paire
+  ORTF par défaut (2 cardioïdes à 17 cm, ouverts à 110°, à 2,3 m de haut,
+  2 m devant le premier rang, inclinés de 35°) ; paire espacée d'omnis
+  (`mics: "ab"`) ou paire + cardioïde central de renfort (`"abc"`) en
+  option du moteur. Chaque chantre a ses trajets propres jusqu'aux micros
+  (distance, directivité, réflexion du sol) et ses **premières réflexions
+  dans l'église** (sources-images : murs latéraux, mur derrière le chœur,
+  voûte, fond de nef derrière les micros), pondérées par la directivité de
+  la voix (elle rayonne vers l'avant) et celle des micros (un cardioïde
+  entend peu la nef derrière lui). La réverbération du moteur n'apporte
+  plus que la densité et la queue diffuse. Des voix presque à l'unisson
+  additionnées en un seul point s'annulaient par moments (battements :
+  creux, « pff » de souffle) ; chaque micro entendant une autre combinaison,
+  ces annulations ne se perçoivent plus. Chaque chantre a aussi sa
+  puissance, son minutage (anticipe ou retient chaque note, ±20–30 ms), la
+  longueur de ses consonnes et ses respirations (moment, ampleur, parfois
+  sautée). En fin de phrase, chacun quitte la note à son moment et s'éteint
+  à sa façon (70 à 140 ms) ; d'une note à l'autre, la nuance est conduite
+  sur la phrase plutôt que marche à marche (pas de chute de niveau brusque
+  au milieu des mélismes).
 - Hommes une octave sous la hauteur de l'orgue (dominante ≈ la3), femmes à
   la hauteur de l'orgue (≈ la4). L'interprétation Solesmes est toujours
   appliquée à la voix. Deux chœurs ensemble demandent environ deux fois
@@ -159,6 +181,18 @@ Timbre des chœurs calé sur le spectre moyen d'enregistrements réels :
 hommes avec « formant du chanteur » (Dom Gajard, Triors, Fontgombault),
 femmes plus douces et plus soufflées (moniales d'Argentan).
 
+**Acoustique du lieu** : chaque profil porte aussi l'église où le chœur a
+été enregistré — durée de réverbération (de 2,9 s pour l'Institut du
+Christ-Roi à 5,2 s pour Triors), part de réverbération, couleur grave /
+aiguë et taille de l'église (premières réflexions). Faute de réponse
+impulsionnelle, elle est estimée « en aveugle » : pentes de décroissance
+les plus raides du signal (l'église ne s'éteint pas plus vite que sa
+réverbération) et chute du niveau 150 ms après la fin des sons tenus. Ces
+mesures brutes sont calées en boucle fermée sur des rendus du moteur à
+réglages connus (`tools/learn/acoustics_calib.json`), le long d'un curseur
+unique de « réverbérance » (église plus grande : réverbération plus longue
+et plus présente).
+
 Les profils sont produits hors ligne à partir d'un corpus local
 (dossiers = lieu, fichiers = nom de la pièce) :
 
@@ -166,6 +200,7 @@ Les profils sont produits hors ligne à partir d'un corpus local
 python tools/learn/corpus.py      # inventaire + appariement GregoBase (dump CC0) → data/learn/
 node   tools/learn/timelines.mjs  # timeline de chaque GABC apparié
 python tools/learn/analyze.py     # suivi de hauteur, alignement sur la partition, mesures (reprenable)
+python tools/learn/acoustics.py   # acoustique des lieux (extinctions, décroissances) (reprenable)
 python tools/learn/profile.py     # agrégation par chœur → js/voice/style-profiles.js
 ```
 
