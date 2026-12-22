@@ -295,6 +295,40 @@ def acoustic_settings(m, M):
     }
 
 
+def transitions_of(choir):
+    """glissés (ms, chœur entier) montant / descendant, dans le mélisme / à
+    la syllabe ; attaque après un silence (cents, temps pour se poser) ; chute
+    en fin de phrase (cents sur 200 ms) — data/learn/transitions/"""
+    import sys as _s
+    _s.path.insert(0, os.path.dirname(__file__))
+    try:
+        import transitions as TR
+    except ImportError:
+        return None
+    if not os.path.isdir(TR.OUT):
+        return None
+    agg = TR.aggregate(choir)
+    if agg["pieces"] < 10:
+        return None
+    out = {"glide": {}}
+    for d, dn in (("up", "up"), ("down", "down")):
+        for ctx, cn in (("mel", "Mel"), ("syl", "Syl")):
+            L = [(v["p"], v["n"]) for c, v in agg["trans"].items() if c.startswith(d + "_") and c.endswith(ctx)]
+            if sum(n for _, n in L) < 100:
+                continue
+            m = {"trans": {"x": {"n": 1, "p": TR.wmed([p for p, _ in L], [n for _, n in L])}}, "onset": None, "end": None}
+            g = TR.features(m)["x"]["glide"]
+            if np.isfinite(g):
+                out["glide"][dn + cn] = float(g)
+    f = TR.features(agg)
+    if f.get("onset") and f["onset"]["n"] >= 10:
+        out["onsetCents"] = round(f["onset"]["start"], 1)
+        out["onsetSettleMs"] = f["onset"]["settle_ms"]
+    if f.get("end") and f["end"]["n"] >= 30:
+        out["endFall200"] = round(f["end"]["fall200"], 1)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min", type=int, default=8, help="pièces exploitables minimum par chœur")
@@ -401,6 +435,10 @@ def main():
             if veq:
                 styles[choir]["vowelEq"] = veq          # couleur par voyelle (4 bandes, dB)
                 print(f"{'':14}voyelles (dB à 380/1000/2100/3400 Hz) {veq}")
+        trn = transitions_of(choir)
+        if trn:
+            styles[choir]["transitions"] = trn          # conduite d'une note à l'autre (transitions.py)
+            print(f"{'':14}transitions {trn}")
         if choir in acm:
             d["acoustics"] = acm[choir]
             ac = acoustic_settings(acm[choir], model) if model else None

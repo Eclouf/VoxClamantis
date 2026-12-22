@@ -245,6 +245,18 @@ forme au réel : s 5,4 → 3,5 dB, ch 6,2 → 4,1, f 4,3 → 1,5, respiration
 11,8 → 6,9. Les explosions (p, t, k) ne se laissent pas isoler ainsi (la
 voyelle suivante domine la fenêtre) : inchangées.
 
+**Conduite d'une note à l'autre, apprise sur le corpus** : sur la hauteur du
+chœur entier alignée sur la partition (≈ 680 pièces, `tools/learn/transitions.py`),
+chaque profil reçoit la durée du glissé par classe de passage — tous les
+chœurs **montent lentement et descendent vite** dans les mélismes (Dom Gajard :
+240 ms en montant, 110 ms en descendant) et passent vite d'une syllabe à
+l'autre (90–170 ms) —, l'attaque après un silence (par-dessous, −50 à −90
+cents, posée en 140–280 ms ; reprise à 60 %) et la fin de phrase (la hauteur
+tient : plus de chute de 20 cents). Le moteur règle la vitesse de chaque
+passage selon sa classe et part d'autant plus tôt que le passage est lent
+(milieu du glissé sur la note) ; la conversion est calée sur nos rendus
+mesurés de la même façon (`GLIDE_BASE`).
+
 **Acoustique du lieu** : chaque profil porte aussi l'église où le chœur a
 été enregistré — durée de réverbération (de 2,9 s pour l'Institut du
 Christ-Roi à 5,2 s pour Triors), part de réverbération, couleur grave /
@@ -294,6 +306,14 @@ python tools/learn/consonants.py --real data/learn/librivox/*.mp3
 node   tools/learn/consonant-render.mjs men D/men     # idem women
 python tools/learn/consonants.py --ours D/men          # → ours_consonants.json (copier en ours_men.json / ours_women.json)
 python tools/learn/consonants.py --fit                 # → noise_fit.json (à reporter dans NOISE)
+```
+
+Transitions (après analyze.py ; repris par profile.py) :
+
+```bash
+python tools/learn/transitions.py --corpus                         # (reprenable)
+python tools/learn/transitions.py --ours rendu.wav --gb 3139 --name x
+python tools/learn/transitions.py --report "Dom Gajard" --vs x
 ```
 
 Requiert Python 3 + numpy et ffmpeg. Seules des **mesures dérivées** sont

@@ -123,6 +123,17 @@ export const STYLE_PROFILES = {
         1.98
       ]
     },
+    "transitions": {
+      "glide": {
+        "upMel": 240.0,
+        "upSyl": 170.0,
+        "downMel": 110.0,
+        "downSyl": 90.0
+      },
+      "onsetCents": -52.8,
+      "onsetSettleMs": 140.0,
+      "endFall200": 0.2
+    },
     "acoustics": {
       "rt60": 3.43,
       "wet": 0.4,
@@ -249,6 +260,17 @@ export const STYLE_PROFILES = {
         -0.26,
         1.92
       ]
+    },
+    "transitions": {
+      "glide": {
+        "upMel": 260.0,
+        "upSyl": 170.0,
+        "downMel": 200.0,
+        "downSyl": 110.0
+      },
+      "onsetCents": -51.4,
+      "onsetSettleMs": 280.0,
+      "endFall200": 2.7
     },
     "acoustics": {
       "rt60": 4.09,
@@ -377,6 +399,17 @@ export const STYLE_PROFILES = {
         2.05
       ]
     },
+    "transitions": {
+      "glide": {
+        "upMel": 200.0,
+        "upSyl": 120.0,
+        "downMel": 130.0,
+        "downSyl": 80.0
+      },
+      "onsetCents": 21.1,
+      "onsetSettleMs": 40.0,
+      "endFall200": 7.3
+    },
     "acoustics": {
       "rt60": 4.05,
       "wet": 0.43,
@@ -504,6 +537,17 @@ export const STYLE_PROFILES = {
         2.18
       ]
     },
+    "transitions": {
+      "glide": {
+        "upMel": 220.0,
+        "upSyl": 190.0,
+        "downMel": 150.0,
+        "downSyl": 100.0
+      },
+      "onsetCents": -63.2,
+      "onsetSettleMs": 190.0,
+      "endFall200": 7.4
+    },
     "acoustics": {
       "rt60": 4.95,
       "wet": 0.48,
@@ -629,6 +673,17 @@ export const STYLE_PROFILES = {
         2.6
       ]
     },
+    "transitions": {
+      "glide": {
+        "upMel": 180.0,
+        "upSyl": 90.0,
+        "downMel": 120.0,
+        "downSyl": 70.0
+      },
+      "onsetCents": -90.8,
+      "onsetSettleMs": 250.0,
+      "endFall200": -1.3
+    },
     "acoustics": {
       "rt60": 2.75,
       "wet": 0.36,
@@ -719,6 +774,15 @@ export const STYLE_PROFILES = {
         -2.2,
         0.68
       ]
+    },
+    "transitions": {
+      "glide": {
+        "upMel": 290.0,
+        "upSyl": 160.0,
+        "downMel": 260.0,
+        "downSyl": 90.0
+      },
+      "endFall200": -3.0
     },
     "acoustics": {
       "rt60": 4.81,

@@ -165,7 +165,9 @@ def occurrences(path):
 
 
 # ---------------------------------------------------------------- mesures
-def analyze_one(item, tl, x):
+def analyze_one(item, tl, x, keep=None):
+    """keep : dict facultatif, reçoit la hauteur alignée (rel, voiced, db,
+    groups, nt) pour d'autres mesures (transitions.py)."""
     f0, conf, db = yin(x)
     if len(f0) < 300:
         return {"ok": False, "why": "trop court"}
@@ -224,6 +226,8 @@ def analyze_one(item, tl, x):
         fr = np.arange(g["a"], g["b"]); fv = fr[voiced[fr]]
         g["lev"] = float(np.median(db[fv])) if len(fv) > 5 else None
         g["midi"] = nt[g["k0"]][2]
+    if keep is not None:
+        keep.update(rel=rel, voiced=voiced, db=db, groups=groups, nt=nt)
     # rests : début de chaque repos dans la timeline → indice de la note suivante
     starts = notes[:, 0]
     rest_after = {}

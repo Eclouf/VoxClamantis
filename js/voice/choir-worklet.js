@@ -154,6 +154,12 @@ function ptAt(a, d) {
   const x = Math.min(a.length - 1, Math.max(0, d - PT_D0)), i = Math.min(a.length - 2, Math.floor(x));
   return a[i] + (a[i + 1] - a[i]) * (x - i);
 }
+// glissé du chœur entier mesuré sur nos rendus sans correction (ms, 20→80 %,
+// transitions.py sur le Hodie) ; syllabe : peu de cas, moyenne du mélisme
+const GLIDE_BASE = {
+  men: { upMel: 130, downMel: 140, upSyl: 135, downSyl: 135 },
+  women: { upMel: 170, downMel: 260, upSyl: 215, downSyl: 215 }
+};
 // loci de F2 / F3 (transitions consonne → voyelle)
 const LOCUS = { lab: [900, 2300], alv: [1750, 2750], pal: [2200, 2900] };
 
@@ -374,6 +380,7 @@ class Singer {
     this.pw = TAU2 * (3.6 + rand() * 0.7);        // pulsation (rad/s)
     this.pz = 0.98 + rand() * 0.04;               // amortissement (≈ critique)
     this.pLead = 0.05 + rand() * 0.025;           // départ anticipé : passage centré
+    this.onJ = 0.7 + 0.6 * ((idx * 0.381966 + 0.11) % 1);   // ampleur propre de l'attaque par-dessous
     this.pv = 0;                                  // vitesse (demi-tons/s)
     this.noteErr = 0;                             // erreur d'intonation, corrigée peu à peu
     this.flut = [rand() * TAU2, rand() * TAU2, rand() * TAU2];
@@ -537,10 +544,36 @@ class ChoirProcessor extends AudioWorkletProcessor {
     // couleur des voyelles apprise sur le chœur (écart à notre moteur, voyelle
     // par voyelle, en 4 bandes — profile.py, vowel_calib.json)
     this.vowelEq = st && st.vowelEq ? st.vowelEq : null;
+    // conduite de la voix d'une note à l'autre, apprise sur le chœur
+    // (transitions.py) : durée du glissé du CHŒUR ENTIER (ms, 20→80 %) par
+    // classe — il monte lentement et descend vite dans les mélismes, passe
+    // vite d'une syllabe à l'autre. Cf. glideFactors().
+    const tr = st && st.transitions;
+    this.glideT = (tr && tr.glide) || {};
+    this.glideFactors();
+    // attaque après un silence : par-dessous (−50 à −90 cents mesurés ;
+    // repris à 60 %), posée plus lentement ; fin de phrase : la hauteur
+    // tient (chute mesurée sur 200 ms, en demi-tons/s)
+    this.onsetSt = tr && tr.onsetCents != null ? Math.max(-0.6, Math.min(0.1, 0.6 * tr.onsetCents / 100)) : -0.12;
+    this.onsetK = tr && tr.onsetSettleMs ? Math.max(0.45, Math.min(1.2, 70 / Math.max(40, tr.onsetSettleMs - 50))) : 1;
+    this.endFall = tr && tr.endFall200 != null ? Math.max(0, Math.min(1, -tr.endFall200 / 100 / 0.2)) : 0.15;
+  }
+
+  /**
+   * Facteurs sur la pulsation du ressort de hauteur, par classe de passage.
+   * Mesuré sur nos rendus (même mesure que sur le corpus) : glissé du chœur
+   * ≈ (G0 − 17) / k + 17 ms, G0 = valeur à k = 1 (GLIDE_BASE) — on en
+   * déduit k pour viser la durée apprise.
+   */
+  glideFactors() {
+    const g = this.glideT || {}, B = GLIDE_BASE[this.choir || "men"];
+    const k = (c) => g[c] ? Math.max(0.45, Math.min(1.8, (B[c] - 17) / Math.max(30, g[c] - 17))) : 1;
+    this.glideK = { upMel: k("upMel"), downMel: k("downMel"), upSyl: k("upSyl"), downSyl: k("downSyl") };
   }
 
   setChoir(choir) {
     this.choir = choir === "women" ? "women" : "men";
+    this.glideFactors();
     const rand = rngFrom(this.seed);
     this.singers = [];
     for (let i = 0; i < this.nVoices; i++) this.singers.push(new Singer(rand, this.choir, i, this.nVoices));
@@ -597,6 +630,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
     // début du groupe de consonnes d'attaque (longueur propre à chaque chantre)
     const ons = segs.filter((s) => s.b <= note.t + 1e-6 && s.ph !== "breath" && !VOWELS.men[s.ph]);
     if (ons.length) note.onA = Math.min(...ons.map((s) => s.a));
+    note.syl = ons.length > 0;          // syllabe nouvelle (attaque consonantique)
     insertSorted(this.notes, note, (x) => x.t);
     for (const s of segs) insertSorted(this.segs, s, (x) => x.a);
   }
@@ -702,10 +736,20 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const nx = notes[s.notePtr + 1];
     // sommet de torculus (note.round) : on le quitte un peu plus tôt — la
     // descente s'amorce en douceur, le sommet est « pris en passant »
-    const lead = note && note.round ? s.pLead * 1.5 : s.pLead;
+    // vitesse du passage selon sa classe (style appris) ; un passage plus
+    // lent part plus tôt, pour que son milieu tombe sur la note
+    let gk = 1;
+    if (note && nx && nx.midi !== note.midi) {
+      const K = this.glideK, up = nx.midi > note.midi;
+      gk = nx.syl ? (up ? K.upSyl : K.downSyl) : (up ? K.upMel : K.downMel);
+    }
+    const lead0 = s.pLead / gk;
+    const lead = note && note.round ? lead0 * 1.5 : lead0;
     const pnote = note && nx && nx.t <= tv + lead && nx.t - (note.t + 0) > 0.08 ? nx : note;
+    if (pnote !== note) s.gkNow = gk;
     // montée vers le sommet et descente : conduite de hauteur adoucie
-    s.pwNow = (pnote && pnote.round) || (note && note.round && pnote !== note) ? s.pw * 0.75 : s.pw;
+    s.pwNow = ((pnote && pnote.round) || (note && note.round && pnote !== note) ? s.pw * 0.75 : s.pw) * (s.gkNow || 1)
+      * (s.sinceOn < 0.25 ? this.onsetK : 1);
     const seg = this.activeSeg(s, tv);
 
     let Ft = s.F, Bt = s.B, avT = 0, anT = 0, nasT = 0, noiseKey = s.noiseKey;
@@ -885,7 +929,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
       s.noteErr *= 1 - kOf(1.2);
       // + légère respiration commune du chœur (±4 cents)
       const target = pm + s.detune / 100 + s.drift + s.noteErr + this.common;
-      if (fromSilence) { s.f0m = target - 0.12; s.pv = 0; }   // attaque légèrement par-dessous
+      if (fromSilence) { s.f0m = target + this.onsetSt * s.onJ; s.pv = 0; s.gkNow = 1; }   // attaque par-dessous (style)
       // ressort amorti : départ doux, glissé en S, léger dépassement
       const err = target - s.f0m;
       const pw = s.pwNow || s.pw;
@@ -912,7 +956,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
     }
     s.held += DT;
     // extinction : la hauteur fléchit très légèrement quand la voix se tait
-    if (!seg && s.av > 0.02) s.f0m -= 0.0025;
+    if (!seg && s.av > 0.02) s.f0m -= this.endFall * DT;
     // dérive lente de justesse
     s.driftTimer -= DT;
     if (s.driftTimer <= 0) { s.driftT = s.gauss() * 0.055; s.driftTimer = 0.3 + s.rand() * 0.5; }
