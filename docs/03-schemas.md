@@ -72,10 +72,10 @@ surlignage.
       "name": "E3",
       "variants": [             // variantes d'interprétation (choix aléatoire/round-robin)
         {
-          "attack": "samples/e3/attack_v1.wav",
-          "hold":   "samples/e3/hold_v1.wav",
-          "release":"samples/e3/release_v1.wav",
-          "holdLoop": { "start": 0.42, "end": 1.30 },  // secondes, dans hold.wav
+          "attack": "samples/e3/attack_v1.flac",
+          "hold":   "samples/e3/hold_v1.flac",
+          "release":"samples/e3/release_v1.flac",
+          "holdLoop": { "start": 0.42, "end": 1.30 },  // secondes, dans hold.flac
           "holdLoopFade": 0.02,                       // crossfade de boucle (s)
           "gain": 0.9,                                // niveau relatif de la note
           "releaseLead": 0.05                          // le release commence 50 ms AVANT la fin
@@ -97,13 +97,13 @@ surlignage.
 
 ### Sémantique des trois fichiers
 
-- **attack** (`attack*.wav`) : début réel de la note — souffle/attaque de
+- **attack** (`attack*.flac`) : début réel de la note — souffle/attaque de
   l'anche, stabilisation. Le moteur le joue depuis `t0`.
-- **hold** (`hold*.wav`) : corps stable de la note. Contient au moins la
+- **hold** (`hold*.flac`) : corps stable de la note. Contient au moins la
   zone `[holdLoop.start, holdLoop.end]` bouclable. Si la note est courte,
   on ne joue que le début du fichier ; si elle est longue, on boucle la zone
   avec crossfade `holdLoopFade`.
-- **release** (`release*.wav`) : queue réelle après relâchement de la
+- **release** (`release*.flac`) : queue réelle après relâchement de la
   touche. Déclenché à `noteEnd - releaseLead`, pendant que la tenue est
   estompée (crossfade `releaseFade`, ~15–30 ms).
 
@@ -119,7 +119,8 @@ surlignage.
 
 ## 3. Propriétaire des fichiers — échantillons réels à fournir
 
-Format cible recommandé : WAV 24-bit/44.1 kHz stéréo ou mono. Une prise par
+Prises sources : WAV 24 bits stéréo ou mono (le site sert ensuite des FLAC
+24 bits 48 kHz produits sans perte par `tools/build-banks.py`). Une prise par
 note et par variante, dans un local neutre, orgue étuvé. Le script
 `tools/measure-sample.mjs` (à écrire) peut aider à détecter les points de
 boucle (analyse de similarité de forme d'onde / corrélation croisée sur la

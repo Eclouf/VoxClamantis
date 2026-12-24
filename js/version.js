@@ -10,4 +10,6 @@
 // 0.22.0  0.20 + glissé ralenti selon l'écart + attaque après silence de la 0.21
 //         + passages syllabiques plus allants et liés, versets / Gloria Patri /
 //         psaumes un peu plus allants
-export const VERSION = "0.22.0";
+// 0.23.0  accélérations syllabique / verset mesurées sur le corpus, par style
+//         (≈ −3 % au lieu de −10 % / −7 %)
+export const VERSION = "0.23.0";

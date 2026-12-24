@@ -134,6 +134,10 @@ export const STYLE_PROFILES = {
       "onsetSettleMs": 140.0,
       "endFall200": 0.2
     },
+    "tempoCtx": {
+      "syllabic": 0.975,
+      "verse": 0.972
+    },
     "acoustics": {
       "rt60": 3.43,
       "wet": 0.4,
@@ -271,6 +275,10 @@ export const STYLE_PROFILES = {
       "onsetCents": -51.4,
       "onsetSettleMs": 280.0,
       "endFall200": 2.7
+    },
+    "tempoCtx": {
+      "syllabic": 1.027,
+      "verse": 0.951
     },
     "acoustics": {
       "rt60": 4.09,
@@ -410,6 +418,10 @@ export const STYLE_PROFILES = {
       "onsetSettleMs": 40.0,
       "endFall200": 7.3
     },
+    "tempoCtx": {
+      "syllabic": 0.965,
+      "verse": 0.994
+    },
     "acoustics": {
       "rt60": 4.05,
       "wet": 0.43,
@@ -548,6 +560,10 @@ export const STYLE_PROFILES = {
       "onsetSettleMs": 190.0,
       "endFall200": 7.4
     },
+    "tempoCtx": {
+      "syllabic": 0.899,
+      "verse": 0.992
+    },
     "acoustics": {
       "rt60": 4.95,
       "wet": 0.48,
@@ -684,6 +700,10 @@ export const STYLE_PROFILES = {
       "onsetSettleMs": 250.0,
       "endFall200": -1.3
     },
+    "tempoCtx": {
+      "syllabic": 0.992,
+      "verse": 0.982
+    },
     "acoustics": {
       "rt60": 2.75,
       "wet": 0.36,
@@ -783,6 +803,10 @@ export const STYLE_PROFILES = {
         "downSyl": 90.0
       },
       "endFall200": -3.0
+    },
+    "tempoCtx": {
+      "syllabic": 0.954,
+      "verse": 0.965
     },
     "acoustics": {
       "rt60": 4.81,

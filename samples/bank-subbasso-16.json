@@ -1,7 +1,7 @@
 {
  "version": 2,
- "name": "Subbasso 16 — prises GrandOrgue réelles (24 bits stéréo)",
- "license": "Giubiasco sample set — préciser la licence auprès de l'auteur",
+ "name": "Subbasso 16 — prises réelles (FLAC 24 bits stéréo)",
+ "license": "Échantillons d'orgue sous licence de leur auteur — vérifier les conditions avant toute diffusion",
  "sampleRate": 48000,
  "settings": {
   "maxTransposeSemitones": 6,
@@ -15,9 +15,9 @@
    "name": "do2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m036/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m036/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m036/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m036/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m036/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m036/r0/release.flac",
      "holdLoop": {
       "start": 3.10475,
       "end": 7.1933542
@@ -30,9 +30,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m036/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m036/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m036/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m036/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m036/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m036/r1/release.flac",
      "holdLoop": {
       "start": 3.10475,
       "end": 7.1933542
@@ -45,9 +45,9 @@
      "maxPress": 0.251
     },
     {
-     "attack": "samples/processed/subbasso-16/m036/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m036/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m036/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m036/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m036/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m036/r2/release.flac",
      "holdLoop": {
       "start": 3.10475,
       "end": 7.1933542
@@ -60,9 +60,9 @@
      "maxPress": 0.394
     },
     {
-     "attack": "samples/processed/subbasso-16/m036/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m036/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m036/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m036/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m036/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m036/r3/release.flac",
      "holdLoop": {
       "start": 3.10475,
       "end": 7.1933542
@@ -82,9 +82,9 @@
    "name": "do#2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m037/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m037/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m037/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m037/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m037/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m037/r0/release.flac",
      "holdLoop": {
       "start": 2.1244167,
       "end": 5.7854375
@@ -97,9 +97,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m037/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m037/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m037/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m037/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m037/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m037/r1/release.flac",
      "holdLoop": {
       "start": 2.1244167,
       "end": 5.7854375
@@ -112,9 +112,9 @@
      "maxPress": 0.338
     },
     {
-     "attack": "samples/processed/subbasso-16/m037/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m037/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m037/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m037/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m037/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m037/r2/release.flac",
      "holdLoop": {
       "start": 2.1244167,
       "end": 5.7854375
@@ -127,9 +127,9 @@
      "maxPress": 0.503
     },
     {
-     "attack": "samples/processed/subbasso-16/m037/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m037/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m037/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m037/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m037/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m037/r3/release.flac",
      "holdLoop": {
       "start": 2.1244167,
       "end": 5.7854375
@@ -149,9 +149,9 @@
    "name": "ré2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m038/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m038/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m038/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m038/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m038/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m038/r0/release.flac",
      "holdLoop": {
       "start": 3.062,
       "end": 7.2266042
@@ -164,9 +164,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m038/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m038/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m038/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m038/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m038/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m038/r1/release.flac",
      "holdLoop": {
       "start": 3.062,
       "end": 7.2266042
@@ -179,9 +179,9 @@
      "maxPress": 0.269
     },
     {
-     "attack": "samples/processed/subbasso-16/m038/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m038/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m038/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m038/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m038/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m038/r2/release.flac",
      "holdLoop": {
       "start": 3.062,
       "end": 7.2266042
@@ -194,9 +194,9 @@
      "maxPress": 0.555
     },
     {
-     "attack": "samples/processed/subbasso-16/m038/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m038/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m038/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m038/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m038/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m038/r3/release.flac",
      "holdLoop": {
       "start": 3.062,
       "end": 7.2266042
@@ -216,9 +216,9 @@
    "name": "ré#2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m039/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m039/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m039/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m039/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m039/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m039/r0/release.flac",
      "holdLoop": {
       "start": 2.6461458,
       "end": 6.2067917
@@ -231,9 +231,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m039/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m039/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m039/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m039/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m039/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m039/r1/release.flac",
      "holdLoop": {
       "start": 2.6461458,
       "end": 6.2067917
@@ -246,9 +246,9 @@
      "maxPress": 0.253
     },
     {
-     "attack": "samples/processed/subbasso-16/m039/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m039/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m039/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m039/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m039/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m039/r2/release.flac",
      "holdLoop": {
       "start": 2.6461458,
       "end": 6.2067917
@@ -261,9 +261,9 @@
      "maxPress": 0.454
     },
     {
-     "attack": "samples/processed/subbasso-16/m039/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m039/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m039/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m039/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m039/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m039/r3/release.flac",
      "holdLoop": {
       "start": 2.6461458,
       "end": 6.2067917
@@ -283,9 +283,9 @@
    "name": "mi2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m040/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m040/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m040/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m040/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m040/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m040/r0/release.flac",
      "holdLoop": {
       "start": 2.3119583,
       "end": 6.9134792
@@ -298,9 +298,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m040/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m040/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m040/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m040/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m040/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m040/r1/release.flac",
      "holdLoop": {
       "start": 2.3119583,
       "end": 6.9134792
@@ -313,9 +313,9 @@
      "maxPress": 0.294
     },
     {
-     "attack": "samples/processed/subbasso-16/m040/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m040/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m040/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m040/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m040/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m040/r2/release.flac",
      "holdLoop": {
       "start": 2.3119583,
       "end": 6.9134792
@@ -328,9 +328,9 @@
      "maxPress": 0.499
     },
     {
-     "attack": "samples/processed/subbasso-16/m040/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m040/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m040/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m040/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m040/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m040/r3/release.flac",
      "holdLoop": {
       "start": 2.3119583,
       "end": 6.9134792
@@ -350,9 +350,9 @@
    "name": "fa2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m041/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m041/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m041/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m041/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m041/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m041/r0/release.flac",
      "holdLoop": {
       "start": 2.1271875,
       "end": 5.715625
@@ -365,9 +365,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m041/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m041/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m041/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m041/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m041/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m041/r1/release.flac",
      "holdLoop": {
       "start": 2.1271875,
       "end": 5.715625
@@ -380,9 +380,9 @@
      "maxPress": 0.299
     },
     {
-     "attack": "samples/processed/subbasso-16/m041/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m041/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m041/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m041/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m041/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m041/r2/release.flac",
      "holdLoop": {
       "start": 2.1271875,
       "end": 5.715625
@@ -395,9 +395,9 @@
      "maxPress": 0.466
     },
     {
-     "attack": "samples/processed/subbasso-16/m041/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m041/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m041/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m041/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m041/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m041/r3/release.flac",
      "holdLoop": {
       "start": 2.1271875,
       "end": 5.715625
@@ -417,9 +417,9 @@
    "name": "fa#2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m042/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m042/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m042/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m042/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m042/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m042/r0/release.flac",
      "holdLoop": {
       "start": 2.1924792,
       "end": 5.6629583
@@ -432,9 +432,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m042/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m042/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m042/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m042/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m042/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m042/r1/release.flac",
      "holdLoop": {
       "start": 2.1924792,
       "end": 5.6629583
@@ -447,9 +447,9 @@
      "maxPress": 0.337
     },
     {
-     "attack": "samples/processed/subbasso-16/m042/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m042/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m042/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m042/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m042/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m042/r2/release.flac",
      "holdLoop": {
       "start": 2.1924792,
       "end": 5.6629583
@@ -462,9 +462,9 @@
      "maxPress": 0.583
     },
     {
-     "attack": "samples/processed/subbasso-16/m042/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m042/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m042/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m042/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m042/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m042/r3/release.flac",
      "holdLoop": {
       "start": 2.1924792,
       "end": 5.6629583
@@ -484,9 +484,9 @@
    "name": "sol2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m043/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m043/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m043/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m043/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m043/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m043/r0/release.flac",
      "holdLoop": {
       "start": 2.2925208,
       "end": 5.721375
@@ -499,9 +499,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m043/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m043/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m043/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m043/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m043/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m043/r1/release.flac",
      "holdLoop": {
       "start": 2.2925208,
       "end": 5.721375
@@ -514,9 +514,9 @@
      "maxPress": 0.352
     },
     {
-     "attack": "samples/processed/subbasso-16/m043/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m043/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m043/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m043/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m043/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m043/r2/release.flac",
      "holdLoop": {
       "start": 2.2925208,
       "end": 5.721375
@@ -529,9 +529,9 @@
      "maxPress": 0.485
     },
     {
-     "attack": "samples/processed/subbasso-16/m043/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m043/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m043/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m043/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m043/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m043/r3/release.flac",
      "holdLoop": {
       "start": 2.2925208,
       "end": 5.721375
@@ -551,9 +551,9 @@
    "name": "sol#2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m044/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m044/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m044/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m044/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m044/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m044/r0/release.flac",
      "holdLoop": {
       "start": 2.2477708,
       "end": 6.6824792
@@ -566,9 +566,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m044/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m044/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m044/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m044/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m044/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m044/r1/release.flac",
      "holdLoop": {
       "start": 2.2477708,
       "end": 6.6824792
@@ -581,9 +581,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m044/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m044/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m044/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m044/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m044/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m044/r2/release.flac",
      "holdLoop": {
       "start": 2.2477708,
       "end": 6.6824792
@@ -596,9 +596,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m044/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m044/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m044/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m044/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m044/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m044/r3/release.flac",
      "holdLoop": {
       "start": 2.2477708,
       "end": 6.6824792
@@ -618,9 +618,9 @@
    "name": "la2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m045/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m045/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m045/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m045/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m045/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m045/r0/release.flac",
      "holdLoop": {
       "start": 2.3582917,
       "end": 5.9993958
@@ -633,9 +633,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m045/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m045/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m045/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m045/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m045/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m045/r1/release.flac",
      "holdLoop": {
       "start": 2.3582917,
       "end": 5.9993958
@@ -648,9 +648,9 @@
      "maxPress": 0.313
     },
     {
-     "attack": "samples/processed/subbasso-16/m045/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m045/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m045/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m045/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m045/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m045/r2/release.flac",
      "holdLoop": {
       "start": 2.3582917,
       "end": 5.9993958
@@ -663,9 +663,9 @@
      "maxPress": 0.428
     },
     {
-     "attack": "samples/processed/subbasso-16/m045/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m045/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m045/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m045/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m045/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m045/r3/release.flac",
      "holdLoop": {
       "start": 2.3582917,
       "end": 5.9993958
@@ -685,9 +685,9 @@
    "name": "la#2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m046/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m046/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m046/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m046/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m046/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m046/r0/release.flac",
      "holdLoop": {
       "start": 2.45925,
       "end": 5.7606042
@@ -700,9 +700,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m046/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m046/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m046/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m046/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m046/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m046/r1/release.flac",
      "holdLoop": {
       "start": 2.45925,
       "end": 5.7606042
@@ -715,9 +715,9 @@
      "maxPress": 0.335
     },
     {
-     "attack": "samples/processed/subbasso-16/m046/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m046/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m046/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m046/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m046/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m046/r2/release.flac",
      "holdLoop": {
       "start": 2.45925,
       "end": 5.7606042
@@ -730,9 +730,9 @@
      "maxPress": 0.443
     },
     {
-     "attack": "samples/processed/subbasso-16/m046/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m046/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m046/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m046/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m046/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m046/r3/release.flac",
      "holdLoop": {
       "start": 2.45925,
       "end": 5.7606042
@@ -752,9 +752,9 @@
    "name": "si2",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m047/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m047/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m047/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m047/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m047/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m047/r0/release.flac",
      "holdLoop": {
       "start": 2.2707708,
       "end": 6.0216458
@@ -767,9 +767,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m047/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m047/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m047/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m047/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m047/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m047/r1/release.flac",
      "holdLoop": {
       "start": 2.2707708,
       "end": 6.0216458
@@ -782,9 +782,9 @@
      "maxPress": 0.215
     },
     {
-     "attack": "samples/processed/subbasso-16/m047/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m047/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m047/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m047/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m047/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m047/r2/release.flac",
      "holdLoop": {
       "start": 2.2707708,
       "end": 6.0216458
@@ -797,9 +797,9 @@
      "maxPress": 0.395
     },
     {
-     "attack": "samples/processed/subbasso-16/m047/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m047/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m047/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m047/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m047/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m047/r3/release.flac",
      "holdLoop": {
       "start": 2.2707708,
       "end": 6.0216458
@@ -819,9 +819,9 @@
    "name": "do3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m048/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m048/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m048/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m048/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m048/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m048/r0/release.flac",
      "holdLoop": {
       "start": 2.1274375,
       "end": 6.2610625
@@ -834,9 +834,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m048/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m048/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m048/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m048/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m048/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m048/r1/release.flac",
      "holdLoop": {
       "start": 2.1274375,
       "end": 6.2610625
@@ -849,9 +849,9 @@
      "maxPress": 0.209
     },
     {
-     "attack": "samples/processed/subbasso-16/m048/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m048/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m048/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m048/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m048/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m048/r2/release.flac",
      "holdLoop": {
       "start": 2.1274375,
       "end": 6.2610625
@@ -864,9 +864,9 @@
      "maxPress": 0.356
     },
     {
-     "attack": "samples/processed/subbasso-16/m048/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m048/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m048/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m048/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m048/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m048/r3/release.flac",
      "holdLoop": {
       "start": 2.1274375,
       "end": 6.2610625
@@ -886,9 +886,9 @@
    "name": "do#3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m049/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m049/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m049/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m049/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m049/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m049/r0/release.flac",
      "holdLoop": {
       "start": 2.0333333,
       "end": 5.8705
@@ -901,9 +901,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m049/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m049/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m049/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m049/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m049/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m049/r1/release.flac",
      "holdLoop": {
       "start": 2.0333333,
       "end": 5.8705
@@ -916,9 +916,9 @@
      "maxPress": 0.164
     },
     {
-     "attack": "samples/processed/subbasso-16/m049/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m049/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m049/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m049/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m049/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m049/r2/release.flac",
      "holdLoop": {
       "start": 2.0333333,
       "end": 5.8705
@@ -931,9 +931,9 @@
      "maxPress": 0.422
     },
     {
-     "attack": "samples/processed/subbasso-16/m049/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m049/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m049/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m049/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m049/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m049/r3/release.flac",
      "holdLoop": {
       "start": 2.0333333,
       "end": 5.8705
@@ -953,9 +953,9 @@
    "name": "ré3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m050/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m050/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m050/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m050/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m050/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m050/r0/release.flac",
      "holdLoop": {
       "start": 2.1592708,
       "end": 6.5045833
@@ -968,9 +968,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m050/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m050/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m050/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m050/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m050/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m050/r1/release.flac",
      "holdLoop": {
       "start": 2.1592708,
       "end": 6.5045833
@@ -983,9 +983,9 @@
      "maxPress": 0.212
     },
     {
-     "attack": "samples/processed/subbasso-16/m050/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m050/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m050/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m050/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m050/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m050/r2/release.flac",
      "holdLoop": {
       "start": 2.1592708,
       "end": 6.5045833
@@ -998,9 +998,9 @@
      "maxPress": 0.341
     },
     {
-     "attack": "samples/processed/subbasso-16/m050/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m050/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m050/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m050/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m050/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m050/r3/release.flac",
      "holdLoop": {
       "start": 2.1592708,
       "end": 6.5045833
@@ -1020,9 +1020,9 @@
    "name": "ré#3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m051/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m051/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m051/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m051/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m051/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m051/r0/release.flac",
      "holdLoop": {
       "start": 2.3794792,
       "end": 5.9365
@@ -1035,9 +1035,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m051/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m051/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m051/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m051/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m051/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m051/r1/release.flac",
      "holdLoop": {
       "start": 2.3794792,
       "end": 5.9365
@@ -1050,9 +1050,9 @@
      "maxPress": 0.145
     },
     {
-     "attack": "samples/processed/subbasso-16/m051/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m051/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m051/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m051/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m051/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m051/r2/release.flac",
      "holdLoop": {
       "start": 2.3794792,
       "end": 5.9365
@@ -1065,9 +1065,9 @@
      "maxPress": 0.229
     },
     {
-     "attack": "samples/processed/subbasso-16/m051/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m051/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m051/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m051/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m051/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m051/r3/release.flac",
      "holdLoop": {
       "start": 2.3794792,
       "end": 5.9365
@@ -1087,9 +1087,9 @@
    "name": "mi3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m052/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m052/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m052/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m052/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m052/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m052/r0/release.flac",
      "holdLoop": {
       "start": 2.1831667,
       "end": 5.6116458
@@ -1102,9 +1102,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m052/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m052/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m052/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m052/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m052/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m052/r1/release.flac",
      "holdLoop": {
       "start": 2.1831667,
       "end": 5.6116458
@@ -1117,9 +1117,9 @@
      "maxPress": 0.18
     },
     {
-     "attack": "samples/processed/subbasso-16/m052/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m052/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m052/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m052/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m052/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m052/r2/release.flac",
      "holdLoop": {
       "start": 2.1831667,
       "end": 5.6116458
@@ -1132,9 +1132,9 @@
      "maxPress": 0.338
     },
     {
-     "attack": "samples/processed/subbasso-16/m052/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m052/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m052/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m052/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m052/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m052/r3/release.flac",
      "holdLoop": {
       "start": 2.1831667,
       "end": 5.6116458
@@ -1154,9 +1154,9 @@
    "name": "fa3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m053/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m053/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m053/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m053/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m053/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m053/r0/release.flac",
      "holdLoop": {
       "start": 1.9955208,
       "end": 5.352
@@ -1169,9 +1169,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m053/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m053/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m053/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m053/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m053/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m053/r1/release.flac",
      "holdLoop": {
       "start": 1.9955208,
       "end": 5.352
@@ -1184,9 +1184,9 @@
      "maxPress": 0.13
     },
     {
-     "attack": "samples/processed/subbasso-16/m053/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m053/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m053/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m053/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m053/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m053/r2/release.flac",
      "holdLoop": {
       "start": 1.9955208,
       "end": 5.352
@@ -1199,9 +1199,9 @@
      "maxPress": 0.378
     },
     {
-     "attack": "samples/processed/subbasso-16/m053/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m053/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m053/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m053/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m053/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m053/r3/release.flac",
      "holdLoop": {
       "start": 1.9955208,
       "end": 5.352
@@ -1221,9 +1221,9 @@
    "name": "fa#3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m054/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m054/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m054/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m054/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m054/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m054/r0/release.flac",
      "holdLoop": {
       "start": 1.8934167,
       "end": 5.5940833
@@ -1236,9 +1236,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m054/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m054/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m054/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m054/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m054/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m054/r1/release.flac",
      "holdLoop": {
       "start": 1.8934167,
       "end": 5.5940833
@@ -1251,9 +1251,9 @@
      "maxPress": 0.149
     },
     {
-     "attack": "samples/processed/subbasso-16/m054/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m054/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m054/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m054/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m054/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m054/r2/release.flac",
      "holdLoop": {
       "start": 1.8934167,
       "end": 5.5940833
@@ -1266,9 +1266,9 @@
      "maxPress": 0.364
     },
     {
-     "attack": "samples/processed/subbasso-16/m054/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m054/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m054/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m054/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m054/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m054/r3/release.flac",
      "holdLoop": {
       "start": 1.8934167,
       "end": 5.5940833
@@ -1288,9 +1288,9 @@
    "name": "sol3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m055/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m055/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m055/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m055/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m055/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m055/r0/release.flac",
      "holdLoop": {
       "start": 2.3827083,
       "end": 5.8715208
@@ -1303,9 +1303,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m055/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m055/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m055/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m055/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m055/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m055/r1/release.flac",
      "holdLoop": {
       "start": 2.3827083,
       "end": 5.8715208
@@ -1318,9 +1318,9 @@
      "maxPress": 0.166
     },
     {
-     "attack": "samples/processed/subbasso-16/m055/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m055/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m055/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m055/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m055/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m055/r2/release.flac",
      "holdLoop": {
       "start": 2.3827083,
       "end": 5.8715208
@@ -1333,9 +1333,9 @@
      "maxPress": 0.327
     },
     {
-     "attack": "samples/processed/subbasso-16/m055/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m055/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m055/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m055/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m055/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m055/r3/release.flac",
      "holdLoop": {
       "start": 2.3827083,
       "end": 5.8715208
@@ -1355,9 +1355,9 @@
    "name": "sol#3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m056/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m056/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m056/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m056/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m056/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m056/r0/release.flac",
      "holdLoop": {
       "start": 1.9972917,
       "end": 5.8860625
@@ -1370,9 +1370,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m056/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m056/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m056/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m056/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m056/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m056/r1/release.flac",
      "holdLoop": {
       "start": 1.9972917,
       "end": 5.8860625
@@ -1385,9 +1385,9 @@
      "maxPress": 0.221
     },
     {
-     "attack": "samples/processed/subbasso-16/m056/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m056/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m056/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m056/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m056/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m056/r2/release.flac",
      "holdLoop": {
       "start": 1.9972917,
       "end": 5.8860625
@@ -1400,9 +1400,9 @@
      "maxPress": 0.397
     },
     {
-     "attack": "samples/processed/subbasso-16/m056/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m056/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m056/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m056/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m056/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m056/r3/release.flac",
      "holdLoop": {
       "start": 1.9972917,
       "end": 5.8860625
@@ -1422,9 +1422,9 @@
    "name": "la3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m057/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m057/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m057/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m057/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m057/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m057/r0/release.flac",
      "holdLoop": {
       "start": 2.5536458,
       "end": 5.9171458
@@ -1437,9 +1437,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m057/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m057/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m057/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m057/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m057/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m057/r1/release.flac",
      "holdLoop": {
       "start": 2.5536458,
       "end": 5.9171458
@@ -1452,9 +1452,9 @@
      "maxPress": 0.256
     },
     {
-     "attack": "samples/processed/subbasso-16/m057/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m057/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m057/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m057/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m057/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m057/r2/release.flac",
      "holdLoop": {
       "start": 2.5536458,
       "end": 5.9171458
@@ -1467,9 +1467,9 @@
      "maxPress": 0.381
     },
     {
-     "attack": "samples/processed/subbasso-16/m057/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m057/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m057/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m057/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m057/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m057/r3/release.flac",
      "holdLoop": {
       "start": 2.5536458,
       "end": 5.9171458
@@ -1489,9 +1489,9 @@
    "name": "la#3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m058/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m058/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m058/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m058/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m058/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m058/r0/release.flac",
      "holdLoop": {
       "start": 2.5219792,
       "end": 5.9464167
@@ -1504,9 +1504,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m058/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m058/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m058/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m058/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m058/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m058/r1/release.flac",
      "holdLoop": {
       "start": 2.5219792,
       "end": 5.9464167
@@ -1519,9 +1519,9 @@
      "maxPress": 0.169
     },
     {
-     "attack": "samples/processed/subbasso-16/m058/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m058/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m058/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m058/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m058/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m058/r2/release.flac",
      "holdLoop": {
       "start": 2.5219792,
       "end": 5.9464167
@@ -1534,9 +1534,9 @@
      "maxPress": 0.449
     },
     {
-     "attack": "samples/processed/subbasso-16/m058/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m058/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m058/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m058/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m058/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m058/r3/release.flac",
      "holdLoop": {
       "start": 2.5219792,
       "end": 5.9464167
@@ -1556,9 +1556,9 @@
    "name": "si3",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m059/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m059/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m059/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m059/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m059/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m059/r0/release.flac",
      "holdLoop": {
       "start": 1.928375,
       "end": 5.2429167
@@ -1571,9 +1571,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m059/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m059/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m059/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m059/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m059/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m059/r1/release.flac",
      "holdLoop": {
       "start": 1.928375,
       "end": 5.2429167
@@ -1586,9 +1586,9 @@
      "maxPress": 0.145
     },
     {
-     "attack": "samples/processed/subbasso-16/m059/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m059/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m059/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m059/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m059/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m059/r2/release.flac",
      "holdLoop": {
       "start": 1.928375,
       "end": 5.2429167
@@ -1601,9 +1601,9 @@
      "maxPress": 0.202
     },
     {
-     "attack": "samples/processed/subbasso-16/m059/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m059/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m059/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m059/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m059/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m059/r3/release.flac",
      "holdLoop": {
       "start": 1.928375,
       "end": 5.2429167
@@ -1623,9 +1623,9 @@
    "name": "do4",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m060/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m060/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m060/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m060/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m060/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m060/r0/release.flac",
      "holdLoop": {
       "start": 1.8991042,
       "end": 6.03275
@@ -1638,9 +1638,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m060/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m060/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m060/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m060/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m060/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m060/r1/release.flac",
      "holdLoop": {
       "start": 1.8991042,
       "end": 6.03275
@@ -1653,9 +1653,9 @@
      "maxPress": 0.164
     },
     {
-     "attack": "samples/processed/subbasso-16/m060/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m060/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m060/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m060/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m060/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m060/r2/release.flac",
      "holdLoop": {
       "start": 1.8991042,
       "end": 6.03275
@@ -1668,9 +1668,9 @@
      "maxPress": 0.361
     },
     {
-     "attack": "samples/processed/subbasso-16/m060/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m060/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m060/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m060/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m060/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m060/r3/release.flac",
      "holdLoop": {
       "start": 1.8991042,
       "end": 6.03275
@@ -1690,9 +1690,9 @@
    "name": "do#4",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m061/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m061/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m061/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m061/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m061/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m061/r0/release.flac",
      "holdLoop": {
       "start": 2.6475417,
       "end": 5.9023542
@@ -1705,9 +1705,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m061/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m061/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m061/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m061/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m061/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m061/r1/release.flac",
      "holdLoop": {
       "start": 2.6475417,
       "end": 5.9023542
@@ -1720,9 +1720,9 @@
      "maxPress": 0.138
     },
     {
-     "attack": "samples/processed/subbasso-16/m061/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m061/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m061/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m061/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m061/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m061/r2/release.flac",
      "holdLoop": {
       "start": 2.6475417,
       "end": 5.9023542
@@ -1735,9 +1735,9 @@
      "maxPress": 0.337
     },
     {
-     "attack": "samples/processed/subbasso-16/m061/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m061/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m061/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m061/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m061/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m061/r3/release.flac",
      "holdLoop": {
       "start": 2.6475417,
       "end": 5.9023542
@@ -1757,9 +1757,9 @@
    "name": "ré4",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m062/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m062/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m062/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m062/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m062/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m062/r0/release.flac",
      "holdLoop": {
       "start": 2.426625,
       "end": 5.7555208
@@ -1772,9 +1772,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m062/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m062/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m062/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m062/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m062/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m062/r1/release.flac",
      "holdLoop": {
       "start": 2.426625,
       "end": 5.7555208
@@ -1787,9 +1787,9 @@
      "maxPress": 0.122
     },
     {
-     "attack": "samples/processed/subbasso-16/m062/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m062/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m062/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m062/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m062/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m062/r2/release.flac",
      "holdLoop": {
       "start": 2.426625,
       "end": 5.7555208
@@ -1802,9 +1802,9 @@
      "maxPress": 0.257
     },
     {
-     "attack": "samples/processed/subbasso-16/m062/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m062/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m062/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m062/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m062/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m062/r3/release.flac",
      "holdLoop": {
       "start": 2.426625,
       "end": 5.7555208
@@ -1824,9 +1824,9 @@
    "name": "ré#4",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m063/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m063/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m063/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m063/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m063/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m063/r0/release.flac",
      "holdLoop": {
       "start": 1.9354792,
       "end": 5.3404792
@@ -1839,9 +1839,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m063/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m063/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m063/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m063/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m063/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m063/r1/release.flac",
      "holdLoop": {
       "start": 1.9354792,
       "end": 5.3404792
@@ -1854,9 +1854,9 @@
      "maxPress": 0.157
     },
     {
-     "attack": "samples/processed/subbasso-16/m063/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m063/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m063/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m063/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m063/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m063/r2/release.flac",
      "holdLoop": {
       "start": 1.9354792,
       "end": 5.3404792
@@ -1869,9 +1869,9 @@
      "maxPress": 0.374
     },
     {
-     "attack": "samples/processed/subbasso-16/m063/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m063/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m063/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m063/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m063/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m063/r3/release.flac",
      "holdLoop": {
       "start": 1.9354792,
       "end": 5.3404792
@@ -1891,9 +1891,9 @@
    "name": "mi4",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m064/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m064/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m064/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m064/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m064/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m064/r0/release.flac",
      "holdLoop": {
       "start": 2.4486458,
       "end": 6.0539375
@@ -1906,9 +1906,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m064/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m064/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m064/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m064/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m064/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m064/r1/release.flac",
      "holdLoop": {
       "start": 2.4486458,
       "end": 6.0539375
@@ -1921,9 +1921,9 @@
      "maxPress": 0.159
     },
     {
-     "attack": "samples/processed/subbasso-16/m064/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m064/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m064/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m064/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m064/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m064/r2/release.flac",
      "holdLoop": {
       "start": 2.4486458,
       "end": 6.0539375
@@ -1936,9 +1936,9 @@
      "maxPress": 0.346
     },
     {
-     "attack": "samples/processed/subbasso-16/m064/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m064/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m064/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m064/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m064/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m064/r3/release.flac",
      "holdLoop": {
       "start": 2.4486458,
       "end": 6.0539375
@@ -1958,9 +1958,9 @@
    "name": "fa4",
    "variants": [
     {
-     "attack": "samples/processed/subbasso-16/m065/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m065/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m065/r0/release.wav",
+     "attack": "samples/processed/subbasso-16/m065/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m065/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m065/r0/release.flac",
      "holdLoop": {
       "start": 2.3246667,
       "end": 6.2191875
@@ -1973,9 +1973,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/subbasso-16/m065/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m065/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m065/r1/release.wav",
+     "attack": "samples/processed/subbasso-16/m065/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m065/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m065/r1/release.flac",
      "holdLoop": {
       "start": 2.3246667,
       "end": 6.2191875
@@ -1988,9 +1988,9 @@
      "maxPress": 0.167
     },
     {
-     "attack": "samples/processed/subbasso-16/m065/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m065/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m065/r2/release.wav",
+     "attack": "samples/processed/subbasso-16/m065/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m065/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m065/r2/release.flac",
      "holdLoop": {
       "start": 2.3246667,
       "end": 6.2191875
@@ -2003,9 +2003,9 @@
      "maxPress": 0.246
     },
     {
-     "attack": "samples/processed/subbasso-16/m065/a0/attack.wav",
-     "hold": "samples/processed/subbasso-16/m065/a0/hold.wav",
-     "release": "samples/processed/subbasso-16/m065/r3/release.wav",
+     "attack": "samples/processed/subbasso-16/m065/a0/attack.flac",
+     "hold": "samples/processed/subbasso-16/m065/a0/hold.flac",
+     "release": "samples/processed/subbasso-16/m065/r3/release.flac",
      "holdLoop": {
       "start": 2.3246667,
       "end": 6.2191875
@@ -2020,5 +2020,5 @@
    ]
   }
  },
- "build": "20261219190007"
+ "build": "20261224165227"
 }

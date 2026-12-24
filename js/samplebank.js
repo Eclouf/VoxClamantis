@@ -1,13 +1,13 @@
 // samplebank.js — chargement et résolution des échantillons d'orgue.
 // Format de banque : docs/03-schemas.md §2.
-// Un registre = une instance de SampleBank (un manifest + ses WAV).
+// Un registre = une instance de SampleBank (un manifest + ses FLAC).
 // Chaque noteOn tire une variante au hasard parmi celles de la hauteur
 // (comme un orgue qui change de prise à chaque attaque) ; les buffers
 // restent dédupliqués par URL, donc seules les releases varient à coût
 // quasi nul — les hold/attack sont partagés entre variantes d'une même
 // hauteur.
 
-// Version de cache des WAV : `build` écrit par build-banks.py à chaque
+// Version de cache des échantillons : `build` écrit par build-banks.py à chaque
 // régénération, sinon une empreinte du manifeste (gains, boucles et
 // chemins changent avec les échantillons). Plus de numéro à incrémenter
 // à la main.

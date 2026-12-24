@@ -1,11 +1,11 @@
 # build-banks.py — prépare les banques d'échantillons pour le moteur
-# VoxClamantis à partir des prises GrandOrgue (Giubiasco), SANS perte :
-# sortie WAV 24 bits stéréo 48 kHz, mêmes données que la source.
+# VoxClamantis à partir des prises GrandOrgue du jeu d'échantillons, SANS perte :
+# sortie FLAC 24 bits stéréo 48 kHz (ffmpeg), mêmes données que la source.
 #
-# Sémantique GrandOrgue (d'après Giubiasco.organ) :
+# Sémantique GrandOrgue (d'après le fichier .organ du jeu) :
 #   A0/NNN.wav  = corps principal : attaque + tenue stable (bouclable)
 #   R0..R3/NNN  = relâchements réels (décroissance vers silence), round-robin
-#   TA0/TR0     = prises AVEC TRÉMOLO (IsTremulant=1 dans Giubiasco.organ) :
+#   TA0/TR0     = prises AVEC TRÉMOLO (IsTremulant=1 dans le fichier .organ) :
 #                 écartées, le moteur joue sans trémolo
 #   R1..R3 ont un MaxKeyPressTime (ms) propre à chaque tuyau : relâchement
 #   enregistré après un appui COURT ; R0 (-1) = notes longues. Le manifeste
@@ -14,23 +14,27 @@
 #   A1          = couche d'attaque séparée (absente ici : A0 inclut l'attaque)
 #
 # Découpage :
-#   attack.wav  = début réel de A0 (chiff + établissement), ~0,9 s
-#   hold.wav    = corps stable de A0 jusqu'à ~5 s (boucle rarement utile)
-#   release.wav = fichier R* complet (queue réelle), allégé des zéros finaux
+#   attack.flac  = début réel de A0 (chiff + établissement), ~0,9 s
+#   hold.flac    = corps stable de A0 jusqu'à ~5 s (boucle rarement utile)
+#   release.flac = fichier R* complet (queue réelle), allégé des zéros finaux
 #
 # Usage : python tools/build-banks.py
 #         python tools/build-banks.py --annotate   (sans retraiter l'audio :
 #           retire les variantes à trémolo et ajoute maxPress aux manifestes)
 #         python tools/build-banks.py --loops      (sans tout retraiter :
 #           reprend les VRAIES boucles GrandOrgue du chunk « smpl » des
-#           prises brutes, au sample près, et rallonge hold.wav si besoin)
+#           prises brutes, au sample près, et rallonge hold si besoin)
+#         python tools/build-banks.py --flac [--delete-wav]  (convertit une
+#           ancienne sortie WAV en FLAC, vérifiée fichier par fichier)
 #         (puis incrémenter CACHE_BUSTER/BANK_VERSION côté JS si besoin)
 
+import io
 import json
 import math
 import os
 import re
 import struct
+import subprocess
 import sys
 import time
 import wave
@@ -48,7 +52,7 @@ STOPS = {
     "bordone-8": "Bordone 8",
     "subbasso-16": "Subbasso 16",
 }
-# dossier des prises dans Giubiasco.organ (pour MaxKeyPressTime / trémolo)
+# dossier des prises dans le fichier .organ (pour MaxKeyPressTime / trémolo)
 ORGAN_FOLDER = {
     "principale-8": "GO Principale 8",
     "flauto-8": "P Flauto 8",
@@ -56,7 +60,9 @@ ORGAN_FOLDER = {
     "subbasso-16": "P Subbasso 16",
 }
 TREMULANT_TAKES = {"ta0", "tr0"}
-ORGAN_FILE = os.path.join(ROOT, "Giubiasco.organ")
+# définition GrandOrgue du jeu : premier fichier *.organ à la racine (non versionné)
+ORGAN_FILE = next((os.path.join(ROOT, f) for f in sorted(os.listdir(ROOT))
+                   if f.lower().endswith(".organ")), os.path.join(ROOT, "jeu.organ"))
 
 
 def organ_press_times():
@@ -157,9 +163,42 @@ def read_wav_24stereo(path):
     return out
 
 
-def write_wav_24stereo(path, x):
-    """float64 stéréo [-1,1] -> WAV PCM 24-bit stéréo (qualité identique)."""
+def write_sample(path, x):
+    """float64 stéréo [-1,1] -> FLAC 24 bits stéréo (sans perte : mêmes
+    échantillons que le WAV 24 bits, ~45 % de sa taille). Encodé par ffmpeg
+    depuis un WAV en mémoire."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    buf = io.BytesIO()
+    write_wav_24stereo(buf, x)
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "wav", "-i", "-",
+                        "-c:a", "flac", "-compression_level", "8", path],
+                       input=buf.getvalue(), capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"ffmpeg FLAC {path}: {r.stderr.decode(errors='replace')}")
+
+
+def sample_frames(path):
+    """Nombre d'échantillons d'un fichier audio (WAV ou FLAC)."""
+    if path.lower().endswith(".wav"):
+        with wave.open(path, "rb") as w:
+            return w.getnframes()
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                        "stream=duration_ts", "-of", "csv=p=0", path], capture_output=True, text=True)
+    return int(r.stdout.strip())
+
+
+def pcm_digest(path):
+    """MD5 des échantillons décodés (entiers 32 bits) : identité WAV ↔ FLAC."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-map", "0:a", "-c:a", "pcm_s32le",
+                        "-f", "md5", "-"], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def write_wav_24stereo(path, x):
+    """float64 stéréo [-1,1] -> WAV PCM 24-bit stéréo (qualité identique).
+    path : chemin ou fichier ouvert en binaire."""
+    if isinstance(path, str):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
     x = np.clip(x, -1.0, 1.0)
     n = x.shape[0]
     u = (x * float(1 << 23)).astype(np.int32)
@@ -242,7 +281,7 @@ def loop_point(x, target, search=0.08):
 
 
 def process_sustain(x, outdir, slug, smpl=None):
-    """A0/TA0 -> attack.wav + hold.wav. Retourne chemins + RMS tenue.
+    """A0/TA0 -> attack.flac + hold.flac. Retourne chemins + RMS tenue.
     smpl = boucle (début, fin incluse) du fichier source, s'il y en a une."""
     n = len(x)
     a_end = min(int(ATTACK_DUR * SR), n)
@@ -268,22 +307,22 @@ def process_sustain(x, outdir, slug, smpl=None):
             loop = snapped
 
     base = os.path.join(outdir, f"m{cur_midi:03d}", slug)
-    write_wav_24stereo(os.path.join(base, "attack.wav"), attack)
-    write_wav_24stereo(os.path.join(base, "hold.wav"), hold)
+    write_sample(os.path.join(base, "attack.flac"), attack)
+    write_sample(os.path.join(base, "hold.flac"), hold)
     return {
-        "attack": f"{base_rel}/m{cur_midi:03d}/{slug}/attack.wav",
-        "hold": f"{base_rel}/m{cur_midi:03d}/{slug}/hold.wav",
+        "attack": f"{base_rel}/m{cur_midi:03d}/{slug}/attack.flac",
+        "hold": f"{base_rel}/m{cur_midi:03d}/{slug}/hold.flac",
         "holdLoop": loop,
         "_rms": rms_db(hold),
     }
 
 
 def process_release(x, outdir, slug):
-    """R*/TR0 -> release.wav allégé des zéros finaux."""
+    """R*/TR0 -> release.flac allégé des zéros finaux."""
     x = trim_trailing_silence(x)
     base = os.path.join(outdir, f"m{cur_midi:03d}", slug)
-    write_wav_24stereo(os.path.join(base, "release.wav"), x)
-    return f"{base_rel}/m{cur_midi:03d}/{slug}/release.wav"
+    write_sample(os.path.join(base, "release.flac"), x)
+    return f"{base_rel}/m{cur_midi:03d}/{slug}/release.flac"
 
 
 cur_midi = 0
@@ -298,6 +337,79 @@ def raw_take_file(folder, take, midi):
                 if f.lower().endswith(".wav") and f.startswith(f"{midi:03d}-"):
                     return os.path.join(stop_dir, d, f)
     return None
+
+
+if "--flac" in sys.argv:
+    # Convertit les échantillons WAV déjà générés en FLAC 24 bits, sans
+    # retraiter l'audio : chaque fichier est vérifié (mêmes échantillons
+    # décodés) avant de remplacer son chemin dans le manifeste.
+    # --delete-wav : supprime ensuite les WAV convertis (régénérables par
+    # un build complet depuis samples/audio).
+    delete = "--delete-wav" in sys.argv
+    for slug in STOPS:
+        path = os.path.join(ROOT, "samples", f"bank-{slug}.json")
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            bank = json.load(fh)
+        rels = sorted({v[k] for note in bank["notes"].values() for v in note["variants"]
+                       for k in ("attack", "hold", "release") if v.get(k, "").endswith(".wav")})
+        before = after = 0
+        ok = {}
+        for i, rel in enumerate(rels, 1):
+            src = os.path.join(ROOT, *rel.split("/"))
+            dst = src[:-4] + ".flac"
+            if not os.path.isfile(src):
+                if os.path.isfile(dst):
+                    ok[rel] = rel[:-4] + ".flac"   # déjà converti
+                else:
+                    print(f"  !! manquant : {rel}")
+                continue
+            r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-c:a", "flac",
+                                "-compression_level", "8", dst], capture_output=True, text=True)
+            d1, d2 = pcm_digest(src), pcm_digest(dst)
+            if r.returncode != 0 or not d1 or d1 != d2:
+                print(f"  !! échec ou différence : {rel} {r.stderr.strip()}")
+                if os.path.isfile(dst):
+                    os.remove(dst)
+                continue
+            before += os.path.getsize(src)
+            after += os.path.getsize(dst)
+            ok[rel] = rel[:-4] + ".flac"
+            if i % 50 == 0:
+                print(f"  {slug} : {i}/{len(rels)}")
+        for note in bank["notes"].values():
+            for v in note["variants"]:
+                for k in ("attack", "hold", "release"):
+                    if v.get(k) in ok:
+                        v[k] = ok[v[k]]
+        if ok:   # manifeste réécrit seulement s'il change
+            bank["build"] = time.strftime("%Y%m%d%H%M%S")   # nouvelle clé de cache côté site
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(bank, fh, indent=1, ensure_ascii=False)
+        if delete:
+            # WAV jumeau de chaque FLAC référencé (conversion de ce passage
+            # ou d'un précédent) : supprimé seulement si identique au FLAC
+            flacs = {v[k] for note in bank["notes"].values() for v in note["variants"]
+                     for k in ("attack", "hold", "release") if v.get(k, "").endswith(".flac")}
+            removed = kept = 0
+            for rel in sorted(flacs):
+                dst = os.path.join(ROOT, *rel.split("/"))
+                src = dst[:-5] + ".wav"
+                if not os.path.isfile(src):
+                    continue
+                d = pcm_digest(dst)
+                if d and d == pcm_digest(src):
+                    os.remove(src)
+                    removed += 1
+                else:
+                    kept += 1
+                    print(f"  !! gardé (différent du FLAC) : {rel[:-5]}.wav")
+            print(f"{slug:14s} : {removed} WAV supprimés" + (f", {kept} gardés" if kept else ""))
+        mb = 1024 * 1024
+        if rels:
+            print(f"{slug:14s} : {len(ok)}/{len(rels)} en FLAC, {before / mb:.0f} Mo -> {after / mb:.0f} Mo")
+    sys.exit(0)
 
 
 if "--loops" in sys.argv:
@@ -319,12 +431,14 @@ if "--loops" in sys.argv:
                     loop = None
                     if smpl:
                         hold_path = os.path.join(ROOT, *parts)
-                        with wave.open(hold_path, "rb") as w:
-                            cur = w.getnframes()
+                        cur = sample_frames(hold_path)
                         if smpl[1] + 1 > cur:
                             x = read_wav_24stereo(raw)
                             if smpl[1] < len(x):
-                                write_wav_24stereo(hold_path, x[:smpl[1] + 1])
+                                if hold_path.lower().endswith(".flac"):
+                                    write_sample(hold_path, x[:smpl[1] + 1])
+                                else:
+                                    write_wav_24stereo(hold_path, x[:smpl[1] + 1])
                                 grown += 1
                                 cur = smpl[1] + 1
                         if smpl[1] < cur:
@@ -372,11 +486,11 @@ for slug, folder in STOPS.items():
 
     bank = {
         "version": 2,
-        # identifiant de génération : sert de clé de cache aux WAV côté
+        # identifiant de génération : sert de clé de cache aux échantillons côté
         # navigateur (samplebank.js) — plus de numéro à incrémenter à la main
         "build": time.strftime("%Y%m%d%H%M%S"),
-        "name": f"{folder} — prises GrandOrgue réelles (24 bits stéréo)",
-        "license": "Giubiasco sample set — préciser la licence auprès de l'auteur",
+        "name": f"{folder} — prises réelles (FLAC 24 bits stéréo)",
+        "license": "Échantillons d'orgue sous licence de leur auteur — vérifier les conditions avant toute diffusion",
         "sampleRate": SR,
         "settings": {
             "maxTransposeSemitones": 6,

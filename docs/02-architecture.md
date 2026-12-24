@@ -17,7 +17,7 @@ pouvoir migrer vers un bundler (Vite) ou du TypeScript plus tard.
        ▼                                        ▼
 ┌─────────────┐   buffers     ┌──────────────────┐
 │ playback.js │ ◄──────────── │ samplebank.js    │ ◄── samples/bank.json
-│ ordonnanceur│               │ lookup + cache   │     + WAV (attaque/tenue/release)
+│ ordonnanceur│               │ lookup + cache   │    + FLAC (attaque/tenue/release)
 │ + highlight │ ────────────► │                  │
 └──────┬──────┘   voix Web Audio
        ▼

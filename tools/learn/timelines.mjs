@@ -26,7 +26,7 @@ for (const id of ids) {
   if (existsSync(out) && !process.argv.includes("--force")) { ok++; continue; }
   try {
     const gabc = readFileSync(join(DATA, "gabc", `${id}.gabc`), "utf8");
-    const evs = await h.timeline(gabc, { bpm: 60, voice: true, seed: 1 });
+    const evs = await h.timeline(gabc, { bpm: 60, voice: true, seed: 1, neutralTempo: true });
     const ph = syllablePhones(evs);
     const r3 = (x) => Math.round(x * 1000) / 1000;
     const notes = [], rests = [];

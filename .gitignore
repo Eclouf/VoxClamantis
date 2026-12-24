@@ -1,9 +1,9 @@
 # audio lourd (~2 Go) : prises sources et découpes générées par tools/build-banks.py
 samples/audio/
 samples/processed/
-# définition GrandOrgue du jeu Giubiasco (P. Grabowski, redistribution restreinte) :
+# définition GrandOrgue du jeu d'échantillons (redistribution restreinte) :
 # lue seulement par tools/build-banks.py, à placer à la racine pour reconstruire
-Giubiasco.organ
+*.organ
 # ouvrages de référence (lourds / sous droits) : gardés en local seulement
 docs/*.pdf
 # divers

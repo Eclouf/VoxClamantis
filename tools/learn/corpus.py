@@ -3,7 +3,7 @@
     python tools/learn/corpus.py "X:/- Grégorien/Enregistrements/01 - Liber Usualis"
 
 Entrées :
-  - un dossier d'enregistrements rangés « .../<chœur>/<n> <Type> <Incipit>.mp3 »
+  - un dossier d'enregistrements rangés « .../<chœur>/<n> <Type> <Incipit>.mp3 » (ou .wav, .flac)
     (le chœur peut aussi être entre parenthèses dans le nom du fichier) ;
   - data/learn/gregobase.json.gz : copie nocturne de GregoBase (CC0),
     https://gregobase.net/downloads/gregobase.json.gz
@@ -150,7 +150,7 @@ def main():
     files = []
     for dp, _, fns in os.walk(base):
         for fn in fns:
-            if fn.startswith("._") or not fn.lower().endswith((".mp3", ".wav")):
+            if fn.startswith("._") or not fn.lower().endswith((".mp3", ".wav", ".flac")):
                 continue
             files.append(os.path.join(dp, fn))
     chants = load_gregobase()

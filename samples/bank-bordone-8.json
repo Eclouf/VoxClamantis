@@ -1,7 +1,7 @@
 {
  "version": 2,
- "name": "Bordone 8 — prises GrandOrgue réelles (24 bits stéréo)",
- "license": "Giubiasco sample set — préciser la licence auprès de l'auteur",
+ "name": "Bordone 8 — prises réelles (FLAC 24 bits stéréo)",
+ "license": "Échantillons d'orgue sous licence de leur auteur — vérifier les conditions avant toute diffusion",
  "sampleRate": 48000,
  "settings": {
   "maxTransposeSemitones": 6,
@@ -15,9 +15,9 @@
    "name": "la2",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m045/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m045/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m045/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m045/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m045/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m045/r0/release.flac",
      "holdLoop": {
       "start": 1.7804167,
       "end": 4.7006042
@@ -30,9 +30,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m045/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m045/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m045/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m045/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m045/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m045/r1/release.flac",
      "holdLoop": {
       "start": 1.7804167,
       "end": 4.7006042
@@ -45,9 +45,9 @@
      "maxPress": 0.238
     },
     {
-     "attack": "samples/processed/bordone-8/m045/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m045/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m045/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m045/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m045/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m045/r2/release.flac",
      "holdLoop": {
       "start": 1.7804167,
       "end": 4.7006042
@@ -67,9 +67,9 @@
    "name": "la#2",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m046/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m046/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m046/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m046/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m046/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m046/r0/release.flac",
      "holdLoop": {
       "start": 1.9913125,
       "end": 5.0769792
@@ -82,9 +82,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m046/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m046/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m046/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m046/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m046/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m046/r1/release.flac",
      "holdLoop": {
       "start": 1.9913125,
       "end": 5.0769792
@@ -97,9 +97,9 @@
      "maxPress": 0.264
     },
     {
-     "attack": "samples/processed/bordone-8/m046/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m046/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m046/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m046/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m046/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m046/r2/release.flac",
      "holdLoop": {
       "start": 1.9913125,
       "end": 5.0769792
@@ -119,9 +119,9 @@
    "name": "si2",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m047/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m047/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m047/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m047/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m047/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m047/r0/release.flac",
      "holdLoop": {
       "start": 1.9950208,
       "end": 5.2433958
@@ -134,9 +134,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m047/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m047/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m047/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m047/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m047/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m047/r1/release.flac",
      "holdLoop": {
       "start": 1.9950208,
       "end": 5.2433958
@@ -149,9 +149,9 @@
      "maxPress": 0.188
     },
     {
-     "attack": "samples/processed/bordone-8/m047/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m047/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m047/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m047/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m047/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m047/r2/release.flac",
      "holdLoop": {
       "start": 1.9950208,
       "end": 5.2433958
@@ -171,9 +171,9 @@
    "name": "do3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m048/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m048/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m048/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m048/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m048/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m048/r0/release.flac",
      "holdLoop": {
       "start": 1.6062083,
       "end": 4.7884167
@@ -186,9 +186,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m048/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m048/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m048/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m048/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m048/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m048/r1/release.flac",
      "holdLoop": {
       "start": 1.6062083,
       "end": 4.7884167
@@ -201,9 +201,9 @@
      "maxPress": 0.19
     },
     {
-     "attack": "samples/processed/bordone-8/m048/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m048/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m048/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m048/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m048/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m048/r2/release.flac",
      "holdLoop": {
       "start": 1.6062083,
       "end": 4.7884167
@@ -223,9 +223,9 @@
    "name": "do#3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m049/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m049/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m049/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m049/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m049/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m049/r0/release.flac",
      "holdLoop": {
       "start": 2.1356667,
       "end": 5.0551042
@@ -238,9 +238,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m049/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m049/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m049/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m049/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m049/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m049/r1/release.flac",
      "holdLoop": {
       "start": 2.1356667,
       "end": 5.0551042
@@ -253,9 +253,9 @@
      "maxPress": 0.191
     },
     {
-     "attack": "samples/processed/bordone-8/m049/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m049/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m049/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m049/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m049/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m049/r2/release.flac",
      "holdLoop": {
       "start": 2.1356667,
       "end": 5.0551042
@@ -275,9 +275,9 @@
    "name": "ré3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m050/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m050/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m050/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m050/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m050/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m050/r0/release.flac",
      "holdLoop": {
       "start": 2.1263542,
       "end": 5.0376458
@@ -290,9 +290,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m050/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m050/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m050/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m050/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m050/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m050/r1/release.flac",
      "holdLoop": {
       "start": 2.1263542,
       "end": 5.0376458
@@ -305,9 +305,9 @@
      "maxPress": 0.147
     },
     {
-     "attack": "samples/processed/bordone-8/m050/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m050/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m050/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m050/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m050/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m050/r2/release.flac",
      "holdLoop": {
       "start": 2.1263542,
       "end": 5.0376458
@@ -327,9 +327,9 @@
    "name": "ré#3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m051/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m051/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m051/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m051/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m051/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m051/r0/release.flac",
      "holdLoop": {
       "start": 2.351875,
       "end": 5.6516458
@@ -342,9 +342,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m051/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m051/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m051/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m051/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m051/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m051/r1/release.flac",
      "holdLoop": {
       "start": 2.351875,
       "end": 5.6516458
@@ -357,9 +357,9 @@
      "maxPress": 0.17
     },
     {
-     "attack": "samples/processed/bordone-8/m051/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m051/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m051/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m051/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m051/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m051/r2/release.flac",
      "holdLoop": {
       "start": 2.351875,
       "end": 5.6516458
@@ -379,9 +379,9 @@
    "name": "mi3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m052/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m052/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m052/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m052/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m052/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m052/r0/release.flac",
      "holdLoop": {
       "start": 2.2693542,
       "end": 5.4769583
@@ -394,9 +394,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m052/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m052/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m052/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m052/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m052/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m052/r1/release.flac",
      "holdLoop": {
       "start": 2.2693542,
       "end": 5.4769583
@@ -409,9 +409,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m052/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m052/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m052/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m052/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m052/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m052/r2/release.flac",
      "holdLoop": {
       "start": 2.2693542,
       "end": 5.4769583
@@ -431,9 +431,9 @@
    "name": "fa3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m053/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m053/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m053/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m053/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m053/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m053/r0/release.flac",
      "holdLoop": {
       "start": 2.0948333,
       "end": 6.0112083
@@ -446,9 +446,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m053/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m053/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m053/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m053/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m053/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m053/r1/release.flac",
      "holdLoop": {
       "start": 2.0948333,
       "end": 6.0112083
@@ -461,9 +461,9 @@
      "maxPress": 0.108
     },
     {
-     "attack": "samples/processed/bordone-8/m053/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m053/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m053/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m053/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m053/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m053/r2/release.flac",
      "holdLoop": {
       "start": 2.0948333,
       "end": 6.0112083
@@ -483,9 +483,9 @@
    "name": "fa#3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m054/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m054/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m054/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m054/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m054/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m054/r0/release.flac",
      "holdLoop": {
       "start": 2.2664375,
       "end": 5.9830833
@@ -498,9 +498,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m054/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m054/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m054/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m054/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m054/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m054/r1/release.flac",
      "holdLoop": {
       "start": 2.2664375,
       "end": 5.9830833
@@ -513,9 +513,9 @@
      "maxPress": 0.09
     },
     {
-     "attack": "samples/processed/bordone-8/m054/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m054/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m054/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m054/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m054/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m054/r2/release.flac",
      "holdLoop": {
       "start": 2.2664375,
       "end": 5.9830833
@@ -535,9 +535,9 @@
    "name": "sol3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m055/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m055/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m055/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m055/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m055/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m055/r0/release.flac",
      "holdLoop": {
       "start": 2.0047708,
       "end": 5.5404583
@@ -550,9 +550,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m055/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m055/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m055/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m055/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m055/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m055/r1/release.flac",
      "holdLoop": {
       "start": 2.0047708,
       "end": 5.5404583
@@ -565,9 +565,9 @@
      "maxPress": 0.13
     },
     {
-     "attack": "samples/processed/bordone-8/m055/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m055/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m055/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m055/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m055/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m055/r2/release.flac",
      "holdLoop": {
       "start": 2.0047708,
       "end": 5.5404583
@@ -587,9 +587,9 @@
    "name": "sol#3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m056/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m056/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m056/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m056/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m056/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m056/r0/release.flac",
      "holdLoop": {
       "start": 2.4319167,
       "end": 5.8605833
@@ -602,9 +602,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m056/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m056/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m056/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m056/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m056/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m056/r1/release.flac",
      "holdLoop": {
       "start": 2.4319167,
       "end": 5.8605833
@@ -617,9 +617,9 @@
      "maxPress": 0.115
     },
     {
-     "attack": "samples/processed/bordone-8/m056/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m056/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m056/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m056/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m056/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m056/r2/release.flac",
      "holdLoop": {
       "start": 2.4319167,
       "end": 5.8605833
@@ -639,9 +639,9 @@
    "name": "la3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m057/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m057/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m057/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m057/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m057/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m057/r0/release.flac",
      "holdLoop": {
       "start": 1.90625,
       "end": 5.9062917
@@ -654,9 +654,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m057/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m057/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m057/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m057/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m057/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m057/r1/release.flac",
      "holdLoop": {
       "start": 1.90625,
       "end": 5.9062917
@@ -669,9 +669,9 @@
      "maxPress": 0.126
     },
     {
-     "attack": "samples/processed/bordone-8/m057/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m057/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m057/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m057/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m057/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m057/r2/release.flac",
      "holdLoop": {
       "start": 1.90625,
       "end": 5.9062917
@@ -691,9 +691,9 @@
    "name": "la#3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m058/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m058/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m058/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m058/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m058/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m058/r0/release.flac",
      "holdLoop": {
       "start": 1.9672708,
       "end": 4.7905625
@@ -706,9 +706,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m058/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m058/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m058/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m058/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m058/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m058/r1/release.flac",
      "holdLoop": {
       "start": 1.9672708,
       "end": 4.7905625
@@ -721,9 +721,9 @@
      "maxPress": 0.127
     },
     {
-     "attack": "samples/processed/bordone-8/m058/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m058/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m058/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m058/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m058/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m058/r2/release.flac",
      "holdLoop": {
       "start": 1.9672708,
       "end": 4.7905625
@@ -743,9 +743,9 @@
    "name": "si3",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m059/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m059/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m059/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m059/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m059/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m059/r0/release.flac",
      "holdLoop": {
       "start": 2.4526458,
       "end": 5.5181667
@@ -758,9 +758,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m059/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m059/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m059/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m059/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m059/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m059/r1/release.flac",
      "holdLoop": {
       "start": 2.4526458,
       "end": 5.5181667
@@ -773,9 +773,9 @@
      "maxPress": 0.13
     },
     {
-     "attack": "samples/processed/bordone-8/m059/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m059/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m059/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m059/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m059/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m059/r2/release.flac",
      "holdLoop": {
       "start": 2.4526458,
       "end": 5.5181667
@@ -795,9 +795,9 @@
    "name": "do4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m060/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m060/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m060/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m060/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m060/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m060/r0/release.flac",
      "holdLoop": {
       "start": 2.45525,
       "end": 6.0629375
@@ -810,9 +810,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m060/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m060/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m060/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m060/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m060/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m060/r1/release.flac",
      "holdLoop": {
       "start": 2.45525,
       "end": 6.0629375
@@ -825,9 +825,9 @@
      "maxPress": 0.124
     },
     {
-     "attack": "samples/processed/bordone-8/m060/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m060/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m060/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m060/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m060/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m060/r2/release.flac",
      "holdLoop": {
       "start": 2.45525,
       "end": 6.0629375
@@ -847,9 +847,9 @@
    "name": "do#4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m061/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m061/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m061/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m061/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m061/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m061/r0/release.flac",
      "holdLoop": {
       "start": 2.4530833,
       "end": 5.9050625
@@ -862,9 +862,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m061/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m061/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m061/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m061/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m061/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m061/r1/release.flac",
      "holdLoop": {
       "start": 2.4530833,
       "end": 5.9050625
@@ -877,9 +877,9 @@
      "maxPress": 0.175
     },
     {
-     "attack": "samples/processed/bordone-8/m061/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m061/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m061/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m061/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m061/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m061/r2/release.flac",
      "holdLoop": {
       "start": 2.4530833,
       "end": 5.9050625
@@ -899,9 +899,9 @@
    "name": "ré4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m062/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m062/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m062/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m062/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m062/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m062/r0/release.flac",
      "holdLoop": {
       "start": 3.8903542,
       "end": 8.5529375
@@ -914,9 +914,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m062/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m062/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m062/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m062/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m062/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m062/r1/release.flac",
      "holdLoop": {
       "start": 3.8903542,
       "end": 8.5529375
@@ -929,9 +929,9 @@
      "maxPress": 0.175
     },
     {
-     "attack": "samples/processed/bordone-8/m062/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m062/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m062/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m062/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m062/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m062/r2/release.flac",
      "holdLoop": {
       "start": 3.8903542,
       "end": 8.5529375
@@ -951,9 +951,9 @@
    "name": "ré#4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m063/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m063/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m063/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m063/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m063/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m063/r0/release.flac",
      "holdLoop": {
       "start": 2.2684792,
       "end": 5.6952708
@@ -966,9 +966,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m063/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m063/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m063/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m063/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m063/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m063/r1/release.flac",
      "holdLoop": {
       "start": 2.2684792,
       "end": 5.6952708
@@ -981,9 +981,9 @@
      "maxPress": 0.097
     },
     {
-     "attack": "samples/processed/bordone-8/m063/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m063/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m063/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m063/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m063/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m063/r2/release.flac",
      "holdLoop": {
       "start": 2.2684792,
       "end": 5.6952708
@@ -1003,9 +1003,9 @@
    "name": "mi4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m064/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m064/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m064/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m064/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m064/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m064/r0/release.flac",
      "holdLoop": {
       "start": 2.4245,
       "end": 5.7182083
@@ -1018,9 +1018,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m064/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m064/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m064/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m064/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m064/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m064/r1/release.flac",
      "holdLoop": {
       "start": 2.4245,
       "end": 5.7182083
@@ -1033,9 +1033,9 @@
      "maxPress": 0.183
     },
     {
-     "attack": "samples/processed/bordone-8/m064/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m064/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m064/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m064/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m064/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m064/r2/release.flac",
      "holdLoop": {
       "start": 2.4245,
       "end": 5.7182083
@@ -1055,9 +1055,9 @@
    "name": "fa4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m065/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m065/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m065/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m065/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m065/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m065/r0/release.flac",
      "holdLoop": {
       "start": 2.9054375,
       "end": 5.4648542
@@ -1070,9 +1070,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m065/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m065/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m065/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m065/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m065/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m065/r1/release.flac",
      "holdLoop": {
       "start": 2.9054375,
       "end": 5.4648542
@@ -1085,9 +1085,9 @@
      "maxPress": 0.145
     },
     {
-     "attack": "samples/processed/bordone-8/m065/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m065/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m065/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m065/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m065/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m065/r2/release.flac",
      "holdLoop": {
       "start": 2.9054375,
       "end": 5.4648542
@@ -1107,9 +1107,9 @@
    "name": "fa#4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m066/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m066/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m066/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m066/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m066/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m066/r0/release.flac",
      "holdLoop": {
       "start": 2.2497292,
       "end": 5.6703125
@@ -1122,9 +1122,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m066/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m066/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m066/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m066/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m066/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m066/r1/release.flac",
      "holdLoop": {
       "start": 2.2497292,
       "end": 5.6703125
@@ -1137,9 +1137,9 @@
      "maxPress": 0.106
     },
     {
-     "attack": "samples/processed/bordone-8/m066/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m066/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m066/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m066/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m066/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m066/r2/release.flac",
      "holdLoop": {
       "start": 2.2497292,
       "end": 5.6703125
@@ -1159,9 +1159,9 @@
    "name": "sol4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m067/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m067/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m067/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m067/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m067/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m067/r0/release.flac",
      "holdLoop": {
       "start": 2.5807083,
       "end": 6.0767292
@@ -1174,9 +1174,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m067/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m067/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m067/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m067/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m067/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m067/r1/release.flac",
      "holdLoop": {
       "start": 2.5807083,
       "end": 6.0767292
@@ -1189,9 +1189,9 @@
      "maxPress": 0.147
     },
     {
-     "attack": "samples/processed/bordone-8/m067/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m067/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m067/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m067/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m067/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m067/r2/release.flac",
      "holdLoop": {
       "start": 2.5807083,
       "end": 6.0767292
@@ -1211,9 +1211,9 @@
    "name": "sol#4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m068/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m068/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m068/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m068/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m068/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m068/r0/release.flac",
      "holdLoop": {
       "start": 2.2640625,
       "end": 5.9221042
@@ -1226,9 +1226,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m068/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m068/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m068/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m068/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m068/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m068/r1/release.flac",
      "holdLoop": {
       "start": 2.2640625,
       "end": 5.9221042
@@ -1241,9 +1241,9 @@
      "maxPress": 0.141
     },
     {
-     "attack": "samples/processed/bordone-8/m068/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m068/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m068/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m068/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m068/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m068/r2/release.flac",
      "holdLoop": {
       "start": 2.2640625,
       "end": 5.9221042
@@ -1263,9 +1263,9 @@
    "name": "la4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m069/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m069/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m069/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m069/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m069/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m069/r0/release.flac",
      "holdLoop": {
       "start": 2.0150208,
       "end": 5.5336667
@@ -1278,9 +1278,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m069/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m069/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m069/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m069/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m069/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m069/r1/release.flac",
      "holdLoop": {
       "start": 2.0150208,
       "end": 5.5336667
@@ -1293,9 +1293,9 @@
      "maxPress": 0.173
     },
     {
-     "attack": "samples/processed/bordone-8/m069/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m069/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m069/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m069/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m069/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m069/r2/release.flac",
      "holdLoop": {
       "start": 2.0150208,
       "end": 5.5336667
@@ -1315,9 +1315,9 @@
    "name": "la#4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m070/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m070/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m070/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m070/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m070/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m070/r0/release.flac",
      "holdLoop": {
       "start": 2.1594167,
       "end": 5.8195625
@@ -1330,9 +1330,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m070/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m070/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m070/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m070/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m070/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m070/r1/release.flac",
      "holdLoop": {
       "start": 2.1594167,
       "end": 5.8195625
@@ -1345,9 +1345,9 @@
      "maxPress": 0.138
     },
     {
-     "attack": "samples/processed/bordone-8/m070/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m070/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m070/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m070/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m070/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m070/r2/release.flac",
      "holdLoop": {
       "start": 2.1594167,
       "end": 5.8195625
@@ -1367,9 +1367,9 @@
    "name": "si4",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m071/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m071/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m071/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m071/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m071/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m071/r0/release.flac",
      "holdLoop": {
       "start": 2.0023125,
       "end": 5.3870208
@@ -1382,9 +1382,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m071/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m071/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m071/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m071/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m071/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m071/r1/release.flac",
      "holdLoop": {
       "start": 2.0023125,
       "end": 5.3870208
@@ -1397,9 +1397,9 @@
      "maxPress": 0.147
     },
     {
-     "attack": "samples/processed/bordone-8/m071/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m071/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m071/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m071/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m071/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m071/r2/release.flac",
      "holdLoop": {
       "start": 2.0023125,
       "end": 5.3870208
@@ -1419,9 +1419,9 @@
    "name": "do5",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m072/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m072/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m072/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m072/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m072/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m072/r0/release.flac",
      "holdLoop": {
       "start": 2.0996042,
       "end": 5.854125
@@ -1434,9 +1434,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m072/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m072/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m072/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m072/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m072/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m072/r1/release.flac",
      "holdLoop": {
       "start": 2.0996042,
       "end": 5.854125
@@ -1449,9 +1449,9 @@
      "maxPress": 0.126
     },
     {
-     "attack": "samples/processed/bordone-8/m072/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m072/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m072/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m072/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m072/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m072/r2/release.flac",
      "holdLoop": {
       "start": 2.0996042,
       "end": 5.854125
@@ -1471,9 +1471,9 @@
    "name": "do#5",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m073/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m073/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m073/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m073/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m073/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m073/r0/release.flac",
      "holdLoop": {
       "start": 2.7428542,
       "end": 6.0322292
@@ -1486,9 +1486,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m073/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m073/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m073/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m073/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m073/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m073/r1/release.flac",
      "holdLoop": {
       "start": 2.7428542,
       "end": 6.0322292
@@ -1501,9 +1501,9 @@
      "maxPress": 0.081
     },
     {
-     "attack": "samples/processed/bordone-8/m073/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m073/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m073/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m073/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m073/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m073/r2/release.flac",
      "holdLoop": {
       "start": 2.7428542,
       "end": 6.0322292
@@ -1523,9 +1523,9 @@
    "name": "ré5",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m074/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m074/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m074/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m074/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m074/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m074/r0/release.flac",
      "holdLoop": {
       "start": 2.4870833,
       "end": 6.1293958
@@ -1538,9 +1538,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m074/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m074/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m074/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m074/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m074/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m074/r1/release.flac",
      "holdLoop": {
       "start": 2.4870833,
       "end": 6.1293958
@@ -1553,9 +1553,9 @@
      "maxPress": 0.141
     },
     {
-     "attack": "samples/processed/bordone-8/m074/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m074/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m074/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m074/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m074/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m074/r2/release.flac",
      "holdLoop": {
       "start": 2.4870833,
       "end": 6.1293958
@@ -1575,9 +1575,9 @@
    "name": "ré#5",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m075/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m075/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m075/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m075/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m075/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m075/r0/release.flac",
      "holdLoop": {
       "start": 2.410125,
       "end": 6.0435417
@@ -1590,9 +1590,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m075/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m075/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m075/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m075/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m075/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m075/r1/release.flac",
      "holdLoop": {
       "start": 2.410125,
       "end": 6.0435417
@@ -1605,9 +1605,9 @@
      "maxPress": 0.151
     },
     {
-     "attack": "samples/processed/bordone-8/m075/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m075/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m075/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m075/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m075/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m075/r2/release.flac",
      "holdLoop": {
       "start": 2.410125,
       "end": 6.0435417
@@ -1627,9 +1627,9 @@
    "name": "mi5",
    "variants": [
     {
-     "attack": "samples/processed/bordone-8/m076/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m076/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m076/r0/release.wav",
+     "attack": "samples/processed/bordone-8/m076/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m076/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m076/r0/release.flac",
      "holdLoop": {
       "start": 2.5423542,
       "end": 6.2279583
@@ -1642,9 +1642,9 @@
      "maxPress": null
     },
     {
-     "attack": "samples/processed/bordone-8/m076/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m076/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m076/r1/release.wav",
+     "attack": "samples/processed/bordone-8/m076/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m076/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m076/r1/release.flac",
      "holdLoop": {
       "start": 2.5423542,
       "end": 6.2279583
@@ -1657,9 +1657,9 @@
      "maxPress": 0.133
     },
     {
-     "attack": "samples/processed/bordone-8/m076/a0/attack.wav",
-     "hold": "samples/processed/bordone-8/m076/a0/hold.wav",
-     "release": "samples/processed/bordone-8/m076/r2/release.wav",
+     "attack": "samples/processed/bordone-8/m076/a0/attack.flac",
+     "hold": "samples/processed/bordone-8/m076/a0/hold.flac",
+     "release": "samples/processed/bordone-8/m076/r2/release.flac",
      "holdLoop": {
       "start": 2.5423542,
       "end": 6.2279583
@@ -1674,5 +1674,5 @@
    ]
   }
  },
- "build": "20261219190006"
+ "build": "20261224165227"
 }

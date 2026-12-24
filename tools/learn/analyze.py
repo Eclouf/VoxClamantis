@@ -227,7 +227,7 @@ def analyze_one(item, tl, x, keep=None):
         g["lev"] = float(np.median(db[fv])) if len(fv) > 5 else None
         g["midi"] = nt[g["k0"]][2]
     if keep is not None:
-        keep.update(rel=rel, voiced=voiced, db=db, groups=groups, nt=nt)
+        keep.update(rel=rel, voiced=voiced, db=db, groups=groups, nt=nt, occ=occ)
     # rests : début de chaque repos dans la timeline → indice de la note suivante
     starts = notes[:, 0]
     rest_after = {}

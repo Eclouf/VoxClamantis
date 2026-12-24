@@ -10,7 +10,7 @@ import { VERSION } from "./version.js";
 import { Player } from "./playback.js";
 import { computeRefs } from "./modal.js";
 import { buildAccompaniment, extractChordMarks, STEP_NAMES } from "./accompaniment.js";
-import { renderOffline, toInt16, encodeWav16, encodeMp3 } from "./audio-export.js";
+import { renderOffline, toInt16, encodeWav16, encodeMp3, encodeFlacFile } from "./audio-export.js";
 import { initGregoBase, noteEdit, detachCollection } from "./gregobase-ui.js";
 import { DEFAULT_PARAM, PREVIEW_PARAMS, COLOR_PALETTE, LINECOLOR_PALETTE, FONT_SUGGESTIONS,
          flattenParams, applyParams, cssColor, setFontLoadedHandler } from "./score-params.js";
@@ -321,6 +321,7 @@ async function renderOnce() {
         { label: "SVG", fn: exportSVG },
         { label: "PNG", fn: exportPNG },
         { label: "WAV", fn: () => exportAudio("wav") },
+        { label: "FLAC", fn: () => exportAudio("flac") },
         { label: "MP3", fn: () => exportAudio("mp3") },
         { label: "Copier GABC", fn: copyGabc },
         { label: "Relancer", fn: render }
@@ -562,7 +563,7 @@ async function exportPNG() {
 const MP3_KBPS = 192;
 let exportBusy = false;
 async function exportAudio(format = "wav") {
-  const btns = [$("btn-export-wav"), $("btn-export-mp3")].filter(Boolean);
+  const btns = [$("btn-export-wav"), $("btn-export-flac"), $("btn-export-mp3")].filter(Boolean);
   if (exportBusy) return;
   if (!state.player || !state.events.length || !state.engine || !state.engine.bank) {
     $("status").textContent = "aucune partition rendue à exporter";
@@ -600,6 +601,13 @@ async function exportAudio(format = "wav") {
         kbps: MP3_KBPS,
         onProgress: (p) => { $("status").textContent = `export MP3 : encodage ${Math.round(p * 100)} %`; }
       });
+    } else if (format === "flac") {
+      $("status").textContent = "export FLAC : encodage…";
+      const m = /^[ \t]*name\s*:\s*([^;\n]*)/m.exec(getGabc());
+      blob = await encodeFlacFile(pcm, sr, {
+        title: m ? m[1].trim() : "",
+        onProgress: (p) => { $("status").textContent = `export FLAC : encodage ${Math.round(p * 100)} %`; }
+      });
     } else {
       blob = encodeWav16(pcm, sr);
     }
@@ -612,7 +620,7 @@ async function exportAudio(format = "wav") {
       title: "Rendu audio exporté",
       metaHTML:
         `<b>Fichier</b> ${escapeHtml(name)} &nbsp;·&nbsp; ` +
-        `<b>Format</b> ${format === "mp3" ? `MP3 ${MP3_KBPS} kb/s` : "WAV 16 bits"} stéréo ${sr / 1000} kHz &nbsp;·&nbsp; ` +
+        `<b>Format</b> ${format === "mp3" ? `MP3 ${MP3_KBPS} kb/s` : format === "flac" ? "FLAC 16 bits (sans perte)" : "WAV 16 bits"} stéréo ${sr / 1000} kHz &nbsp;·&nbsp; ` +
         `<b>Durée</b> ${fmt(r.duration)} · ${(blob.size / 1048576).toFixed(1)} Mo &nbsp;·&nbsp; ` +
         `<b>Contenu</b> ${partsLabel()}` +
         (tracks.length > nMelody ? ` + accompagnement` : "") +
@@ -623,6 +631,7 @@ async function exportAudio(format = "wav") {
       ],
       actions: [
         { label: "WAV", fn: () => exportAudio("wav") },
+        { label: "FLAC", fn: () => exportAudio("flac") },
         { label: "MP3", fn: () => exportAudio("mp3") }
       ]
     });
@@ -1088,6 +1097,7 @@ $("page-next").addEventListener("click", () => pageScroll(1));
 $("btn-export-svg").addEventListener("click", exportSVG);
 $("btn-export-png").addEventListener("click", exportPNG);
 if ($("btn-export-wav")) $("btn-export-wav").addEventListener("click", () => exportAudio("wav"));
+if ($("btn-export-flac")) $("btn-export-flac").addEventListener("click", () => exportAudio("flac"));
 if ($("btn-export-mp3")) $("btn-export-mp3").addEventListener("click", () => exportAudio("mp3"));
 $("btn-copy-gabc").addEventListener("click", copyGabc);
 

@@ -16,7 +16,7 @@
 3. Remplir `samples/bank.json` ; ajouter un second registre.
 
 > *Réalisé autrement* : `tools/build-banks.py` produit un `samples/bank-<jeu>.json`
-> par jeu (4 jeux Giubiasco), normalisé en RMS (~0,06), avec `build` horodaté.
+> par jeu (4 jeux d'orgue), normalisé en RMS (~0,06), avec `build` horodaté.
 4. Critère d'acceptation : aucune note du corpus de test ne sort du
    domaine `±maxTransposeSemitones`.
 

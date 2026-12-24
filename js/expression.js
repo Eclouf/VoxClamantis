@@ -136,10 +136,13 @@ const BROADEN = 0.15;           // élargissement (temps)
 const MORA_SWELL = 0.02;
 // B10 chant syllabique (une note par syllabe, au moins 3 de suite) : plus
 //    allant et plus lié (cf. ev.syllabic → voice-plan) ; versets (℣), Gloria
-//    Patri et psaumes un peu plus allants ; cumul plafonné
+//    Patri et psaumes un peu plus allants ; cumul plafonné.
+//    Avec un style : rapports mesurés sur le corpus (style.tempoCtx,
+//    tools/learn/tempo_context.py — ≈ 0,97 pour l'ensemble des chœurs) ;
+//    sans style : valeurs par défaut un peu plus marquées.
 const SYLLABIC_RUN = 3;
-const SYLLABIC_TEMPO = 0.9;
-const VERSE_TEMPO = 0.93;
+const SYLLABIC_TEMPO = 0.95;
+const VERSE_TEMPO = 0.96;
 const FAST_FLOOR = 0.85;
 
 /**
@@ -383,11 +386,16 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
   // B10 : passages syllabiques et versets plus allants
   const syl = syllabicNotes(events);
   const verse = verseNotes(events, opts.officePart);
+  const tcx = (style && style.tempoCtx) || {};
+  const sylT = tcx.syllabic != null ? tcx.syllabic : SYLLABIC_TEMPO;
+  const verseT = tcx.verse != null ? tcx.verse : VERSE_TEMPO;
   for (const e of events) {
     if (e.kind !== "note") continue;
     if (syl.has(e)) e.syllabic = true;
     if (verse.has(e)) e.verse = true;
-    const f = Math.max(FAST_FLOOR, (e.syllabic ? SYLLABIC_TEMPO : 1) * (e.verse ? VERSE_TEMPO : 1));
+    // opts.neutralTempo : timeline de référence pour l'apprentissage
+    // (tools/learn/tempo_context.py mesure ces rapports sur le corpus)
+    const f = opts.neutralTempo ? 1 : Math.max(FAST_FLOOR, (e.syllabic ? sylT : 1) * (e.verse ? verseT : 1));
     if (f !== 1) mul(e, f);
   }
 
@@ -419,7 +427,7 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
  * Notes des passages syllabiques : au moins SYLLABIC_RUN syllabes de suite
  * portant chacune une seule note, sans barre (vraie respiration) entre elles.
  */
-function syllabicNotes(events) {
+export function syllabicNotes(events) {
   const out = new Set();
   let run = [];
   const flush = () => { if (run.length >= SYLLABIC_RUN) for (const e of run) out.add(e); run = []; };
@@ -443,11 +451,12 @@ function syllabicNotes(events) {
 }
 
 /**
- * Notes des versets : de la marque ℣ (« v. », « V/ ») jusqu'à la double
+ * Notes des versets : de la marque ℣ (« v. », « V/ ») ou « Ps. » (verset de
+ * psaume de l'introït) jusqu'à la double
  * barre ou au retour du répons (℟) ; Glória Patri reconnu aussi par son
  * texte ; psaume ou cantique (office-part) : toute la pièce.
  */
-function verseNotes(events, officePart) {
+export function verseNotes(events, officePart) {
   const out = new Set();
   const all = /psalm|psaum|cantic|tonus|ton psalm/i.test(officePart || "");
   const plain = (t) => String(t || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -455,7 +464,7 @@ function verseNotes(events, officePart) {
   // « Glória Patri » : mot glo-ri-a suivi de pa-tri
   const gloria = new Set();
   for (let k = 0; k + 4 < sylStarts.length; k++) {
-    const t = sylStarts.slice(k, k + 5).map((e) => plain(e.syllable).replace(/^(v\.|v\/|℣|r\.|r\/|℟)\s*/, "").replace(/[^a-z]/g, ""));
+    const t = sylStarts.slice(k, k + 5).map((e) => plain(e.syllable).replace(/^(v\.|v\/|℣|r\.|r\/|℟|ps\.)\s*/, "").replace(/[^a-z]/g, ""));
     if (t[0] === "glo" && t[1] === "ri" && t[2] === "a" && t[3] === "pa" && t[4] === "tri") gloria.add(sylStarts[k]);
   }
   let on = all;
@@ -464,7 +473,7 @@ function verseNotes(events, officePart) {
     if (e.kind !== "note") continue;
     if (e.syllableStart) {
       const t = plain(e.syllable).trim();
-      if (/^(v\.|v\/|℣)/.test(t) || gloria.has(e)) on = true;
+      if (/^(v\.|v\/|℣|ps\.)/.test(t) || gloria.has(e)) on = true;
       else if (!all && /^(r\.|r\/|℟)/.test(t)) on = false;
     }
     if (on) out.add(e);

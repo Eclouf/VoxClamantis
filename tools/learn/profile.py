@@ -329,6 +329,33 @@ def transitions_of(choir):
     return out
 
 
+def tempo_ctx_of(choir):
+    """accélération des passages syllabiques et des versets (rapport de durée
+    au reste de la pièce) — data/learn/tempo_ctx_res/ (tempo_context.py).
+    Écart au chœur moyen rétréci selon le nombre de pièces : n/(n+10), soit
+    moitié de l'écart mesuré pour une dizaine de pièces."""
+    import sys as _s
+    _s.path.insert(0, os.path.dirname(__file__))
+    try:
+        import tempo_context as TC
+    except ImportError:
+        return None
+    if not os.path.isdir(TC.OUT):
+        return None
+    glob_, loc = TC.aggregate(None), TC.aggregate(choir)
+    out = {}
+    for k, key in (("syllabic", "syllabic"), ("verse", "verseAll")):
+        g, l = glob_.get(key), loc.get(key)
+        if not g:
+            continue
+        lg = np.log(g["ratio"])
+        if l:
+            w = l["pieces"] / (l["pieces"] + 10)
+            lg += w * (np.log(l["ratio"]) - lg)
+        out[k] = round(float(np.clip(np.exp(lg), 0.8, 1.05)), 3)
+    return out or None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min", type=int, default=8, help="pièces exploitables minimum par chœur")
@@ -439,6 +466,10 @@ def main():
         if trn:
             styles[choir]["transitions"] = trn          # conduite d'une note à l'autre (transitions.py)
             print(f"{'':14}transitions {trn}")
+        tcx = tempo_ctx_of(choir)
+        if tcx:
+            styles[choir]["tempoCtx"] = tcx             # syllabique / versets plus allants (tempo_context.py)
+            print(f"{'':14}tempo syllabique / verset {tcx}")
         if choir in acm:
             d["acoustics"] = acm[choir]
             ac = acoustic_settings(acm[choir], model) if model else None

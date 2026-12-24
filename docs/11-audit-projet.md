@@ -79,7 +79,7 @@ Correctif : un PRNG à graine (de type mulberry32), avec la graine dans
   tire **une** variante au hasard et ne décode que celle-là.
 - À la lecture, `noteOn` en tire **une autre**
   ([samplebank.js:640](../js/samplebank.js#L640)), soit jusqu'à 8 variantes par
-  note : le fetch et le décodage d'un WAV 24 bits se font pendant la lecture.
+  note : le fetch et le décodage d'un échantillon 24 bits se font pendant la lecture.
 - `_noteOn` attend (`await`) puis programme à `when`, sans le recaler
   après l'attente. Si `when` est déjà passé, la note démarre en retard et les
   rampes de gain sont planifiées dans le passé (clics, notes tronquées).
@@ -93,11 +93,11 @@ Correctif :
 > 🟡 **En partie corrigé.**
 > - `.gitignore` ajouté : `samples/audio/`, `samples/processed/`, `__pycache__/`. L'audio reste à héberger hors git (LFS ou stockage externe).
 > - Exemples : seul *Hodie nobis caelorum* (Liber Usualis p. 375, `re1.gabc`) est proposé ; les trois exemples inventés sont retirés. `hodie.gabc`, doublon fautif (« hómimen », `\_` échappés), a été supprimé.
-> - ⚠️ **Reste à faire par vous** : vérifier la licence Giubiasco avant toute publication, puis faire le premier commit.
+> - ⚠️ **Reste à faire par vous** : vérifier la licence des échantillons d'orgue avant toute publication, puis faire le premier commit.
 
-- **Échantillons Giubiasco** : le fichier indique « Recorded by Piotr
-  Grabowski ». Ses jeux gratuits sont, en général, gratuits pour un usage
-  personnel, avec **redistribution restreinte**. Héberger les WAV sur un
+- **Échantillons d'orgue** : jeu gratuit d'un auteur tiers, en général
+  gratuit pour un usage personnel avec **redistribution restreinte**.
+  Héberger les échantillons sur un
   site web revient à les redistribuer : vérifier la licence exacte avant
   toute publication.
 - **Aucun `.gitignore`** et aucun commit : `samples/audio` (1,2 Go) et
@@ -302,7 +302,7 @@ place de la note. La finale conserve aussi son jitter quand celui-ci dépasse
 | T6 | Un `setInterval` de nettoyage par voix ; les erreurs de `noteOn` sont seulement journalisées. | ✅ **Corrigé** : un seul ramasse-voix, qui s'arrête quand il n'y a plus de voix. ⚪ **Erreurs de `noteOn` : pas besoin de corriger.** L'ordonnanceur ne doit pas attendre (`await`) les notes ; les erreurs sont comptées et affichées dans le diagnostic via `onError`. |
 | T7 | Deux numéros de cache tenus à la main (`CACHE_BUSTER`, `BANK_VERSION`). | ✅ **Corrigé** : `build-banks.py` écrit `build` (date de génération) ; à défaut, la banque prend une empreinte du manifeste. Le manifeste est revalidé (`cache: "no-cache"`). Plus rien à incrémenter. |
 | T8 | Le recentrage du registre vise la4 = 440 Hz : bon pour l'orgue, pas pour des voix. | ⚪ **Pas besoin de corriger maintenant.** C'est correct pour le seul moteur existant (orgue). À reprendre avec le moteur vocal : tessiture par chœur (hommes environ do3 à ré4, femmes une octave au-dessus). |
-| T9 | Environ 900 Mo de WAV 24 bits : trop lourd pour le web. | ⚪ **Pas besoin de corriger maintenant.** Le prototype tourne en local, et le préchargement (C4) ne charge que les hauteurs du chant. À faire seulement avant une mise en ligne, qui dépend de toute façon de la licence Giubiasco (C5) : OGG/Opus et 2 ou 3 variantes par note. |
+| T9 | Environ 900 Mo de WAV 24 bits : trop lourd pour le web. | 🟡 **En partie corrigé** : échantillons passés en FLAC 24 bits, sans perte (≈ 190 Mo pour les quatre jeux) ; le préchargement (C4) ne charge que les hauteurs du chant. Avant une mise en ligne, qui dépend de toute façon de la licence des échantillons (C5) : éventuellement 2 ou 3 variantes par note. |
 | T10 | Classes TexSurge reconnues par `constructor.name`, fragile face à une autre minification. | ✅ **Corrigé** : `kindOf()` (`js/notation.js`) compare le constructeur aux classes exportées par TexSurge, sans dépendre du nom. |
 
 ---
@@ -345,7 +345,7 @@ place de la note. La finale conserve aussi son jitter quand celui-ci dépasse
 3. **C3** : PRNG à graine, puis transformer les scripts de `tools/` en vrais
    tests avec assertions (T1).
 4. **C4** : préchargement complet et recalage de `when`.
-5. **C5** : `.gitignore`, vérification de la licence Giubiasco, exemples
+5. **C5** : `.gitignore`, vérification de la licence des échantillons, exemples
    authentiques ; premier commit.
 6. **M1, M2, M5, M8** : cohérence rythmique (temps premiers, enjambement,
    jitter, strophae).

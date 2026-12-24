@@ -86,7 +86,7 @@ await test("B10 passage syllabique plus allant, mélisme inchangé", async () =>
   const dur = async (g, o) => (await tl(g, { seed: 2, ...o })).slice(0, -2).reduce((a, e) => a + e.duration, 0);
   const s1 = await dur(syl, { expression: true }), s0 = await dur(syl, {});
   const m1 = await dur(mel, { expression: true }), m0 = await dur(mel, {});
-  assert.ok(s1 / s0 < m1 / m0 - 0.05, `syllabique ${(s1 / s0).toFixed(3)} vs mélisme ${(m1 / m0).toFixed(3)}`);
+  assert.ok(s1 / s0 < m1 / m0 - 0.03, `syllabique ${(s1 / s0).toFixed(3)} vs mélisme ${(m1 / m0).toFixed(3)}`);
   assert.ok((await tl(syl, { expression: true })).every((e) => e.syllabic), "notes marquées syllabiques");
 });
 

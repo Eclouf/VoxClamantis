@@ -1,8 +1,9 @@
 // engine.js — moteur de lecture par échantillons (Web Audio API).
 // Modèle « couches » calqué sur GrandOrgue :
-//   hold.wav  = corps principal (inclut la vraie attaque) joué depuis `when`
-//   attack.wav= fine couche de chiff (~0,3 s) par-dessus
-//   release.wav = queue réelle déclenchée releaseLead avant la fin
+//   hold  = corps principal (inclut la vraie attaque) joué depuis `when`
+//   attack= fine couche de chiff (~0,3 s) par-dessus
+//   release = queue réelle déclenchée releaseLead avant la fin
+// (fichiers FLAC 24 bits, décodés par decodeAudioData)
 // Anti-clic : rampes de gain, jamais de saut de niveau ; la tenue et le
 // relâchement se chevauchent en crossfade pour que le niveau reste constant
 // à la jonction (sinon « saccadement » à chaque note).
@@ -16,8 +17,8 @@
 // Toutes les transitions sont programmées sur l'horloge audio
 // (AudioContext.currentTime), jamais sur setTimeout.
 
-// Couche « chiff » : désactivée. attack.wav est découpé dans la MÊME prise
-// que hold.wav (A0) : superposé en phase, il gonflait le niveau de +45 %
+// Couche « chiff » : désactivée. attack.flac est découpé dans la MÊME prise
+// que hold.flac (A0) : superposé en phase, il gonflait le niveau de +45 %
 // pendant 0,3 s puis retombait — bosse audible à chaque changement de note.
 // À réactiver seulement avec une vraie couche séparée (A1 GrandOrgue).
 const ATTACK_LAYER_GAIN = 0;
@@ -149,7 +150,7 @@ export class OrganEngine {
   }
 
   /**
-   * Boucle de hold.wav. Avec une vraie boucle (points GrandOrgue au
+   * Boucle de hold.flac. Avec une vraie boucle (points GrandOrgue au
    * sample près, raccord sans couture) elle est TOUJOURS armée dès le
    * départ, comme dans GrandOrgue : la tenue ne peut jamais arriver au
    * bout du fichier, même prolongée en cours de route ou pendant le fondu
@@ -194,7 +195,7 @@ export class OrganEngine {
     const releaseStart = Math.max(when + MIN_NOTE_GAP, when + ev.duration - lead);
     const fadeOut = Math.max(ref.releaseFade || 0.02, HOLD_FADE_MIN);
 
-    // ---- corps (hold.wav inclut la vraie attaque, jouée depuis `when`) ----
+    // ---- corps (hold.flac inclut la vraie attaque, jouée depuis `when`) ----
     const holdGain = ctx.createGain();
     holdGain.gain.value = 0;   // idem relGain : pas de 1er échantillon à plein niveau
     holdGain.connect(voiceGain);

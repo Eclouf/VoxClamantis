@@ -127,3 +127,20 @@ export function encodeMp3(channels, sampleRate, { kbps = 192, onProgress = null 
       [left.buffer, ...(right ? [right.buffer] : [])]);
   });
 }
+
+/**
+ * FLAC sans perte (js/flac.js dans un Worker) : mêmes échantillons 16 bits
+ * que le WAV, environ moitié moins lourd. Tableaux transférés.
+ */
+export function encodeFlacFile(channels, sampleRate, { title = "", onProgress = null } = {}) {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(new URL("./flac-worker.js", import.meta.url), { type: "module" });
+    w.onmessage = (e) => {
+      if (e.data.progress !== undefined) { if (onProgress) onProgress(e.data.progress); return; }
+      w.terminate();
+      if (e.data.error) reject(new Error(e.data.error)); else resolve(e.data.flac);
+    };
+    w.onerror = (e) => { w.terminate(); reject(new Error(e.message || "worker FLAC")); };
+    w.postMessage({ channels, sampleRate, title }, channels.map((c) => c.buffer));
+  });
+}
