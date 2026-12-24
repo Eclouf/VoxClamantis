@@ -245,17 +245,22 @@ forme au réel : s 5,4 → 3,5 dB, ch 6,2 → 4,1, f 4,3 → 1,5, respiration
 11,8 → 6,9. Les explosions (p, t, k) ne se laissent pas isoler ainsi (la
 voyelle suivante domine la fenêtre) : inchangées.
 
-**Conduite d'une note à l'autre, apprise sur le corpus** : sur la hauteur du
-chœur entier alignée sur la partition (≈ 680 pièces, `tools/learn/transitions.py`),
-chaque profil reçoit la durée du glissé par classe de passage — tous les
-chœurs **montent lentement et descendent vite** dans les mélismes (Dom Gajard :
-240 ms en montant, 110 ms en descendant) et passent vite d'une syllabe à
-l'autre (90–170 ms) —, l'attaque après un silence (par-dessous, −50 à −90
-cents, posée en 140–280 ms ; reprise à 60 %) et la fin de phrase (la hauteur
-tient : plus de chute de 20 cents). Le moteur règle la vitesse de chaque
-passage selon sa classe et part d'autant plus tôt que le passage est lent
-(milieu du glissé sur la note) ; la conversion est calée sur nos rendus
-mesurés de la même façon (`GLIDE_BASE`).
+**Conduite d'une note à l'autre** : le glissé ralentit avec l'écart — seconde
+inchangée, puis +12 % par demi-ton à la montée (au plus +70 %), +6 % à la
+descente (au plus +35 %) —, et un passage plus lent part d'autant plus tôt
+pour que son milieu tombe sur la note. L'attaque après un silence suit le
+chœur du style : mesurée sur le corpus (`tools/learn/transitions.py`,
+≈ 680 pièces : par-dessous, −50 à −90 cents, posée en 140–280 ms), reprise à
+60 %, d'ampleur propre à chaque chantre. Les durées de glissé et la fin de
+phrase mesurées par le même outil ne sont pas appliquées : à l'écoute, la
+conduite du moteur rendait mieux les mélismes et les fins de phrase.
+
+**Chant syllabique et versets** : sur une suite d'au moins trois syllabes
+d'une seule note, le mouvement est plus allant (−10 %) et plus lié — voix
+portée d'un mot à l'autre comme dans un mot, consonnes plus brèves, même note
+à peine ré-articulée. Versets (de la marque ℣ à la double barre ou au ℟),
+Glória Patri (reconnu à son texte) et psaumes (`office-part` de l'en-tête
+GABC) sont un peu plus allants (−7 %) ; le cumul est plafonné à −15 %.
 
 **Acoustique du lieu** : chaque profil porte aussi l'église où le chœur a
 été enregistré — durée de réverbération (de 2,9 s pour l'Institut du
@@ -308,7 +313,7 @@ python tools/learn/consonants.py --ours D/men          # → ours_consonants.jso
 python tools/learn/consonants.py --fit                 # → noise_fit.json (à reporter dans NOISE)
 ```
 
-Transitions (après analyze.py ; repris par profile.py) :
+Transitions (après analyze.py ; l'attaque après un silence est reprise par profile.py) :
 
 ```bash
 python tools/learn/transitions.py --corpus                         # (reprenable)

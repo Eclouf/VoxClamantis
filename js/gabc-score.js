@@ -573,7 +573,7 @@ export function buildTimeline(score, svg, opts = {}) {
   // Interprétation (Gajard / Mocquereau) : arsis-thésis, ligne dynamique,
   // accent latin, épisèmes selon la position, tempo souple… (expression.js).
   // Orgue : seulement si l'option est cochée ; voix : toujours.
-  if (opts.expression || opts.voice) applyExpression(events, rand, { voice: !!opts.voice, style });
+  if (opts.expression || opts.voice) applyExpression(events, rand, { voice: !!opts.voice, style, officePart: opts.officePart });
 
   return events;
 }

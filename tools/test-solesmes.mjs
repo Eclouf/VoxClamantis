@@ -72,8 +72,31 @@ await test("M3 ictus arsique plus fort que le thétique, temps thétique plus re
   const mean = (k, f) => { const x = ns.filter((e) => e.ictusKind === k); return x.reduce((a, e) => a + f(e), 0) / x.length; };
   assert.ok(mean("arsic", (e) => e.velocity) > mean("thetic", (e) => e.velocity));
   const plain = await tl(PHRASE, { seed: 5 });
+  // (phrase syllabique : tout le passage est plus allant — on compare donc
+  // le temps thétique au temps arsique, chacun rapporté à la lecture sans
+  // expression)
   const th = ns.findIndex((e) => e.ictusKind === "thetic" && e !== ns[ns.length - 1]);
-  assert.ok(ns[th].duration > plain[th].duration, "ralenti thétique");
+  const ar = ns.findIndex((e) => e.ictusKind === "arsic");
+  assert.ok(ns[th].duration / plain[th].duration > ns[ar].duration / plain[ar].duration, "ralenti thétique");
+});
+
+await test("B10 passage syllabique plus allant, mélisme inchangé", async () => {
+  const syl = `(c4) a(g)b(h)c(g)d(h)e(g)f(h)g(g.) (::)`;
+  const mel = `(c4) a(ghghghg.) (::)`;
+  const dur = async (g, o) => (await tl(g, { seed: 2, ...o })).slice(0, -2).reduce((a, e) => a + e.duration, 0);
+  const s1 = await dur(syl, { expression: true }), s0 = await dur(syl, {});
+  const m1 = await dur(mel, { expression: true }), m0 = await dur(mel, {});
+  assert.ok(s1 / s0 < m1 / m0 - 0.05, `syllabique ${(s1 / s0).toFixed(3)} vs mélisme ${(m1 / m0).toFixed(3)}`);
+  assert.ok((await tl(syl, { expression: true })).every((e) => e.syllabic), "notes marquées syllabiques");
+});
+
+await test("B10 verset (℣), Glória Patri et psaume reconnus", async () => {
+  const g = `(c4) Hó(g)di(hg)e(g.) (::) <sp>V/</sp> Ex(g)cél(hg)sis(g.) (::) Gló(g)ri(h)a(g) Pa(h)tri(g.) (::) <sp>R/</sp> Hó(g)di(hg)e(g.) (::)`;
+  const ns = await tl(g, { expression: true });
+  const flags = ns.filter((e) => e.syllableStart).map((e) => [e.syllable, !!e.verse]);
+  assert.deepEqual(flags.map((f) => f[1]), [false, false, false, true, true, true, true, true, true, true, true, false, false, false], JSON.stringify(flags));
+  const ps = await tl(`(c4) Di(g)xit(h) Dó(g)mi(h)nus(g.) (::)`, { expression: true, officePart: "Psalmus" });
+  assert.ok(ps.every((e) => e.verse), "psaume : toute la pièce");
 });
 
 await test("M3 la timeline reste contiguë après élan / retenue", async () => {

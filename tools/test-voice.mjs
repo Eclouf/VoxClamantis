@@ -57,17 +57,27 @@ await test("plan : répercussion des notes répétées, respiration aux barres",
 });
 
 await test("plan : syllabes liées dans le mot et dans la phrase, détachées aux barres", async () => {
-  const evs = await timeline("(c4) Do(g)mi(h)nus(g) me(h)us.(g) (::)", { voice: true });
+  // syllabes à deux notes : pas de passage syllabique (cf. test suivant)
+  const evs = await timeline("(c4) Do(gh)mi(h)nus(g) me(hg)us.(g) (::)", { voice: true });
   const notes = evs.filter((e) => e.kind === "note");
   const plan = buildVoicePlan(evs);
   const seg = (k) => plan.get(notes[k]).segs;
-  const mi = seg(1).find((s) => s.ph === "m");
-  const me = seg(3).find((s) => s.ph === "m");
+  const mi = seg(2).find((s) => s.ph === "m");
+  const me = seg(4).find((s) => s.ph === "m");
   assert.equal(mi.w, 1, "m de « mi » : consonne interne, voix portée");
   assert.equal(me.w, 2, "m de « me » : début de mot, mais lié dans la phrase");
-  assert.equal(seg(2).find((s) => s.ph === "s").w, 2, "coda « nus » suivie d'un mot : liée");
-  const us = seg(4).find((s) => s.ph === "s");
+  assert.equal(seg(3).find((s) => s.ph === "s").w, 2, "coda « nus » suivie d'un mot : liée");
+  const us = seg(6).find((s) => s.ph === "s");
   assert.equal(us.w, undefined, "coda devant la barre : détachée");
+});
+
+await test("plan : passage syllabique lié d'un mot à l'autre, même note à peine ré-articulée", async () => {
+  const evs = await timeline("(c4) Do(g)mi(g)nus(g) me(h)us(h) e(h)st.(g) (::)", { voice: true });
+  const notes = evs.filter((e) => e.kind === "note");
+  const plan = buildVoicePlan(evs);
+  assert.ok(notes.every((e) => e.syllabic), "passage syllabique");
+  assert.equal(plan.get(notes[3]).segs.find((s) => s.ph === "m").w, 1, "m de « me » : voix portée comme dans un mot");
+  assert.ok(plan.get(notes[5]).rep < 0.5, "« e » sur la même note : répercussion légère");
 });
 
 await test("style appris : repos aux barres et retenue finale du profil", async () => {

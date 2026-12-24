@@ -9,8 +9,10 @@
 // à convolution sur une réponse impulsionnelle générée (≈ 3,8 s).
 
 import { buildVoicePlan } from "./voice-plan.js";
+import { VERSION } from "../version.js";
 
-const WORKLET_URL = new URL("./choir-worklet.js", import.meta.url);
+// ?v= : le navigateur recharge le moteur quand la version change
+const WORKLET_URL = new URL(`./choir-worklet.js?v=${VERSION}`, import.meta.url);
 const loaded = new WeakMap();   // contexte → promesse addModule
 
 // hommes : une octave sous la hauteur de l'orgue (dominante ≈ la3) ;

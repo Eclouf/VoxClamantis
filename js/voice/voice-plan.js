@@ -29,6 +29,7 @@ const CONTIG = 0.06;        // deux notes à moins de 60 ms sont liées
 const BREATH_MIN_GAP = 0.35;
 const IN_WORD = 0.55;       // consonnes internes au mot : plus brèves (legato)
 const IN_PHRASE = 0.55;     // entre deux mots d'une même phrase : liées aussi (Solesmes)
+const SYLLABIC = 0.45;      // passage syllabique (ev.syllabic, expression.js) : plus lié encore
 
 /** Phonèmes de chaque syllabe : Map(syllableIndex → {onset, nuc, coda}). */
 export function syllablePhones(events) {
@@ -77,9 +78,13 @@ export function buildVoicePlan(events) {
     // Gajard, creux de niveau entre deux mots ≈ 4,6 dB seulement
     const linkPrev = !!prev && sylStart && gapBefore < CONTIG;
     const linkNext = !!next && sylEnd && gapAfter < CONTIG;
-    const wIn = inWord ? 1 : linkPrev ? 2 : 0;
-    const wOut = wordGoesOn ? 1 : linkNext ? 2 : 0;
-    return { ev, prev, next, gapBefore, gapAfter, sylStart, sylEnd, ph, inWord, wordGoesOn, wIn, wOut };
+    // passage syllabique : la voix reste portée d'une syllabe à l'autre
+    // comme à l'intérieur d'un mot, consonnes plus brèves
+    const sylIn = linkPrev && !!ev.syllabic && !!prev.syllabic;
+    const sylOut = linkNext && !!ev.syllabic && !!next.syllabic;
+    const wIn = inWord || sylIn ? 1 : linkPrev ? 2 : 0;
+    const wOut = wordGoesOn || sylOut ? 1 : linkNext ? 2 : 0;
+    return { ev, prev, next, gapBefore, gapAfter, sylStart, sylEnd, ph, inWord, wordGoesOn, wIn, wOut, sylIn, sylOut };
   });
 
   // 1) attaques : longueur prise sur la fin de la note précédente (liée)
@@ -88,7 +93,7 @@ export function buildVoicePlan(events) {
     it.onsetLen = 0;
     it.onsetSegs = [];
     if (!it.sylStart || !it.ph.onset.length) continue;
-    const fIn = it.wIn === 1 ? IN_WORD : it.wIn === 2 ? IN_PHRASE : 1;
+    const fIn = it.sylIn ? SYLLABIC : it.wIn === 1 ? IN_WORD : it.wIn === 2 ? IN_PHRASE : 1;
     const durs = it.ph.onset.map((p) => (PH_DUR[p] || 0.06) * fIn);
     const total = sum(durs);
     let avail;
@@ -123,7 +128,7 @@ export function buildVoicePlan(events) {
     // débordent un peu dans le repos (« est, » : le s sort après la note)
     let codaSegs = [];
     if (it.sylEnd && it.ph.coda.length) {
-      const fOut = it.wOut === 1 ? IN_WORD : it.wOut === 2 ? IN_PHRASE : 1;
+      const fOut = it.sylOut ? SYLLABIC : it.wOut === 1 ? IN_WORD : it.wOut === 2 ? IN_PHRASE : 1;
       const durs = it.ph.coda.map((p) => (PH_DUR[p] || 0.06) * fOut);
       const total = sum(durs);
       let end = vEnd, avail;
@@ -166,7 +171,9 @@ export function buildVoicePlan(events) {
     const linked = it.prev && it.gapBefore < CONTIG;
     let rep = 0;
     if (linked && !it.onsetSegs.length) {
-      if (it.prev.midi === ev.midi) rep = 1;
+      // même note sur une nouvelle syllabe d'un passage syllabique : à peine
+      // ré-articulée, la voix reste liée
+      if (it.prev.midi === ev.midi) rep = it.sylIn ? 0.35 : 1;
       else if (it.sylStart) rep = 0.25;   // hiatus (« di-e », « est ») : léger, la voix continue
     }
     plan.set(ev, { segs, rep, release, sylStart: it.sylStart });

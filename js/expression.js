@@ -134,6 +134,13 @@ const LONG_NOTE = 1.6;          // en temps : note « longue »
 const BROADEN = 0.15;           // élargissement (temps)
 // B9 : léger crescendo sur la note de mora vocis (liaison d'articulation)
 const MORA_SWELL = 0.02;
+// B10 chant syllabique (une note par syllabe, au moins 3 de suite) : plus
+//    allant et plus lié (cf. ev.syllabic → voice-plan) ; versets (℣), Gloria
+//    Patri et psaumes un peu plus allants ; cumul plafonné
+const SYLLABIC_RUN = 3;
+const SYLLABIC_TEMPO = 0.9;
+const VERSE_TEMPO = 0.93;
+const FAST_FLOOR = 0.85;
 
 /**
  * Applique la couche d'expression.
@@ -373,6 +380,17 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
     }
   }
 
+  // B10 : passages syllabiques et versets plus allants
+  const syl = syllabicNotes(events);
+  const verse = verseNotes(events, opts.officePart);
+  for (const e of events) {
+    if (e.kind !== "note") continue;
+    if (syl.has(e)) e.syllabic = true;
+    if (verse.has(e)) e.verse = true;
+    const f = Math.max(FAST_FLOOR, (e.syllabic ? SYLLABIC_TEMPO : 1) * (e.verse ? VERSE_TEMPO : 1));
+    if (f !== 1) mul(e, f);
+  }
+
   // torculus : le sommet n'est pas plus fort que les notes qui l'entourent
   for (const [e, p, n] of roundTops) {
     if (vel.has(e) && vel.has(p) && vel.has(n)) vel.set(e, Math.min(vel.get(e), Math.max(vel.get(p), vel.get(n))));
@@ -395,4 +413,61 @@ export function applyExpression(events, rand = Math.random, opts = {}) {
     e.beats = beats;
     e.duration = beats * spb;
   }
+}
+
+/**
+ * Notes des passages syllabiques : au moins SYLLABIC_RUN syllabes de suite
+ * portant chacune une seule note, sans barre (vraie respiration) entre elles.
+ */
+function syllabicNotes(events) {
+  const out = new Set();
+  let run = [];
+  const flush = () => { if (run.length >= SYLLABIC_RUN) for (const e of run) out.add(e); run = []; };
+  let cur = null, curNotes = [];
+  const closeSyl = () => {
+    if (cur === null) return;
+    if (curNotes.length === 1) run.push(curNotes[0]); else flush();
+    cur = null; curNotes = [];
+  };
+  for (const e of events) {
+    if (e.kind === "rest") {
+      if ((e.barLevel || 0) >= 1 && e.beats > 0.1) { closeSyl(); flush(); }
+      continue;
+    }
+    if (e.kind !== "note" || e.syllableIndex == null) continue;
+    if (e.syllableIndex !== cur) { closeSyl(); cur = e.syllableIndex; }
+    curNotes.push(e);
+  }
+  closeSyl(); flush();
+  return out;
+}
+
+/**
+ * Notes des versets : de la marque ℣ (« v. », « V/ ») jusqu'à la double
+ * barre ou au retour du répons (℟) ; Glória Patri reconnu aussi par son
+ * texte ; psaume ou cantique (office-part) : toute la pièce.
+ */
+function verseNotes(events, officePart) {
+  const out = new Set();
+  const all = /psalm|psaum|cantic|tonus|ton psalm/i.test(officePart || "");
+  const plain = (t) => String(t || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const sylStarts = events.filter((e) => e.kind === "note" && e.syllableStart);
+  // « Glória Patri » : mot glo-ri-a suivi de pa-tri
+  const gloria = new Set();
+  for (let k = 0; k + 4 < sylStarts.length; k++) {
+    const t = sylStarts.slice(k, k + 5).map((e) => plain(e.syllable).replace(/^(v\.|v\/|℣|r\.|r\/|℟)\s*/, "").replace(/[^a-z]/g, ""));
+    if (t[0] === "glo" && t[1] === "ri" && t[2] === "a" && t[3] === "pa" && t[4] === "tri") gloria.add(sylStarts[k]);
+  }
+  let on = all;
+  for (const e of events) {
+    if (e.kind === "rest") { if (!all && (e.barLevel || 0) >= 4) on = false; continue; }
+    if (e.kind !== "note") continue;
+    if (e.syllableStart) {
+      const t = plain(e.syllable).trim();
+      if (/^(v\.|v\/|℣)/.test(t) || gloria.has(e)) on = true;
+      else if (!all && /^(r\.|r\/|℟)/.test(t)) on = false;
+    }
+    if (on) out.add(e);
+  }
+  return out;
 }

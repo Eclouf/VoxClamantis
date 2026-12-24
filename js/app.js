@@ -6,6 +6,7 @@ import { OrganEngine } from "./engine.js";
 import { VoiceEngine } from "./voice/voice-engine.js";
 import { MultiEngine } from "./voice/multi-engine.js";
 import { STYLE_PROFILES } from "./voice/style-profiles.js";
+import { VERSION } from "./version.js";
 import { Player } from "./playback.js";
 import { computeRefs } from "./modal.js";
 import { buildAccompaniment, extractChordMarks, STEP_NAMES } from "./accompaniment.js";
@@ -17,7 +18,8 @@ import { DEFAULT_PARAM, PREVIEW_PARAMS, COLOR_PALETTE, LINECOLOR_PALETTE, FONT_S
 // valeur est le code GABC lui-même.
 // Uniquement des pièces authentiques, sourcées (en-têtes GABC : livre, page).
 const EXAMPLES = {
-  "Hodie nobis caelorum — Répons, mode 5 (Liber Usualis p. 375)": "@re1.gabc"
+  "Hodie nobis caelorum — Répons, mode 5 (Liber Usualis p. 375)": "@re1.gabc",
+  "Kyrie VII ad lib. Splendor aeterne — mode 1 (Liber Usualis p. 84)": "@kyrie7.gabc"
 };
 
 const $ = (id) => document.getElementById(id);
@@ -261,7 +263,8 @@ async function renderOnce() {
       expression: expr,
       voice,
       seed,
-      style: currentStyle()
+      style: currentStyle(),
+      officePart: parseGabcHeaders(getGabc())["office-part"]
     });
     // centrage automatique : le milieu de la tessiture vise la4 = 440 Hz,
     // clampé pour rester dans la couverture exacte de la banque
@@ -273,7 +276,8 @@ async function renderOnce() {
         expression: expr,
         voice,
         seed,
-        style: currentStyle()
+        style: currentStyle(),
+        officePart: parseGabcHeaders(getGabc())["office-part"]
       });
     }
     const sounding = state.events.filter((e) => e.sounding).length;
@@ -1342,6 +1346,7 @@ document.querySelectorAll(".stab").forEach((btn) => {
 });
 
 /* Éditeur CodeMirror */
+$("version-badge").textContent = `v${VERSION}`;
 initGabcEditor({ onChange: onGabcChange, onSubmit: render, onStatus: (m) => { $("status").textContent = m; } });
 
 /* Thème clair / sombre */
