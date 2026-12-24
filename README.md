@@ -25,7 +25,7 @@ Puis ouvrir `http://localhost:3000` (serve) ou `http://localhost:8000`.
 
 1. Choisir l'exemple (*Hodie nobis caelorum*, Liber Usualis p. 375) ou
    coller / ouvrir du GABC.
-2. « Rendre » (Ctrl+Entrée) → SVG TexSurge + surlignage synchronisé :
+2. Rendu automatique pendant la saisie (ou Ctrl+Entrée) → SVG TexSurge + surlignage synchronisé :
    notes en rouge, syllabe en vert (tant qu'elle dure, mélisme compris),
    accord `[alt:]` en bleu (jusqu'à l'accord suivant).
 3. Réglages (⚙) : **Son** (jeu d'orgue, volume, hauteur), **Interprétation**
@@ -33,7 +33,7 @@ Puis ouvrir `http://localhost:3000` (serve) ou `http://localhost:8000`.
    Typo.json repris de GABC-Tools-Web).
 4. ▶ lecture : les notes sont jouées par les échantillons de
    `samples/bank-*.json`. Clic sur une note/syllabe = seek + lecture.
-5. Export : **SVG** / **PNG** (partition), **WAV** et **MP3** (rendu
+5. Export (onglet « Export » des réglages) : **SVG** / **PNG** (partition), **WAV** et **MP3** (rendu
    sonore : chant + accompagnement s'il est activé, même jeu,
    transposition et interprétation qu'à la lecture ; calculé hors ligne,
    48 kHz stéréo, WAV 16 bits ou MP3 192 kb/s encodé par lamejs dans un
@@ -59,6 +59,42 @@ Puis ouvrir `http://localhost:3000` (serve) ou `http://localhost:8000`.
 Préambule : jusqu'à deux `annotation:` sont empilées au-dessus de la
 lettrine (1re ligne en haut), comme `\gregorioannotation` dans GregorioTeX,
 via l'annotation native de TexSurge.
+
+## Partitions de GregoBase
+
+Bouton **GregoBase** (groupe Fichier) : fenêtre d'import depuis
+[gregobase.net](https://gregobase.net/) (≈ 20 000 pièces, domaine public
+CC0), par son API publique (CORS ouvert, aucun serveur à installer).
+
+- **Rechercher une pièce** : incipit (sans accents, mots dans le désordre),
+  filtres type / mode / livre / langue. Une pièce choisie affiche l'aperçu
+  rendu par GregoBase, ses **sources** (livre, année, page), ses étiquettes
+  et son transcripteur ; « Ouvrir dans l'éditeur » la charge et la rend.
+- **Messe / office entier** : les pièces d'un livre (Liber Usualis,
+  Graduale, Antiphonale…) dans l'ordre des pages, regroupées en blocs.
+  GregoBase ne note pas les fêtes : les blocs sont reconstitués d'après
+  l'ordre du livre — un introït ouvre une messe, une pièce de messe après
+  la communion ouvre la suivante (Quatre-Temps sans introït imprimé),
+  l'office suit la messe, l'antienne qui suit hymne + antienne du cantique
+  ouvre une nouvelle heure, un ordinaire du Kyriale (« Kyrie IV »,
+  « Agnus XII »…) forme un bloc. On peut décocher des pièces avant
+  « Importer le bloc ». Depuis le détail d'une pièce, « Messe / office »
+  ouvre directement son bloc dans le livre choisi.
+- **Recueil** : les pièces importées, gardées dans le navigateur
+  (localStorage) ; les modifications faites dans l'éditeur y sont
+  enregistrées. Liste et ◀ ▶ au-dessus de la partition pour passer d'une
+  pièce à l'autre.
+- **Options d'import** (API GregoBase) : signes rythmiques de Solesmes
+  tels quels, sans hauteurs d'épisème forcées ou retirés (édition
+  vaticane), graphie i/j et æ/œ, sans neumes anciens (NABC, par défaut).
+
+Le GABC est demandé à l'import (`/api/chants/{id}/gabc`) avec l'en-tête
+généré par GregoBase ; `book:` est réduit au livre d'origine, la liste
+complète des éditions restant en commentaire. L'index de recherche
+(`/api/chants`, 21 requêtes) et les livres (`/api/sources/{id}`) sont
+gardés une semaine dans le Cache Storage du navigateur (« Actualiser » pour
+relire). Le dump nocturne `gregobase.json.gz` n'est pas utilisable depuis
+une page : il n'envoie pas d'en-tête CORS sur GET.
 
 ## Interprétation (méthode de Solesmes)
 
@@ -426,6 +462,8 @@ js/voice/           chœur de synthèse : latin-g2p, voice-plan, choir-worklet, 
 js/playback.js      ordonnanceur + synchronisation + clic-to-seek
 js/audio-export.js  export WAV / MP3 du rendu sonore (OfflineAudioContext)
 js/mp3-worker.js    encodage MP3 (vendor/lamejs.js, LGPL, non modifié)
+js/gregobase.js     GregoBase : API, index, ordre des pages, messes / offices
+js/gregobase-ui.js  fenêtre GregoBase (recherche, livre, recueil)
 js/app.js           câblage UI
 vendor/texsurge.min.js   TexSurge (UMD) — MIT + OFL, voir vendor/TEXSURGE-LICENSE*
 samples/            bank-*.json + audio/ (prises réelles) + processed/ (découpes générées)
@@ -441,6 +479,7 @@ docs/               analyse, architecture, schémas, plan
 | playback.js de Chant-Of-The-Day | MIT | adapté (highlight, groupes SVG, clic-to-seek, durées) — logique de scheduler réécrite |
 | lamejs (`vendor/lamejs.js`, @breezystack/lamejs 1.2.7, portage JS de LAME) | LGPL-3.0 | réutilisé tel quel, fichier séparé chargé seulement pour l'export MP3 — notice `vendor/LAMEJS-LICENSE.txt` |
 | hyphen-la (`vendor/hyphen-la/hyph.la.liturgical.txt`, motifs de césure du latin liturgique) | MIT | réutilisé tel quel — notice `vendor/hyphen-la/LICENSE.txt` |
+| GregoBase (partitions importées à la demande) | CC0-1.0 | données lues par l'API publique, rien n'est copié dans le dépôt |
 | jgabc | Unlicense | inspiration du modèle de durées « rythme libre » |
 | Code propre au projet | — | moteur d'échantillons, banque, UI |
 

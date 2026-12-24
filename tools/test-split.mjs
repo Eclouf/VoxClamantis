@@ -23,6 +23,21 @@ await test("hyphen-la : césure liturgique (réglage chant 1/1)", () => {
   assert.equal(cut("est"), "est");
 });
 
+await test("séparation : table des positions (repère de lecture)", () => {
+  const src = readFileSync(join(root, "re1.gabc"), "utf8");
+  const body = src.slice(/^%%[ \t]*\r?\n/m.exec(src).index + src.match(/^%%[ \t]*\r?\n/m)[0].length);
+  for (const syllables of [true, false]) {
+    const r = splitGabc(src, { syllables });
+    assert.ok(r.map.notes.length > 50 && r.map.lyrics.length > 50, "table remplie");
+    for (const sg of r.map.notes) {
+      assert.equal(r.notes.substr(sg.to, sg.len), body.substr(sg.from, sg.len), "groupe reporté");
+    }
+    for (const sg of r.map.lyrics) {
+      assert.equal(r.lyrics.substr(sg.to, sg.len).replace(/ /g, " "), body.substr(sg.from, sg.len), "syllabe reportée");
+    }
+  }
+});
+
 await test("séparation : aller-retour exact sur les pièces du dépôt", () => {
   for (const f of ["re1.gabc"]) {
     const src = readFileSync(join(root, f), "utf8");

@@ -332,6 +332,14 @@ function noteElement(group, note, fallbackGlyphs, j, glyphsAligned) {
   return glyphsAligned ? fallbackGlyphs[j] : null;
 }
 
+/** Position et longueur de la syllabe (paroles) d'une notation dans le GABC. */
+function syllableSource(nt) {
+  const ly = nt && nt.lyrics && nt.lyrics[0];
+  if (!ly || typeof ly.sourceIndex !== "number" || ly.sourceIndex < 0) return null;
+  const len = (ly.sourceGabc && ly.sourceGabc.length) || (ly.originalText && ly.originalText.length) || 0;
+  return len ? { index: ly.sourceIndex, len } : null;
+}
+
 /**
  * Construit le tableau MusicalEvent[] à partir du score TexSurge et du SVG.
  * opts: { bpm, midiOffset, expression, voice, seed, implicitOriscus }
@@ -491,6 +499,10 @@ export function buildTimeline(score, svg, opts = {}) {
         groupIndex: group ? i : null,
         noteIndex: j,
         noteEl: noteElement(group, n, glyphs, j, glyphsAligned),
+        // position de la note dans le texte GABC (repère dans l'éditeur)
+        srcIndex: typeof n.sourceIndex === "number" ? n.sourceIndex : null,
+        srcLen: (n.sourceGabc && n.sourceGabc.length) || 1,
+        lyricSrc: syllableSource(nt),
         marks: {
           mora, episema, quilisma,
           liquescent: n.liquescent || 0

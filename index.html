@@ -33,7 +33,9 @@
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></symbol>
   <symbol id="i-heading" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4h3.5v16H4zM9.5 4H13v16H9.5zM15 5.2l3.4-.9 3.6 15-3.4.9z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+  <symbol id="i-sun"viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
 </svg>
 
 <header class="toolbar">
@@ -53,6 +55,9 @@
           <option value="">Exemples…</option>
         </select>
       </label>
+      <button id="btn-gregobase" class="tool" title="Chercher et importer des partitions de GregoBase : une pièce, une messe ou un office entier" aria-label="Importer depuis GregoBase">
+        <svg aria-hidden="true"><use href="#i-library"/></svg><span>GregoBase</span>
+      </button>
       <button id="btn-open" class="tool" title="Ouvrir un fichier .gabc" aria-label="Ouvrir un fichier GABC">
         <svg aria-hidden="true"><use href="#i-folder"/></svg><span>Ouvrir</span>
       </button>
@@ -64,34 +69,6 @@
       </button>
     </div>
 
-    <div class="group" role="group" aria-label="Édition">
-      <span class="group-label">Édition</span>
-      <button id="btn-render" class="tool primary" title="Rendre la partition (Ctrl+Entrée)">
-        <svg aria-hidden="true"><use href="#i-refresh"/></svg><span>Rendre</span>
-      </button>
-      <button id="live-preview" class="tool toggle on" aria-pressed="true" title="Aperçu actualisé pendant la saisie (arrête la lecture en cours)">
-        <svg aria-hidden="true"><use href="#i-eye"/></svg><span>Aperçu</span>
-      </button>
-    </div>
-
-    <div class="group" role="group" aria-label="Export">
-      <span class="group-label">Export</span>
-      <button id="btn-export-svg" class="tool" title="Télécharger la partition en SVG">
-        <svg aria-hidden="true"><use href="#i-download"/></svg><span>SVG</span>
-      </button>
-      <button id="btn-export-png" class="tool" title="Télécharger la partition en PNG">
-        <svg aria-hidden="true"><use href="#i-image"/></svg><span>PNG</span>
-      </button>
-      <button id="btn-export-wav" class="tool" title="Télécharger le rendu sonore en WAV (chant et accompagnement, tels qu'à la lecture)">
-        <svg aria-hidden="true"><use href="#i-note"/></svg><span>WAV</span>
-      </button>
-      <button id="btn-export-mp3" class="tool" title="Télécharger le rendu sonore en MP3 192 kb/s (plus léger)">
-        <svg aria-hidden="true"><use href="#i-note"/></svg><span>MP3</span>
-      </button>
-      <button id="btn-copy-gabc" class="tool" title="Copier le code GABC">
-        <svg aria-hidden="true"><use href="#i-copy"/></svg><span>GABC</span>
-      </button>
-    </div>
   </nav>
 
   <div class="toolbar-right">
@@ -207,10 +184,29 @@
       </button>
     </div>
 
+    <!-- Recueil GregoBase : visible dès qu'une pièce a été importée -->
+    <div class="coll-bar" id="collection-nav" role="group" aria-label="Recueil GregoBase" hidden>
+      <span class="coll-cap">Recueil</span>
+      <button id="coll-prev" class="tool icon-only" title="Pièce précédente du recueil" aria-label="Pièce précédente du recueil">
+        <svg aria-hidden="true"><use href="#i-prev"/></svg>
+      </button>
+      <select id="collection" aria-label="Recueil de pièces importées" title="Pièces importées de GregoBase (vos modifications y sont enregistrées)">
+        <option value="">Recueil…</option>
+      </select>
+      <button id="coll-next" class="tool icon-only" title="Pièce suivante du recueil" aria-label="Pièce suivante du recueil">
+        <svg aria-hidden="true"><use href="#i-next"/></svg>
+      </button>
+      <span id="coll-pos" class="coll-pos" aria-live="polite"></span>
+      <span class="spacer"></span>
+      <button id="coll-manage" class="tool" title="Gérer le recueil (retirer des pièces, vider)">
+        <svg aria-hidden="true"><use href="#i-list"/></svg><span>Gérer</span>
+      </button>
+    </div>
     <div class="settings-tabs" role="tablist" aria-label="Réglages">
       <button class="stab active" data-tab="sound" role="tab" aria-selected="true">Son</button>
       <button class="stab" data-tab="interp" role="tab" aria-selected="false">Interprétation</button>
       <button class="stab" data-tab="score" role="tab" aria-selected="false">Partition</button>
+      <button class="stab" data-tab="export" role="tab" aria-selected="false">Export</button>
     </div>
     <!-- Son : timbre et hauteur — s'appliquent à chaud, sans re-rendu -->
     <div class="settings" id="settings" data-tab="sound">
@@ -315,6 +311,34 @@
       <div class="params-pane" id="params-pane"></div>
     </div>
 
+    <!-- Export : partition et rendu sonore -->
+    <div class="settings hidden" id="settings-export" data-tab="export">
+      <div class="set-group">
+        <span class="set-cap">Partition</span>
+        <button id="btn-export-svg" class="tool export-btn" title="Télécharger la partition en SVG">
+          <svg aria-hidden="true"><use href="#i-download"/></svg><span>SVG</span>
+        </button>
+        <button id="btn-export-png" class="tool export-btn" title="Télécharger la partition en PNG">
+          <svg aria-hidden="true"><use href="#i-image"/></svg><span>PNG</span>
+        </button>
+      </div>
+      <div class="set-group">
+        <span class="set-cap">Son</span>
+        <button id="btn-export-wav" class="tool export-btn" title="Télécharger le rendu sonore en WAV (chant et accompagnement, tels qu'à la lecture)">
+          <svg aria-hidden="true"><use href="#i-note"/></svg><span>WAV</span>
+        </button>
+        <button id="btn-export-mp3" class="tool export-btn" title="Télécharger le rendu sonore en MP3 192 kb/s (plus léger)">
+          <svg aria-hidden="true"><use href="#i-note"/></svg><span>MP3</span>
+        </button>
+      </div>
+      <div class="set-group">
+        <span class="set-cap">Code</span>
+        <button id="btn-copy-gabc" class="tool export-btn" title="Copier le code GABC">
+          <svg aria-hidden="true"><use href="#i-copy"/></svg><span>GABC</span>
+        </button>
+      </div>
+    </div>
+
     <div class="viewport" id="viewport">
       <div id="score" class="score"></div>
     </div>
@@ -336,6 +360,103 @@
     </details>
   </aside>
 </div>
+
+<!-- ===== GregoBase : recherche, messes / offices, recueil ===== -->
+<dialog id="gb-dialog" class="gb-dialog" aria-labelledby="gb-title">
+  <div class="gb-shell">
+    <header class="gb-head">
+      <h2 id="gb-title">GregoBase</h2>
+      <span class="gb-sub">partitions grégoriennes du domaine public (CC0)</span>
+      <span class="spacer"></span>
+      <span id="gb-status" class="gb-status" aria-live="polite"></span>
+      <button type="button" id="gb-refresh" class="set-btn" title="Retélécharger le catalogue (gregobase.net le met à jour chaque nuit ; la copie locale est gardée une semaine)">Actualiser</button>
+      <a class="gb-link" href="https://gregobase.net/" target="_blank" rel="noopener">gregobase.net ↗</a>
+      <button type="button" id="gb-close" class="tool icon-only gb-x" title="Fermer (Échap)" aria-label="Fermer">×</button>
+    </header>
+    <div class="gb-tabs view-toggle" role="tablist" aria-label="GregoBase">
+      <button type="button" class="vtab active" data-gbtab="search" role="tab" aria-selected="true">Rechercher une pièce</button>
+      <button type="button" class="vtab" data-gbtab="book" role="tab" aria-selected="false"
+              title="Les pièces d'un livre dans l'ordre des pages, regroupées en messes et offices">Messe / office entier</button>
+      <button type="button" class="vtab" data-gbtab="collection" role="tab" aria-selected="false">Recueil <span id="gb-coll-count"></span></button>
+    </div>
+    <div class="gb-body">
+      <section class="gb-main">
+        <div class="gb-pane" data-gbpane="search">
+          <div class="gb-filters">
+            <input type="search" id="gb-q" placeholder="Incipit : puer natus, salve regina…" aria-label="Incipit" autocomplete="off">
+            <select id="gb-usage" aria-label="Type de pièce"><option value="">Tous les types</option></select>
+            <select id="gb-mode" aria-label="Mode">
+              <option value="">Tous modes</option>
+              <option value="1">Mode 1</option><option value="2">Mode 2</option>
+              <option value="3">Mode 3</option><option value="4">Mode 4</option>
+              <option value="5">Mode 5</option><option value="6">Mode 6</option>
+              <option value="7">Mode 7</option><option value="8">Mode 8</option>
+            </select>
+            <select id="gb-source" aria-label="Livre (source)"><option value="">Tous les livres</option></select>
+            <select id="gb-lang" aria-label="Langue">
+              <option value="la" selected>Latin</option>
+              <option value="">Toutes langues</option>
+            </select>
+          </div>
+          <div id="gb-results" class="gb-list"><p class="gb-empty">Chargement du catalogue…</p></div>
+        </div>
+        <div class="gb-pane" data-gbpane="book" hidden>
+          <div class="gb-filters">
+            <select id="gb-book" aria-label="Livre"></select>
+            <select id="gb-kind" aria-label="Type de bloc">
+              <option value="">Tous les blocs</option>
+              <option value="mass">Messes</option>
+              <option value="office">Offices</option>
+              <option value="ordinary">Ordinaires (Kyriale)</option>
+              <option value="other">Autres pièces</option>
+            </select>
+            <input type="search" id="gb-book-q" placeholder="Trouver la fête par une de ses pièces : gaudete…" aria-label="Chercher dans le livre" autocomplete="off">
+          </div>
+          <p class="gb-hint">Blocs reconstitués d'après l'ordre des pages du livre (GregoBase ne note pas les fêtes) :
+            un introït ouvre une messe, l'office suit la communion, un ordinaire du Kyriale forme un bloc.
+            Dépliez un bloc pour vérifier ou décocher des pièces avant de l'importer.</p>
+          <div id="gb-groups" class="gb-list"></div>
+        </div>
+        <div class="gb-pane" data-gbpane="collection" hidden>
+          <div id="gb-collection" class="gb-list"></div>
+        </div>
+      </section>
+      <aside class="gb-detail" id="gb-detail" aria-label="Pièce choisie">
+        <p class="gb-empty">Choisissez une pièce pour voir sa partition et ses sources.</p>
+      </aside>
+    </div>
+    <footer class="gb-foot">
+      <details class="gb-opts">
+        <summary>Options d'import</summary>
+        <div class="gb-opts-body">
+          <label title="Signes rythmiques ajoutés par Solesmes (points, épisèmes). L'interprétation de Vox Clamantis s'en sert.">Signes rythmiques
+            <select id="gb-opt-rhythm">
+              <option value="">tels quels (Solesmes)</option>
+              <option value="noheights">sans hauteurs d'épisème forcées</option>
+              <option value="norhythm">aucun (édition vaticane)</option>
+            </select></label>
+          <label title="Graphie i / j du texte latin">i / j
+            <select id="gb-opt-ij">
+              <option value="">tels quels</option>
+              <option value="i">j → i (Iesus)</option>
+              <option value="j">i → j (Jesus)</option>
+            </select></label>
+          <label title="Ligatures æ / œ">æ / œ
+            <select id="gb-opt-ae">
+              <option value="">tels quels</option>
+              <option value="lig">ae → æ</option>
+              <option value="nolig">æ → ae</option>
+            </select></label>
+          <label title="Retire les neumes anciens (NABC, après « | ») que le rendu ne sait pas afficher"><input type="checkbox" id="gb-opt-nabc" checked> sans neumes anciens (NABC)</label>
+        </div>
+      </details>
+      <span class="spacer"></span>
+      <span id="gb-selcount" class="gb-selcount"></span>
+      <button type="button" id="gb-clear-sel" class="set-btn">Tout décocher</button>
+      <button type="button" id="gb-import" class="tool primary" title="Importer les pièces cochées dans le recueil et ouvrir la première">Importer la sélection</button>
+    </footer>
+  </div>
+</dialog>
 
 <input type="file" id="file-input" accept=".gabc,.txt,text/plain" hidden>
 

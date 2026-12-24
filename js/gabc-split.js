@@ -66,9 +66,12 @@ function parseBody(body) {
     const group = body.slice(open + 1, close);
     if (before === "" && units.length) {
       units[units.length - 1].groups.push(group);
+      units[units.length - 1].groupAt.push(open + 1);
     } else {
       const wsm = /^(?:\s|%[^\n]*(?:\n|$))*/.exec(before);
-      units.push({ ws: wsm[0], text: before.slice(wsm[0].length), groups: [group] });
+      const text = before.slice(wsm[0].length);
+      // textAt / groupAt : positions dans le corps (repère de lecture)
+      units.push({ ws: wsm[0], text, textAt: open - text.length, groups: [group], groupAt: [open + 1] });
     }
     i = close + 1;
   }
@@ -106,11 +109,17 @@ export function splitGabc(src, opts = {}) {
   const { units, tail } = parseBody(body);
 
   // --- notes ---
+  // map : position dans le corps du GABC mêlé → position dans chaque volet
+  // (segments { from, to, len }), pour le repère de lecture
+  const map = { notes: [], lyrics: [] };
   let notes = header;
   units.forEach((u, k) => {
     if (k > 0) notes += notesSep(u.ws);
     else if (u.ws) notes += u.ws;
-    notes += u.groups.map((g) => `(${g})`).join("");
+    u.groups.forEach((g, j) => {
+      map.notes.push({ from: u.groupAt[j], to: notes.length + 1, len: g.length });
+      notes += `(${g})`;
+    });
   });
   notes += tail;
 
@@ -126,10 +135,11 @@ export function splitGabc(src, opts = {}) {
     if (mute && !u.text) continue;
     const startsWord = !!u.ws || !words.length;
     if (startsWord) {
-      words.push({ sylls: [txt === "" ? "_" : txt], nl });
+      words.push({ sylls: [txt === "" ? "_" : txt], at: [u.textAt], nl });
       nl = 0;
     } else {
       words[words.length - 1].sylls.push(txt);
+      words[words.length - 1].at.push(u.textAt);
     }
   }
   const known = new Map();
@@ -146,13 +156,18 @@ export function splitGabc(src, opts = {}) {
   words.forEach((w, k) => {
     lyrics += w.nl ? "\n".repeat(w.nl) : (k ? " " : "");
     const plain = !withHyphens && w.sylls.length > 1 && known.has(keyOf(w));
+    let pos = lyrics.length;
+    w.sylls.forEach((x, j) => {
+      if (x && x !== "_") map.lyrics.push({ from: w.at[j], to: pos, len: x.length });
+      pos += x.length + (plain ? 0 : 1);
+    });
     lyrics += plain ? w.sylls.join("") : w.sylls.join("-");
   });
   const firstLine = (header.match(/\n/g) || []).length + 1;
 
   let exact = false;
   try { exact = joinGabc(lyrics, notes, known) === src; } catch { exact = false; }
-  return { lyrics, notes, known, exact, firstLine };
+  return { lyrics, notes, known, exact, firstLine, map };
 }
 
 /** Découpe un texte en mots aux blancs, sans couper dans <i>…</i>, […] ou {…}. */

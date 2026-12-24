@@ -1,6 +1,6 @@
 // app.js — UI : import GABC, rendu TexSurge, lecture par échantillons.
 import { createContext, renderScore, updateScore, notationGroups, buildTimeline, PAGE_WIDTH_PX, parseGabcHeaders } from "./gabc-score.js";
-import { initGabcEditor, getGabc, setGabc, scrollGabcTop, selectAllGabc } from "./gabc-editor.js";
+import { initGabcEditor, getGabc, setGabc, scrollGabcTop, selectAllGabc, markPlaying, clearPlayingMark } from "./gabc-editor.js";
 import { SampleBank } from "./samplebank.js";
 import { OrganEngine } from "./engine.js";
 import { VoiceEngine } from "./voice/voice-engine.js";
@@ -11,6 +11,7 @@ import { Player } from "./playback.js";
 import { computeRefs } from "./modal.js";
 import { buildAccompaniment, extractChordMarks, STEP_NAMES } from "./accompaniment.js";
 import { renderOffline, toInt16, encodeWav16, encodeMp3 } from "./audio-export.js";
+import { initGregoBase, noteEdit, detachCollection } from "./gregobase-ui.js";
 import { DEFAULT_PARAM, PREVIEW_PARAMS, COLOR_PALETTE, LINECOLOR_PALETTE, FONT_SUGGESTIONS,
          flattenParams, applyParams, cssColor, setFontLoadedHandler } from "./score-params.js";
 
@@ -52,7 +53,7 @@ const state = {
   voiceEngines: {},       // "men" / "women" → VoiceEngine (créés à la demande)
   lastMissing: [],
   refs: { first: null, dominant: null },
-  livePreview: LS.get("vc-live", "1") === "1",
+  livePreview: true, // partition toujours actualisée pendant la saisie
   seed: parseInt(LS.get("vc-seed", "1"), 10) || 0,
   scoreScale: parseFloat(LS.get("vc-score-scale", "1")) || 1,
   // Paramètres de partition au format Typo.json (clés de gabc-tools),
@@ -293,6 +294,7 @@ async function renderOnce() {
     state.player = new Player(melodyEngine(), bank);
     state.player.onProgress = updateProgress;
     state.player.onEnded = () => { setPlayIcon(false); };
+    state.player.onNote = markPlaying;   // repère de la note jouée dans le GABC
     await state.player.load(state.events, { groups: state.groups, bpm, chordMarks: extractChordMarks(state.score) });
     state.player.wireClicks();
     state.accReady = true;
@@ -693,6 +695,8 @@ function updateStats() {
 // saisie utilisateur uniquement (setGabc() est silencieux)
 function onGabcChange() {
   updateStats();
+  noteEdit(getGabc()); // pièce du recueil GregoBase : modifications gardées
+  clearPlayingMark();
   if (state.livePreview) {
     clearTimeout(state._renderTimer);
     state._renderTimer = setTimeout(render, 700);
@@ -774,7 +778,6 @@ function initResizer() {
 
 /* ================= Câblage UI ================= */
 
-$("btn-render").addEventListener("click", render);
 $("btn-test").addEventListener("click", async () => {
   await ensureAudio();
   if (anyChoir()) {
@@ -1052,12 +1055,14 @@ $("file-input").addEventListener("change", async (e) => {
   const f = e.target.files && e.target.files[0];
   e.target.value = "";
   if (!f) return;
+  detachCollection();
   setGabc(await f.text());
   updateStats();
   render();
 });
 $("btn-clear").addEventListener("click", () => {
   if (state.player) state.player.stop();
+  detachCollection();
   setGabc("");
   updateStats();
   $("score").innerHTML = "";
@@ -1070,17 +1075,6 @@ $("btn-clear").addEventListener("click", () => {
   $("status").textContent = "prêt";
   addLog({ kind: "info", title: "Nouveau document", metaHTML: "<b>Document</b> vide — saisissez du GABC ou chargez un exemple." });
 });
-
-/* Édition */
-$("live-preview").addEventListener("click", () => {
-  state.livePreview = !state.livePreview;
-  $("live-preview").classList.toggle("on", state.livePreview);
-  $("live-preview").setAttribute("aria-pressed", String(state.livePreview));
-  LS.set("vc-live", state.livePreview ? "1" : "0");
-  if (state.livePreview) render();
-});
-$("live-preview").classList.toggle("on", state.livePreview);
-$("live-preview").setAttribute("aria-pressed", String(state.livePreview));
 
 /* Affichage */
 $("btn-zoom-fit").addEventListener("click", fitWidth);
@@ -1100,7 +1094,7 @@ $("btn-copy-gabc").addEventListener("click", copyGabc);
 /* Panneaux */
 $("btn-toggle-code").addEventListener("click", () => togglePanel("code"));
 $("btn-toggle-output").addEventListener("click", () => togglePanel("output"));
-// Réglages : trois onglets (Son / Interprétation / Partition), chacun
+// Réglages : quatre onglets (Son / Interprétation / Partition / Export), chacun
 // associé à un panneau .settings[data-tab]
 function showSettingsTab(tab) {
   document.querySelectorAll(".stab").forEach((b) => {
@@ -1387,12 +1381,26 @@ async function loadExampleSrc(src) {
 $("examples").addEventListener("change", async (e) => {
   if (!e.target.value) return;
   try {
+    detachCollection();
     setGabc(await loadExampleSrc(e.target.value));
     updateStats();
     render();
   } catch (err) {
     $("status").textContent = `exemple illisible : ${err && err.message ? err.message : err}`;
   }
+});
+
+// GregoBase : pièces, messes et offices importés (js/gregobase-ui.js)
+initGregoBase({
+  openGabc(text) {
+    if (state.player) state.player.stop();
+    $("examples").value = "";
+    setGabc(text);
+    scrollGabcTop();
+    updateStats();
+    render();
+  },
+  log: addLog,
 });
 
 // Pas de re-rendu au redimensionnement : les pages ont une largeur A4

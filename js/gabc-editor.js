@@ -208,6 +208,7 @@ function fillSplit() {
 
 /** Active / désactive le mode séparé. */
 export async function setSplitMode(on) {
+  clearPlayingMark();   // le repère appartient à l'éditeur quitté
   on = !!on;
   if (on) {
     try { await loadHyphenLa(); }
@@ -234,6 +235,93 @@ export async function setSplitMode(on) {
 }
 
 export function isSplitMode() { return splitOn; }
+
+/* ---------- repère de lecture ----------
+   Pendant la lecture, la note jouée (et sa syllabe) est colorée dans le
+   GABC. Les positions de TexSurge comptent depuis le début du corps (après
+   la ligne « %% »). En mode séparé, la table de splitGabc (map) les
+   reporte dans les volets notes et paroles ; une position dont le texte ne
+   correspond plus (volet retouché, pas encore relu) n'est pas marquée. */
+let playMarks = [];
+const playScrollAt = new WeakMap();
+let splitMapCache = { key: null, map: null };
+
+function bodyOffset(text) {
+  const m = /^%%[ \t]*\r?\n/m.exec(text);
+  return m ? m.index + m[0].length : 0;
+}
+
+export function clearPlayingMark() {
+  for (const m of playMarks) m.clear();
+  playMarks = [];
+}
+
+/** Marque [a, a+len[ dans un éditeur ; renvoie la position de début. */
+function markIn(ed, a, len, cls) {
+  const doc = ed.getDoc();
+  const total = doc.getValue().length;
+  if (a < 0 || a >= total) return null;
+  const from = doc.posFromIndex(a);
+  playMarks.push(doc.markText(from, doc.posFromIndex(Math.min(total, a + Math.max(1, len))), { className: cls }));
+  return from;
+}
+
+/** Garde la position visible sans voler le focus ni sauter à chaque note. */
+function follow(ed, pos) {
+  if (!pos || ed.hasFocus()) return;
+  const now = performance.now();
+  if (now - (playScrollAt.get(ed) || 0) < 400) return;
+  const r = ed.charCoords(pos, "local"), info = ed.getScrollInfo();
+  if (r.top < info.top + 20 || r.bottom > info.top + info.clientHeight - 20) {
+    playScrollAt.set(ed, now);
+    ed.scrollTo(null, Math.max(0, r.top - info.clientHeight / 3));
+  }
+}
+
+/** Position du corps mêlé → position dans un volet (segments {from,to,len}). */
+function mapIndex(segs, i) {
+  for (const sg of segs) {
+    if (i >= sg.from && i < sg.from + sg.len) return sg.to + (i - sg.from);
+  }
+  return -1;
+}
+
+function currentSplitMap() {
+  const src = cm.getValue();
+  const key = (showSyllables ? "1" : "0") + src;
+  if (splitMapCache.key !== key) splitMapCache = { key, map: splitGabc(src, { syllables: showSyllables }).map };
+  return splitMapCache.map;
+}
+
+/** note : { srcIndex, srcLen, lyricSrc:{index,len} } ou null pour effacer. */
+export function markPlaying(note) {
+  clearPlayingMark();
+  if (!cm || !note || note.srcIndex == null) return;
+  const src = cm.getValue();
+  const body = src.slice(bodyOffset(src));
+  if (!splitOn) {
+    const base = bodyOffset(src);
+    if (note.lyricSrc) markIn(cm, base + note.lyricSrc.index, note.lyricSrc.len, "cm-playing-syl");
+    follow(cm, markIn(cm, base + note.srcIndex, note.srcLen, "cm-playing-note"));
+    return;
+  }
+  if (!lyricsCm || joinTimer) return;   // saisie en cours dans un volet
+  const map = currentSplitMap();
+  // volet notes : même texte de note attendu à la position reportée
+  const n = mapIndex(map.notes, note.srcIndex);
+  const want = body.substr(note.srcIndex, Math.max(1, note.srcLen));
+  if (n >= 0 && notesCm.getValue().substr(n, want.length) === want) {
+    follow(notesCm, markIn(notesCm, n, want.length, "cm-playing-note"));
+  }
+  // volet paroles : la syllabe (début de syllabe → segment entier)
+  if (note.lyricSrc) {
+    const seg = map.lyrics.find((sg) => note.lyricSrc.index >= sg.from && note.lyricSrc.index < sg.from + sg.len);
+    if (seg) {
+      const ly = lyricsCm.getValue().substr(seg.to, seg.len).replace(/ /g, " ");
+      if (ly === body.substr(seg.from, seg.len)) follow(lyricsCm, markIn(lyricsCm, seg.to, seg.len, "cm-playing-syl"));
+    }
+  }
+}
 
 function initSplitUi() {
   const mixed = document.getElementById("btn-view-mixed");

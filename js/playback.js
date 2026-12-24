@@ -312,6 +312,10 @@ export class Player {
       if (pos >= ev.start && pos < ev.start + ev.duration) { current = ev; break; }
       if (ev.start > pos) break;
     }
+    if (current !== this._lastEv) {
+      this._lastEv = current;
+      if (this.onNote) this.onNote(current && current.kind === "note" ? current : null);
+    }
     if (!current || current.kind !== "note" || current.groupIndex === null) {
       if (this.activeGroup || this.activeNoteEl) this._clearNotes();
       return;
@@ -346,6 +350,7 @@ export class Player {
 
   clearHighlight() {
     this._clearNotes();
+    if (this._lastEv) { this._lastEv = null; if (this.onNote) this.onNote(null); }
     if (this.activeLyric) {
       this.activeLyric.els.forEach((e) => e.classList.remove("chant-lyric-active"));
       this.activeLyric = null;
