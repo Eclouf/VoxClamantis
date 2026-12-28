@@ -18,6 +18,17 @@ Du plus récent au plus ancien.
 
 ### En cours (non commité)
 
+- **Sauvegarde automatique** : le code GABC est gardé dans le navigateur
+  (`localStorage`, clé `vc-gabc`) à chaque modification et en quittant la
+  page, puis restauré au chargement suivant. Bouton **Enregistrer** (barre
+  Fichier, et `.gabc` dans l'onglet Export) et **Ctrl+S** : téléchargement
+  du fichier `.gabc` (Ctrl+S exportait le SVG).
+- **Plus aucune requête vers Google (RGPD)** : EB Garamond et IM Fell
+  English sont servies par le site (`vendor/fonts/`, woff2 latin et latin
+  étendu, licence OFL). Les polices utilisées par les réglages sont
+  chargées avant le premier rendu : une seule mise en page à l'ouverture
+  au lieu de deux. Seule la fenêtre GregoBase contacte un site tiers
+  (gregobase.net), et seulement quand on l'ouvre ; elle l'indique.
 - **Export audio FLAC** (onglet Export) : sans perte, mêmes échantillons que
   le WAV, environ moitié moins lourd. Encodeur écrit pour le projet
   (`js/flac.js`, sans dépendance) exécuté dans un Worker ; titre de la pièce
@@ -35,6 +46,47 @@ Du plus récent au plus ancien.
   le corpus (`tools/learn/tempo_context.py`, `tools/learn/tempo-context.mjs`)
   et repris par style (`tempoCtx`) ; « Ps. » (verset de psaume de l'introït)
   reconnu comme verset.
+- Version 0.24 : banc d'essai objectif (`tools/learn/bench.py`,
+  `tools/learn/bench-render.mjs`) — le moteur comparé aux vrais chœurs.
+- Version 0.25 : les consonnes liées atteignent enfin le moteur (legato des
+  consonnes, inactif depuis la 0.16) ; consonnes doubles tenues avec une
+  seule explosion (« peccáta », « ecce ») ; première de deux occlusives sans
+  explosion (« sanctus ») ; consonnes finales sur la voyelle qui précède ;
+  s et x adoucis entre deux voyelles (Liber Usualis) ; fricatives voisées
+  pulsées. Audit : `docs/12-audit-moteur-vocal.md`.
+- Version 0.26 : voyelles des chœurs d'hommes selon la hauteur et le pupitre,
+  apprises sur VocalSet (`tools/learn/vocalset_formants.py`, en boucle fermée
+  sur des rendus à sec) : accord des formants à la hauteur chantée et écart
+  entre basses, barytons et ténors propre à chaque voyelle. La couleur des
+  voyelles à la dominante reste celle du moteur (celle des solistes lyriques
+  assombrit le chœur : vérifié au banc d'essai) ; couleur par chœur
+  (`vowelEq`) recalibrée. Chœurs de femmes inchangés.
+- Version 0.27 : accord des voyelles à la hauteur lissé (tendance continue
+  au lieu d'une courbe demi-ton par demi-ton qui faisait sauter les formants
+  d'une note à l'autre et cassait le legato de la 0.26) ; « o » ouvert [ɔ],
+  plus jamais fermé comme « ô » ; transitions de formants en S (ressort
+  critique) d'une voyelle à l'autre, durée des transitions consonantiques
+  selon le lieu (lèvres plus lentes que la pointe de la langue) ; voyelle
+  légèrement nasalisée sur ses ~110 dernières ms devant m / n.
+- Version 0.28 : consonnes chantées mesurées sur « Locus iste » (Choral
+  Singing Dataset, CC BY-NC 4.0 : seules des mesures sont gardées) et sur
+  des rendus à sec du moteur avec le même détecteur. Une sifflante ou la
+  tenue d'une occlusive chantée dure ≈ 85 ms, que la note soit brève ou
+  longue : s, p, t, k gardent donc une durée minimale même liés (le moteur
+  les raccourcissait à 40–55 ms) ; place du bruit du s propre à chaque
+  chanteur (pic de 3,4 à 7,6 kHz selon le chanteur), s 1,5 dB plus doux ;
+  r battu avec une vraie micro-occlusion (la voix chute de 10–15 dB pendant
+  ≈ 25 ms ; le r lié ne creusait que de 4 dB et tirait vers le l).
+- Version 0.29 : source glottique LF (Fant 1995) pilotée par un seul
+  paramètre, Rd (de la voix pressée à la voix soufflée), au lieu du trio
+  quotient ouvert / phase de retour / filtre d'inclinaison ; voix un peu plus
+  timbrée qu'avant (Rd ×0,8 chez les hommes, ×0,65 chez les femmes, choisis
+  au banc d'essai). Pôles supérieurs du conduit vocal (≈ 5,5 et 6,6 kHz chez
+  les hommes, +17 % chez les femmes) : la cascade de formants s'arrêtait à
+  F6 et étouffait la voix (−10 dB vers 2,4–4 kHz, −15 à −20 dB au-delà, face
+  aux chanteurs de « Locus iste »). Compression douce (2,5:1, attaque 30 ms)
+  au lieu d'un limiteur dur à 12:1 qui saturait sur les notes fortes.
+  Couleur par chœur (`vowelEq`) recalibrée.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 
@@ -312,12 +364,35 @@ python tools/learn/profile.py     # agrégation par chœur → js/voice/style-pr
 ```
 
 Outils complémentaires (voir l'en-tête de chaque script) :
-`vowel_calib.py` (référence des voyelles du moteur), `vocalset.py` +
+`vowel_calib.py` (référence des voyelles du moteur),
+`vocalset_formants.py` (formants des voyelles selon le pupitre et la
+hauteur, table `VOWEL_TUNE`), `vocalset.py` +
 `dry-render.mjs` + `vocalset_fit.py` (timbre selon la hauteur),
 `ensemble.py` + `ensemble-render.mjs` (écarts entre choristes),
-`consonants.py` + `consonant-render.mjs` (consonnes), `transitions.py`
+`consonants.py` + `consonant-render.mjs` (consonnes),
+`csd_consonants.py` + `csd-render.mjs` (consonnes chantées, « Locus
+iste »), `transitions.py`
 (transitions), `tempo-context.mjs` + `tempo_context.py` (tempo syllabique /
 versets). Requiert Python 3 + numpy et ffmpeg.
+
+**Banc d'essai** (`bench.py` + `bench-render.mjs`, depuis la 0.24) : le moteur rend 24 pièces du corpus (4 par chœur), chacune au tempo et à la hauteur de son enregistrement et avec le style du chœur qui l'a chantée. Le rendu se fait hors navigateur, mais il est identique à l'export à moins de 1 dB près.
+
+Les rendus passent ensuite dans les mêmes mesures que les enregistrements :
+- couleur des voyelles et spectre moyen ;
+- creux entre notes, syllabes et mots ;
+- répercussions ;
+- souffle aigu et sifflantes ;
+- glissés.
+
+Le score résume l'écart au réel : plus il est bas, plus le rendu est proche.
+
+```bash
+python tools/learn/bench.py --select              # choix des pièces (une fois)
+python tools/learn/bench.py --run 0.25 [--wav]    # mesure de la version courante
+git archive 36056da | tar -x -C /chemin/v020      # une ancienne version…
+python tools/learn/bench.py --run 0.20 --root /chemin/v020
+python tools/learn/bench.py --report 0.20 0.25    # comparaison chœur par chœur
+```
 
 *Licences des données* :
 
@@ -442,6 +517,7 @@ docs/                 analyse, architecture, plans, audits (PDF de référence n
 |---|---|---|
 | Code propre au projet | **non déclarée** (pas de fichier `LICENSE`) | moteur, UI, chœur, outils, encodeur FLAC |
 | TexSurge (`vendor/texsurge.min.js`) | MIT (code) + OFL-1.1 (polices) | rendu de la partition, tel quel — notices `vendor/TEXSURGE-LICENSE*.txt` |
+| EB Garamond, IM Fell English (`vendor/fonts/`) | OFL-1.1 | polices des paroles et de la lettrine, hébergées par le site — notices `vendor/fonts/OFL-*.txt` |
 | CodeMirror 5.65 (`vendor/codemirror/`) | MIT | éditeur GABC, tel quel — **notice de licence à ajouter dans `vendor/codemirror/`** |
 | hyphen-la (`vendor/hyphen-la/`) | MIT | césure du latin liturgique, tel quel — notice `vendor/hyphen-la/LICENSE.txt` |
 | lamejs (`vendor/lamejs.js`, @breezystack/lamejs 1.2.7) | LGPL-3.0 | export MP3, fichier séparé non modifié — notice `vendor/LAMEJS-LICENSE.txt` |

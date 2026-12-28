@@ -46,9 +46,14 @@ export class VoiceEngine {
 
     this.master = ctx.createGain();
     this.master.gain.value = opts.volume ?? 0.9;
+    // compression douce, pas un limiteur dur : les notes fortes enflent de
+    // ≈ 4–6 dB pendant 100–200 ms ; à 12:1 avec 4 ms d'attaque (de l'ordre
+    // d'une période de voix de femme), le gain changeait dans la période et
+    // « saturait » (0.29, à l'écoute ; résidu non linéaire −3,5 dB). L'export
+    // normalise ensuite la crête (audio-export.js), sans écrêtage.
     const lim = ctx.createDynamicsCompressor();
-    lim.threshold.value = -2; lim.knee.value = 2; lim.ratio.value = 12;
-    lim.attack.value = 0.004; lim.release.value = 0.2;
+    lim.threshold.value = -12; lim.knee.value = 8; lim.ratio.value = 2.5;
+    lim.attack.value = 0.03; lim.release.value = 0.35;
     this.master.connect(lim);
     lim.connect(ctx.destination);
 
@@ -167,7 +172,7 @@ function loadModule(ctx) {
  *  - queue diffuse qui s'installe progressivement, en trois bandes :
  *    graves longs, médiums, aigus qui s'éteignent vite (air, pierre).
  */
-function abbeyImpulse(ctx, rt60, lowRatio = 1.12, highRatio = 0.5) {
+export function abbeyImpulse(ctx, rt60, lowRatio = 1.12, highRatio = 0.5) {
   const sr = ctx.sampleRate;
   const len = Math.round(sr * (rt60 * 1.15 + 0.2));
   const buf = ctx.createBuffer(2, len, sr);

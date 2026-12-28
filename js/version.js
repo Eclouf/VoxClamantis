@@ -12,4 +12,20 @@
 //         psaumes un peu plus allants
 // 0.23.0  accélérations syllabique / verset mesurées sur le corpus, par style
 //         (≈ −3 % au lieu de −10 % / −7 %)
-export const VERSION = "0.23.0";
+// 0.24.0  banc d'essai objectif (tools/learn/bench.py) — son identique à la 0.23
+// 0.25.0  consonnes liées enfin transmises au moteur (legato des consonnes),
+//         consonnes doubles tenues (une explosion), occlusives groupées,
+//         consonnes finales sur la voyelle qui précède, s adouci entre
+//         voyelles, fricatives voisées pulsées
+// 0.26.0  hommes : voyelles selon la hauteur (accord des formants) et le
+//         pupitre, apprises sur VocalSet ; couleur par chœur recalibrée
+// 0.27.0  accord à la hauteur lissé (plus de sauts de formants d'une note à
+//         l'autre : legato), o ouvert, transitions en S entre voyelles,
+//         transitions consonantiques selon le lieu, nasalisation anticipée
+// 0.28.0  consonnes chantées mesurées sur « Locus iste » (CSD) : s et
+//         p, t, k gardent leur durée même liés, s propre à chaque chanteur,
+//         r battu avec une vraie micro-occlusion
+// 0.29.0  source glottique LF pilotée par Rd ; pôles supérieurs du conduit
+//         (la voix n'est plus étouffée au-dessus de 2,5 kHz) ; compression
+//         douce au lieu d'un limiteur dur (plus de saturation)
+export const VERSION = "0.29.0";

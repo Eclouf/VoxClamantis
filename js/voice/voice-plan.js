@@ -30,6 +30,28 @@ const BREATH_MIN_GAP = 0.35;
 const IN_WORD = 0.55;       // consonnes internes au mot : plus brèves (legato)
 const IN_PHRASE = 0.55;     // entre deux mots d'une même phrase : liées aussi (Solesmes)
 const SYLLABIC = 0.45;      // passage syllabique (ev.syllabic, expression.js) : plus lié encore
+const SOFT_S = 0.8;         // s (ou x = ks) entre deux voyelles : « slightly softened » (Liber Usualis)
+const STOPS = new Set(["p", "b", "t", "d", "k", "g"]);
+// durée minimale, même liée : le r battu garde son occlusion (≈ 20–30 ms)
+const MIN_DUR = { r: 0.024, s: 0.07, p: 0.065, t: 0.065, k: 0.07 };
+
+/** durée chantée d'une consonne : nominale × liaison, avec son minimum */
+function sungDur(p, f, soft) {
+  const k = soft && p === "s" ? SOFT_S : 1;
+  return Math.max((PH_DUR[p] || 0.06) * f * k, (MIN_DUR[p] || 0) * k);
+}
+const AFFR_ALV = new Set(["tS", "dZ", "ts", "dz"]);
+
+/**
+ * s entre deux voyelles d'un même mot (seul, ou x = ks) : adouci selon le
+ * Liber Usualis (« S … slightly softened when coming between two vowels » ;
+ * « X is pronounced ks, slightly softened when coming between two vowels »).
+ */
+function softBetween(prevPh, ph) {
+  if (!prevPh || !ph || !prevPh.nuc || !ph.nuc) return false;
+  const c = [...prevPh.coda, ...ph.onset].join(" ");
+  return c === "s" || c === "k s";
+}
 
 /** Phonèmes de chaque syllabe : Map(syllableIndex → {onset, nuc, coda}). */
 export function syllablePhones(events) {
@@ -84,7 +106,9 @@ export function buildVoicePlan(events) {
     const sylOut = linkNext && !!ev.syllabic && !!next.syllabic;
     const wIn = inWord || sylIn ? 1 : linkPrev ? 2 : 0;
     const wOut = wordGoesOn || sylOut ? 1 : linkNext ? 2 : 0;
-    return { ev, prev, next, gapBefore, gapAfter, sylStart, sylEnd, ph, inWord, wordGoesOn, wIn, wOut, sylIn, sylOut };
+    const softIn = inWord && softBetween(phones.get(prev.syllableIndex), ph);
+    const softOut = wordGoesOn && softBetween(ph, phones.get(next.syllableIndex));
+    return { ev, prev, next, gapBefore, gapAfter, sylStart, sylEnd, ph, inWord, wordGoesOn, wIn, wOut, sylIn, sylOut, softIn, softOut };
   });
 
   // 1) attaques : longueur prise sur la fin de la note précédente (liée)
@@ -94,7 +118,7 @@ export function buildVoicePlan(events) {
     it.onsetSegs = [];
     if (!it.sylStart || !it.ph.onset.length) continue;
     const fIn = it.sylIn ? SYLLABIC : it.wIn === 1 ? IN_WORD : it.wIn === 2 ? IN_PHRASE : 1;
-    const durs = it.ph.onset.map((p) => (PH_DUR[p] || 0.06) * fIn);
+    const durs = it.ph.onset.map((p) => sungDur(p, fIn, it.softIn));
     const total = sum(durs);
     let avail;
     if (!it.prev) avail = MAX_ONSET;
@@ -104,7 +128,8 @@ export function buildVoicePlan(events) {
     let t = 0;
     for (let i = durs.length - 1; i >= 0; i--) {
       const d = durs[i] * k;
-      it.onsetSegs.unshift({ a: t - d, b: t, ph: it.ph.onset[i], ...(it.wIn ? { w: it.wIn } : {}) });
+      it.onsetSegs.unshift({ a: t - d, b: t, ph: it.ph.onset[i], ...(it.wIn ? { w: it.wIn } : {}),
+        ...(it.softIn && it.ph.onset[i] === "s" ? { soft: 1 } : {}) });
       t -= d;
     }
     it.onsetLen = -t;
@@ -129,7 +154,7 @@ export function buildVoicePlan(events) {
     let codaSegs = [];
     if (it.sylEnd && it.ph.coda.length) {
       const fOut = it.sylOut ? SYLLABIC : it.wOut === 1 ? IN_WORD : it.wOut === 2 ? IN_PHRASE : 1;
-      const durs = it.ph.coda.map((p) => (PH_DUR[p] || 0.06) * fOut);
+      const durs = it.ph.coda.map((p) => sungDur(p, fOut, it.softOut));
       const total = sum(durs);
       let end = vEnd, avail;
       if (release) {
@@ -143,7 +168,9 @@ export function buildVoicePlan(events) {
       let t = end;
       for (let i = durs.length - 1; i >= 0; i--) {
         const d = durs[i] * kk;
-        codaSegs.unshift({ a: t - d, b: t, ph: it.ph.coda[i], ...(it.wOut ? { w: it.wOut } : {}) });
+        // cd : consonne finale — elle prolonge la voyelle qui précède
+        codaSegs.unshift({ a: t - d, b: t, ph: it.ph.coda[i], cd: 1, ...(it.wOut ? { w: it.wOut } : {}),
+          ...(it.softOut && it.ph.coda[i] === "s" ? { soft: 1 } : {}) });
         t -= d;
       }
       vEnd = Math.min(vEnd, t);
@@ -178,5 +205,37 @@ export function buildVoicePlan(events) {
     }
     plan.set(ev, { segs, rep, release, sylStart: it.sylStart });
   });
+  joinConsonants(info, plan);
   return plan;
+}
+
+/**
+ * Consonne finale suivie, sans repos, de l'attaque de la syllabe suivante :
+ *  - même consonne (« pec-cá-ta », « Al-le », « mis-sa ») : UNE seule
+ *    consonne longue, une seule explosion (« Double Consonants must be
+ *    clearly sounded » — tenue nette, pas deux articulations) ;
+ *  - t / d puis affriquée (« ec-ce » = t·tʃ) : une tenue prolongée puis
+ *    l'affriquée (hold) ;
+ *  - deux occlusives (« sanc-tus », « ap-tus ») : la première n'explose pas.
+ */
+function joinConsonants(info, plan) {
+  for (let k = 0; k + 1 < info.length; k++) {
+    const it = info[k], nx = info[k + 1];
+    if (!(it.gapAfter < CONTIG)) continue;
+    const A = plan.get(it.ev), B = plan.get(nx.ev);
+    const coda = A.segs[A.segs.length - 1];
+    const onset = B.segs.find((s) => s.ph !== "breath");
+    if (!coda || !coda.cd || !onset || onset.cd || onset.a >= 0) continue;
+    const shift = it.ev.start - nx.ev.start;          // temps de A → temps de B
+    if (Math.abs(coda.b + shift - onset.a) > 0.005) continue;
+    if (coda.ph === onset.ph) {
+      onset.a = coda.a + shift; onset.gem = 1;
+      A.segs.pop();
+    } else if ((coda.ph === "t" || coda.ph === "d") && AFFR_ALV.has(onset.ph)) {
+      onset.hold = coda.b - coda.a; onset.a = coda.a + shift;
+      A.segs.pop();
+    } else if (STOPS.has(coda.ph) && STOPS.has(onset.ph)) {
+      coda.nob = 1;
+    }
+  }
 }

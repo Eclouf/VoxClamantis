@@ -116,4 +116,27 @@ await test("neumes : clivis et pes doublement pointés (ed.. = e.d.), sommet du 
   assert.ok(!t[0].round && !t[2].round);
 });
 
+await test("plan : consonnes doubles, occlusives groupées, s adouci entre voyelles (Liber Usualis)", async () => {
+  const cons = async (g) => {
+    const evs = await timeline(g, { voice: true });
+    const p = buildVoicePlan(evs);
+    return evs.filter((e) => p.get(e)).map((e) => p.get(e).segs.filter((s) => !"aeiou".includes(s.ph) && s.ph !== "breath"));
+  };
+  // « pec-cá-ta » : un seul k, long (coda + attaque), une seule explosion
+  const pk = await cons("(c4) Pec(g)cá(h)ta(g) (::)");
+  assert.deepEqual(pk.map((n) => n.map((s) => s.ph)), [["p"], ["k"], ["t"]]);
+  assert.ok(pk[1][0].gem && pk[1][0].b - pk[1][0].a > 0.06, "k double tenu");
+  // « ec-ce » = t·tʃ : tenue puis affriquée, sans explosion du t
+  const ec = await cons("(c4) Ec(g)ce(h) (::)");
+  assert.deepEqual(ec.map((n) => n.map((s) => s.ph)), [[], ["tS"]]);
+  assert.ok(ec[1][0].hold > 0.02);
+  // « sanc-tus » : le k n'explose pas devant le t ; consonnes finales marquées
+  const sc = await cons("(c4) Sanc(g)tus(h) (::)");
+  assert.ok(sc[0].find((s) => s.ph === "k").nob && sc[0].every((s) => s.ph === "s" || s.cd));
+  // « mi-se-ri », « e-xér-ci-tus » : s adouci ; « Sanc-tus » initial : non
+  assert.ok((await cons("(c4) mi(g)se(h)ri(g) (::)"))[1][0].soft);
+  assert.ok((await cons("(c4) e(g)xér(h)ci(g)tus(h) (::)"))[1].find((s) => s.ph === "s").soft);
+  assert.ok(!sc[0][0].soft);
+});
+
 finish();

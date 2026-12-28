@@ -212,20 +212,22 @@ def peak_db(f, f0, q, g=1.0):
 
 
 def vowel_eq(real, ours, weight=VEQ_WEIGHT, vmax=VEQ_MAX):
-    """Correction par voyelle : écart réel − nous de l'enveloppe, RELATIF à la
-    voyelle moyenne (la couleur d'ensemble est réglée ailleurs), ajusté par
-    moindres carrés sur 4 filtres en cloche entre 250 Hz et 4 kHz."""
+    """Correction par voyelle : écart réel − nous de l'enveloppe, ajusté par
+    moindres carrés sur 4 filtres en cloche entre 250 Hz et 4 kHz. Seul le
+    niveau moyen (commun à toutes les voyelles) est ôté : la correction porte
+    aussi la couleur d'ensemble du chœur (0.30 ; avant, elle était ôtée elle
+    aussi et rien ne la corrigeait — environ 5 dB d'écart au banc d'essai)."""
     vs = [v for v in "aeiou" if v in real and v in ours]
     if len(vs) < 4:
         return None
     hz = np.arange(129) * 31.25
     m = (hz >= 250) & (hz <= 4000)
     R = {v: np.array(real[v]) for v in vs}; O = {v: np.array(ours[v]) for v in vs}
-    Rm = np.mean([R[v] for v in vs], 0); Om = np.mean([O[v] for v in vs], 0)
+    lvl = np.mean([(R[v] - O[v])[m].mean() for v in vs])
     B = np.stack([peak_db(hz[m], f0, q) for f0, q in VEQ_BANDS], 1)       # réponse à +1 dB
     out = {}
     for v in vs:
-        D = ((R[v] - Rm) - (O[v] - Om))[m]
+        D = (R[v] - O[v])[m] - lvl
         g = np.linalg.lstsq(B, D, rcond=None)[0] * weight
         out[v] = [round(float(np.clip(x, -vmax, vmax)), 2) for x in g]
     return out

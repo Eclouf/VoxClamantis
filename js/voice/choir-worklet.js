@@ -39,25 +39,81 @@ const SR = sampleRate;
 const CTRL = 32;                 // pas de contrôle (0,67 ms à 48 kHz)
 const DT = CTRL / SR;
 const TAU2 = 2 * Math.PI;
+
+// ---- source glottique LF (Fant 1995), pilotée par le seul Rd ----
+// Rd (0,3 voix pressée … 2,7 voix soufflée) fixe ensemble quotient ouvert,
+// asymétrie et phase de retour : Ra = (4,8 Rd − 1)/100, Rk = (22,4 + 11,8 Rd)/100,
+// Rg = Rk / (4 (0,11 Rd / (0,5 + 1,2 Rk) − Ra)). Une période de la dérivée du
+// débit (g) et du débit (u, max 1) est tabulée pour RD_K valeurs de Rd
+// (espacement logarithmique) ; lecture interpolée en phase et en Rd.
+const LF_N = 1024, RD_MIN = 0.3, RD_MAX = 2.7, RD_K = 49;
+const RD_LOG = Math.log(RD_MAX / RD_MIN) / (RD_K - 1);
+const LF_G = new Float32Array(RD_K * LF_N), LF_U = new Float32Array(RD_K * LF_N);
+const LF_TE = new Float32Array(RD_K);
+(function buildLF() {
+  for (let k = 0; k < RD_K; k++) {
+    const Rd = RD_MIN * Math.exp(k * RD_LOG);
+    const Ra = (-1 + 4.8 * Rd) / 100, Rk = (22.4 + 11.8 * Rd) / 100;
+    const Rg = 0.25 * Rk / (0.11 * Rd / (0.5 + 1.2 * Rk) - Ra);
+    const tp = 1 / (2 * Rg), te = tp * (1 + Rk), ta = Ra, T = 1 - te;
+    let eps = 1 / ta;                       // ε·ta = 1 − exp(−ε(1 − te))
+    for (let i = 0; i < 60; i++) {
+      const e = Math.exp(-eps * T);
+      eps -= (eps * ta - 1 + e) / (ta - T * e);
+    }
+    const wg = Math.PI / tp, eT = Math.exp(-eps * T);
+    const R = -((1 - eT) / eps - T * eT) / (eps * ta);      // aire du retour
+    const area = (a) => {                   // aire de la phase ouverte (g(te) = −1)
+      const E0 = -1 / (Math.exp(a * te) * Math.sin(wg * te));
+      return E0 * (Math.exp(a * te) * (a * Math.sin(wg * te) - wg * Math.cos(wg * te)) + wg) / (a * a + wg * wg);
+    };
+    let lo = -30, hi = 120, flo = area(lo) + R;           // α : débit nul en fin de période
+    for (let i = 0; i < 100; i++) {
+      const m = (lo + hi) / 2, fm = area(m) + R;
+      if ((fm > 0) === (flo > 0)) { lo = m; flo = fm; } else hi = m;
+    }
+    const a = (lo + hi) / 2, E0 = -1 / (Math.exp(a * te) * Math.sin(wg * te));
+    const gt = (t) => t < te ? E0 * Math.exp(a * t) * Math.sin(wg * t)
+      : -(Math.exp(-eps * (t - te)) - eT) / (eps * ta);
+    const g = new Float64Array(LF_N), u = new Float64Array(LF_N);
+    let acc = 0, umax = 0;
+    for (let i = 0; i < LF_N; i++) {
+      g[i] = gt(i / LF_N);
+      for (let j = 0; j < 8; j++) acc += gt((i + j / 8) / LF_N) / (LF_N * 8);
+      u[i] = acc; if (acc > umax) umax = acc;
+    }
+    for (let i = 0; i < LF_N; i++) { LF_G[k * LF_N + i] = g[i] / umax; LF_U[k * LF_N + i] = Math.max(0, u[i] / umax); }
+    LF_TE[k] = te;
+  }
+})();
+// Rd de référence (effort moyen, quotient ouvert moyen du pupitre). Le
+// timbre des versions ≤ 0.28 (source polynomiale + filtre d'inclinaison)
+// correspondait à Rd ≈ 0,7 (hommes) et 1,25 (femmes) ; au banc d'essai
+// (0.29), une voix plus timbrée se rapproche du réel : ×0,8 chez les hommes,
+// ×0,65 chez les femmes (sifflantes et aigus des chœurs de femmes).
+// Gain : même niveau de fondamentale qu'avant.
+const RD_BASE = { men: 0.56, women: 0.81 }, RD_OQ = { men: 0.54, women: 0.69 };
+const LF_GAIN = { men: 0.080, women: 0.1135 };
 const kOf = (tau) => 1 - Math.exp(-DT / Math.max(1e-4, tau));
 
 // formants (Hz) et largeurs de bande des voyelles latines, voix d'hommes
 // et de femmes (voyelles pures, jamais réduites). Couleur ajustée par
 // mesure sur Solesmes (Dom Gajard, Hodie) : u = « ou » détendu (F2 ≈ 1050 Hz),
-// i moins pincé, e un peu plus ouvert, 3e formant groupé vers 2,5–2,65 kHz.
+// i moins pincé, e un peu plus ouvert, 3e formant groupé vers 2,5–2,65 kHz ;
+// o ouvert [ɔ] (« or »), jamais fermé comme « ô » (0.27, à l'écoute).
 const VOWELS = {
   men: {
     a: { F: [710, 1150, 2600, 3300, 3900], B: [80, 90, 120, 130, 170] },
     e: { F: [440, 1700, 2540, 3300, 3900], B: [70, 90, 120, 130, 170] },
     i: { F: [330, 2080, 2650, 3400, 4000], B: [55, 90, 130, 130, 170] },
-    o: { F: [480, 820, 2550, 3300, 3900], B: [75, 85, 120, 130, 170] },
+    o: { F: [560, 900, 2550, 3300, 3900], B: [75, 85, 120, 130, 170] },
     u: { F: [340, 950, 2400, 3250, 3850], B: [65, 85, 120, 130, 170] }
   },
   women: {
     a: { F: [880, 1300, 2850, 3900, 4700], B: [90, 100, 140, 180, 220] },
     e: { F: [500, 1950, 2900, 3900, 4700], B: [80, 100, 140, 180, 220] },
     i: { F: [350, 2500, 3050, 4000, 4700], B: [60, 100, 150, 180, 220] },
-    o: { F: [540, 920, 2800, 3900, 4700], B: [85, 95, 140, 180, 220] },
+    o: { F: [630, 1010, 2800, 3900, 4700], B: [85, 95, 140, 180, 220] },
     u: { F: [380, 1050, 2750, 3900, 4700], B: [70, 95, 140, 180, 220] }
   }
 };
@@ -69,7 +125,7 @@ const VOWELS = {
 // 3,4 kHz sans médium, f plat, respiration sombre (pic vers 1,7 kHz) ;
 // puissance totale inchangée (niveaux réglés à l'oreille)
 const NOISE = {
-  s:      { b1: [5813, 1938, 1.0], b2: [5790, 1930, 2.31], hp: 0.35, g: 0.159 },
+  s:      { b1: [5813, 1938, 1.0], b2: [5790, 1930, 2.31], hp: 0.35, g: 0.134 },   // −1,5 dB (CSD, 0.28)
   S:      { b1: [3400, 1133, 1.0], b2: [3600, 1200, 0.9], hp: 0.06, g: 0.492 },
   f:      { b1: [2438, 6411, 1.0], b2: [2438, 6411, 1.25], hp: 0.67, g: 0.065 },
   lab:    { b1: [900, 1000, 1.0], b2: [2400, 2500, 0.35], hp: 0, g: 1.1 },
@@ -154,6 +210,43 @@ function ptAt(a, d) {
   const x = Math.min(a.length - 1, Math.max(0, d - PT_D0)), i = Math.min(a.length - 2, Math.floor(x));
   return a[i] + (a[i + 1] - a[i]) * (x - i);
 }
+// Voyelles chantées selon le pupitre et la hauteur, apprises sur VocalSet
+// (CC BY 4.0 ; tools/learn/vocalset_formants.py, en boucle fermée sur nos
+// rendus à sec). Par sexe et voyelle, pour F1, F2, F3 (log du facteur sur
+// VOWELS) : a = couleur (laissée à 0 : celle des solistes lyriques assombrit
+// le chœur), b = écart par demi-ton de centre de pupitre (propre à chaque
+// voyelle), f = accord à la hauteur chantée, du bas au haut de VT_RANGE (nul
+// à la dominante). Femmes : null (F1 tenu par f1Min ; pas de gain mesuré).
+// VOWEL_TUNE:BEGIN
+const VT_RANGE = { men: [45, 66], women: [57, 78] };
+const VT_CREF = { men: 55, women: 66 };
+const VOWEL_TUNE = {
+  men: {
+    a: { a: [0, 0, 0], b: [0.015, -0.0037, -0.0091],
+      f: [[-0.06, -0.06, -0.0499, -0.0377, -0.0271, -0.0181, -0.0107, -0.005, -0.0008, 0.0018, 0.0028, 0.0022, -0, -0.0038, -0.0092, -0.0162, -0.0248, -0.035, -0.0469, -0.06, -0.06, -0.06], [0.0102, 0.0106, 0.0108, 0.0108, 0.0105, 0.01, 0.0093, 0.0083, 0.0071, 0.0057, 0.004, 0.0021, -0, -0.0024, -0.0049, -0.0078, -0.0108, -0.0141, -0.0176, -0.0214, -0.0253, -0.0296], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] },
+    e: { a: [0, 0, 0], b: [0.015, 0.004, -0.0032],
+      f: [[-0.06, -0.06, -0.06, -0.06, -0.06, -0.0589, -0.0486, -0.0388, -0.0298, -0.0213, -0.0136, -0.0065, 0, 0.0058, 0.011, 0.0154, 0.0193, 0.0225, 0.025, 0.0269, 0.0281, 0.0287], [0.032, 0.0302, 0.0283, 0.0262, 0.0239, 0.0215, 0.0189, 0.0162, 0.0133, 0.0102, 0.007, 0.0036, -0, -0.0037, -0.0076, -0.0116, -0.0159, -0.0202, -0.0248, -0.0294, -0.0343, -0.0393], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] },
+    i: { a: [0, 0, 0], b: [-0.0087, -0.0043, -0.0057],
+      f: [[0.0667, 0.0537, 0.0421, 0.0318, 0.0229, 0.0153, 0.009, 0.0041, 0.0006, -0.0016, -0.0024, -0.0019, 0, 0.0032, 0.0078, 0.0137, 0.021, 0.0296, 0.0396, 0.051, 0.0637, 0.0777], [0.0271, 0.0248, 0.0225, 0.0202, 0.0179, 0.0156, 0.0134, 0.0111, 0.0089, 0.0066, 0.0044, 0.0022, 0, -0.0022, -0.0044, -0.0065, -0.0087, -0.0108, -0.0129, -0.015, -0.0171, -0.0192], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] },
+    o: { a: [0, 0, 0], b: [0.015, -0.0106, -0.0116],
+      f: [[-0.06, -0.06, -0.06, -0.06, -0.06, -0.06, -0.06, -0.06, -0.06, -0.0522, -0.0332, -0.0158, 0, 0.0142, 0.0268, 0.0378, 0.0472, 0.055, 0.0612, 0.0658, 0.0688, 0.0702], [-0.0648, -0.0682, -0.07, -0.0702, -0.0688, -0.0658, -0.0612, -0.055, -0.0472, -0.0378, -0.0268, -0.0142, 0, 0.0158, 0.0332, 0.0522, 0.0728, 0.08, 0.08, 0.08, 0.08, 0.08], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] },
+    u: { a: [0, 0, 0], b: [-0.0092, -0.015, -0.015],
+      f: [[0.0107, 0.001, -0.0071, -0.0136, -0.0185, -0.0218, -0.0235, -0.0235, -0.022, -0.0189, -0.0142, -0.0079, 0, 0.0095, 0.0206, 0.0333, 0.0476, 0.0635, 0.0811, 0.1002, 0.1209, 0.1432], [-0.0035, -0.012, -0.0189, -0.0242, -0.0279, -0.03, -0.0305, -0.0295, -0.0268, -0.0225, -0.0166, -0.0091, 0, 0.0107, 0.023, 0.0369, 0.0524, 0.0694, 0.08, 0.08, 0.08, 0.08], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]] }
+  },
+  women: null
+};
+// VOWEL_TUNE:END
+function vtAt(f, m, lo) {
+  const x = Math.min(f.length - 1, Math.max(0, m - lo)), i = Math.min(f.length - 2, Math.floor(x));
+  return f[i] + (f[i + 1] - f[i]) * (x - i);
+}
+
+// transitions de formants selon le lieu d'articulation : les lèvres sont
+// plus lentes que la pointe de la langue (facteur sur la durée)
+const PLACE_T = { lab: 1.3, alv: 0.85, pal: 1, vel: 1.1 };
+// nasalisation anticipée de la voyelle devant m / n : durée et degré
+const NAS_LEAD = 0.11, NAS_ANT = 0.25;
+
 // loci de F2 / F3 (transitions consonne → voyelle)
 const LOCUS = { lab: [900, 2300], alv: [1750, 2750], pal: [2200, 2900] };
 
@@ -414,6 +507,7 @@ class Singer {
     this.relSeg = null; this.relEarly = 0;
     // état articulatoire
     this.F = [500, 1500, 2500, 3300, 3850];
+    this.vF = [0, 0, 0, 0, 0];      // vitesse des formants (trajectoires en S)
     this.B = [80, 90, 120, 160, 200];
     this.av = 0; this.an = 0; this.nas = 0; this.level = 0.7; this.effort = 0.5;
     this.f0m = 57; this.vibPhase = rand() * TAU2; this.held = 0; this.lastMidi = null;
@@ -438,6 +532,14 @@ class Singer {
     const f1s = choir === "women" ? 0.008 : 0.025;
     for (const v of ["a", "e", "i", "o", "u"])
       this.vOff[v] = [clip(1 + ag() * f1s, 0.06), clip(1 + ag() * 0.03, 0.07), clip(1 + ag() * 0.02, 0.05)];
+    // voyelles du pupitre (VOWEL_TUNE) : couleur et écart propre au pupitre
+    const vt = VOWEL_TUNE && VOWEL_TUNE[choir];
+    this.vTune = null;
+    if (vt) {
+      this.vTune = {};
+      for (const [v, t] of Object.entries(vt))
+        this.vTune[v] = { k: t.a.map((a, i) => Math.exp(a + t.b[i] * (ty.c - VT_CREF[choir]))), f: t.f };
+    }
     this.nzK = clip(1 + ag() * 0.04, 0.08);      // couleur des sifflantes, explosions
     // force du bruit des consonnes : plus douce chez certains, jamais
     // beaucoup plus forte (sinon les sifflantes « soufflent »)
@@ -445,6 +547,9 @@ class Singer {
     this.burstK = clip(1 + ag() * 0.15, 0.3);    // netteté des occlusives
     this.trillHz = 23 + ar() * 6;                // r roulé : vitesse et profondeur
     this.trillDepth = 0.28 + ar() * 0.12;
+    // place du bruit du s, propre au chanteur : mesurée sur « Locus iste »
+    // (CSD, 12 chanteurs : pic médian de 3,4 à 7,6 kHz selon le chanteur)
+    this.sibK = Math.max(0.72, Math.min(1.35, Math.exp(ag() * 0.2)));
     this.lastVowel = "a";
     this.nzF = 1000; this.burst = 0; this.burstKey = null;
     this.noiseKey = "";   // vide : la 1re consonne bruitée calcule ses filtres (sinon un 1er « s » restait non filtré)
@@ -458,6 +563,14 @@ class Singer {
     // 6e formant fixe (≈ 4,5 kHz) : la voix réelle garde de l'énergie au-dessus
     // de F5 — sans lui le haut du spectre s'effondre (son étouffé)
     resCoef(this.rc, 15, (choir === "women" ? 5000 : 4100) * this.hiScale, choir === "women" ? 500 : 380);
+    // pôles supérieurs du conduit (≈ 5,5 et 6,6 kHz chez les hommes, +17 %
+    // chez les femmes) : une cascade arrêtée à F6 étouffe la voix (Klatt :
+    // « higher-pole correction »). Sans eux, la voix à sec manquait de
+    // 10 dB vers 2,4–4 kHz et de 15–20 dB au-dessus de 4 kHz face aux
+    // chanteurs de « Locus iste » (0.29 ; banc d'essai : aigus −13,6 → −5,6 dB)
+    this.hpc = new Float64Array(6); this.hps = new Float64Array(4);
+    const hk = (choir === "women" ? 1.17 : 1) * this.hiScale;
+    resCoef(this.hpc, 0, 5500 * hk, 450); resCoef(this.hpc, 3, 6600 * hk, 550);
     this.npc = new Float64Array(3); this.nps = new Float64Array(2);
     this.nzc = new Float64Array(3); this.nzs = new Float64Array(2);
     this.bc = new Float64Array(6); this.bs = new Float64Array(8);
@@ -538,6 +651,8 @@ class ChoirProcessor extends AudioWorkletProcessor {
     // couleur des voyelles apprise sur le chœur (écart à notre moteur, voyelle
     // par voyelle, en 4 bandes — profile.py, vowel_calib.json)
     this.vowelEq = st && st.vowelEq ? st.vowelEq : null;
+    // source : facteur de Rd propre au chœur (appris au banc d'essai, 0.29)
+    this.rdK = st && st.rd > 0 ? st.rd : 1;
     // attaque après un silence, apprise sur le chœur (transitions.py) :
     // par-dessous (−50 à −90 cents mesurés ; repris à 60 %), posée plus
     // lentement — sans style : 12 cents sous la note
@@ -548,6 +663,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
 
   setChoir(choir) {
     this.choir = choir === "women" ? "women" : "men";
+    this.lfGain = LF_GAIN[this.choir];
     const rand = rngFrom(this.seed);
     this.singers = [];
     for (let i = 0; i < this.nVoices; i++) this.singers.push(new Singer(rand, this.choir, i, this.nVoices));
@@ -588,7 +704,12 @@ class ChoirProcessor extends AudioWorkletProcessor {
   addNote(m, offline) {
     const now = offline ? 0 : currentTime;
     const note = { t: m.t, midi: m.midi, vel: m.vel, acc: !!m.acc, rep: m.rep || 0, round: !!m.round };
-    let segs = m.segs.map((s) => ({ a: s.a, b: s.b, ph: s.ph, amp: s.amp || 1, note }));
+    // w : consonne liée (1 dans le mot, 2 dans la phrase) — transmis depuis
+    // la 0.25 (perdu jusque-là : le legato des consonnes restait inactif) ;
+    // cd : consonne finale ; nob : occlusive sans explosion ; hold : tenue
+    // ajoutée avant une affriquée ; soft : s adouci entre deux voyelles
+    let segs = m.segs.map((s) => ({ a: s.a, b: s.b, ph: s.ph, amp: s.amp || 1, w: s.w || 0, cd: s.cd || 0,
+      nob: s.nob || 0, hold: s.hold || 0, soft: s.soft || 0, note }));
     // attaque déjà partiellement passée (départ de lecture, retard) :
     // les consonnes sont comprimées entre maintenant et le temps
     const pre = segs.filter((s) => s.b <= note.t + 1e-6 && s.ph !== "breath");
@@ -728,13 +849,18 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const seg = this.activeSeg(s, tv);
 
     let Ft = s.F, Bt = s.B, avT = 0, anT = 0, nasT = 0, noiseKey = s.noiseKey;
+    s.nzPulse = false;
     let tauF = 0.04, tauAvUp = 0.012, tauAvDn = 0.05, tauAn = 0.004, aspT = 0;
     const ph = seg ? seg.ph : null;
     const fs = s.fscale, hs = s.hiScale;
+    // accord à la hauteur : suit la hauteur chantée (glissés compris)
+    const vtLo = VT_RANGE[s.choir][0];
     const vow = (v) => {
       const d = V[v];
+      const t = s.vTune && s.vTune[v];
       return {
-        F: d.F.map((f, i) => (i < 2 ? f * fs : f * hs) * (i < 4 ? s.fOff[i] : 1) * (i < 3 && s.vOff[v] ? s.vOff[v][i] : 1)),
+        F: d.F.map((f, i) => (i < 2 ? f * fs : f * hs) * (i < 4 ? s.fOff[i] : 1) * (i < 3 && s.vOff[v] ? s.vOff[v][i] : 1)
+          * (t && i < 3 ? t.k[i] * Math.exp(vtAt(t.f[i], s.f0m, vtLo)) : 1)),
         B: d.B.map((b, i) => b * BWX[i] * s.timbre.bwx[i] * s.bwS)
       };
     };
@@ -748,6 +874,17 @@ class ChoirProcessor extends AudioWorkletProcessor {
     } else if (V[ph]) {
       const d = vow(ph);
       Ft = d.F; Bt = d.B; avT = VGAIN[ph]; nasT = s.nasBase;
+      // (pas d'ouverture de F1 avec la nuance : essayée en 0.27, elle fait
+      // onduler le niveau d'une note à l'autre dans les mélismes — creux
+      // entre notes −0,03 → +0,23 dB au banc d'essai, legato moins bon)
+      // nasalisation anticipée : la voyelle qui précède m / n se nasalise
+      // progressivement sur ses ~110 dernières ms (« Dó-mi-nus », « sanc-tus »)
+      const nxn = this.segs[s.segIdx + 1];
+      const cn = nxn && CONS[nxn.ph];
+      if (cn && cn.k === "nasal" && nxn.a - seg.b < 0.005) {
+        const lead = nxn.a - tv;
+        if (lead < NAS_LEAD) { nasT = Math.max(nasT, NAS_ANT * (1 - lead / NAS_LEAD)); s.nzF = cn.Z; }
+      }
       s.lastVowel = ph;
       // ré-articulation : impulsion douce au début de la note
       const n = seg.note;
@@ -774,12 +911,14 @@ class ChoirProcessor extends AudioWorkletProcessor {
       Ft = d.F; Bt = d.B;
     } else {
       const c = CONS[ph];
-      const nv = vow(this.vowelNear(seg, s));
+      // consonne finale : elle prolonge la voyelle qui précède ; attaque :
+      // elle prépare la suivante
+      const nv = vow(seg.cd ? s.lastVowel : this.vowelNear(seg, s));
       const F = nv.F.slice(), B = nv.B.slice();
       // consonne liée (legato) : la voyelle se prolonge à travers la consonne
       // — transition plus douce et lieu d'articulation moins marqué, au lieu
       // d'un saut voyelle → consonne → voyelle à chaque syllabe
-      tauF = inWord ? 0.028 : 0.018;
+      tauF = (inWord ? 0.028 : 0.018) * (c && PLACE_T[c.pl] || 1);
       const lp = inWord ? 0.65 : 1;
       const into = tv - seg.a, len = seg.b - seg.a, x = into / Math.max(1e-3, len);
       // enveloppe d'un bruit tenu : montée et descente progressives
@@ -790,11 +929,15 @@ class ChoirProcessor extends AudioWorkletProcessor {
         F[1] = F[1] + 0.7 * lp * (L[0] - F[1]);
         F[2] = F[2] + 0.5 * lp * (L[1] - F[2]);
       };
+      // fricative / affriquée voisée : la turbulence est modulée par le débit
+      // glottique à chaque cycle (comme le souffle pulsé), pas un bruit à côté
+      s.nzPulse = !!(c && c.vo && (c.k === "fric" || c.k === "affr"));
       switch (c ? c.k : "") {
         case "stop": {
           locus(c.pl); F[0] = 220;
           const burstLen = Math.min(0.018, len * 0.3);
-          if (into < len - burstLen) {
+          // nob : première de deux occlusives (« sanc-tus ») — tenue sans explosion
+          if (seg.nob || into < len - burstLen) {
             avT = c.vo ? (inWord ? 0.3 : 0.15) : (inWord ? 0.25 : 0);   // barre de voisement (b, d, g) ; voix portée sous la consonne en legato
             tauAvDn = inWord ? 0.015 : 0.006;
           } else {
@@ -817,9 +960,12 @@ class ChoirProcessor extends AudioWorkletProcessor {
         }
         case "affr": {
           locus(c.pl); F[0] = 240;
-          if (x < 0.4) { avT = c.vo ? (inWord ? 0.28 : 0.14) : (inWord ? 0.15 : 0); tauAvDn = inWord ? 0.014 : 0.006; }
+          // hold : tenue d'une consonne double avant l'affriquée (« ec-ce » = t·tʃ)
+          const hd = Math.min(seg.hold, len * 0.8);
+          const xa = (into - hd) / Math.max(1e-3, len - hd);
+          if (into < hd || xa < 0.4) { avT = c.vo ? (inWord ? 0.28 : 0.14) : (inWord ? 0.15 : 0); tauAvDn = inWord ? 0.014 : 0.006; }
           else {
-            const fx = (x - 0.4) / 0.6;
+            const fx = (xa - 0.4) / 0.6;
             noiseKey = c.nz; anT = (c.vo ? 0.55 : 1) * (inWord ? 0.7 : 0.85) * Math.min(1, 0.3 + (1 - fx) / 0.3);
             tauAn = 0.004;
             avT = c.vo ? 0.35 : 0;
@@ -829,7 +975,8 @@ class ChoirProcessor extends AudioWorkletProcessor {
         case "fric": {
           if (c.pl === "lab") locus("lab"); else locus("alv");
           if (c.pl === "pal") { F[1] = 1900; F[2] = 2500; }
-          F[0] = 300; noiseKey = c.nz; anT = (c.vo ? 0.5 : 1) * ramp;
+          // soft : s entre deux voyelles, « slightly softened » (Liber Usualis)
+          F[0] = 300; noiseKey = c.nz; anT = (c.vo ? 0.5 : 1) * ramp * (seg.soft ? 0.7 : 1);
           avT = c.vo ? (inWord ? 0.6 : 0.42) : (inWord ? 0.12 : 0);
           tauAvDn = inWord ? 0.016 : 0.01; tauAn = 0.008;
           break;
@@ -848,9 +995,11 @@ class ChoirProcessor extends AudioWorkletProcessor {
           if (inWord) tauAvDn = 0.02;
           break;
         }
-        case "tap": {   // r battu : brève occlusion de la pointe
-          F[0] = 420; F[1] = 1450 * fs; F[2] = 2300 * fs;
-          avT = inWord ? 0.6 : 0.32; tauAvDn = 0.004; tauAvUp = 0.006; tauF = 0.012;
+        case "tap": {   // r battu : brève occlusion de la pointe (≈ 20–30 ms,
+          // la voix chute de 10–15 dB sans s'éteindre ; 0.28 : avant, le r
+          // lié ne creusait que de 4 dB et tirait vers le l)
+          F[0] = 380; F[1] = 1450 * fs; F[2] = 2300 * fs;
+          avT = inWord ? 0.3 : 0.2; tauAvDn = 0.003; tauAvUp = 0.005; tauF = 0.01;
           break;
         }
         case "trill": { // r roulé : 2 à 3 battements
@@ -874,8 +1023,32 @@ class ChoirProcessor extends AudioWorkletProcessor {
     }
 
     // ---- lissage (coarticulation) ----
+    // trajectoires en S (ressort critique, comme la hauteur) d'une voyelle à
+    // l'autre (« di-e », mélismes sur deux voyelles, diphtongues) : départ
+    // doux, milieu rapide, arrivée sans dépassement ; ω choisi pour atteindre
+    // la mi-course à peu près au même moment que le lissage exponentiel.
+    // Vers / depuis une consonne : lissage exponentiel (la voix retrouve vite
+    // sa voyelle — le ressort, lent à repartir, creusait les liaisons entre
+    // mots au banc d'essai)
     const kF = kOf(tauF);
-    for (let i = 0; i < 5; i++) { s.F[i] += (Ft[i] - s.F[i]) * kF; s.B[i] += (Bt[i] - s.B[i]) * kF; }
+    // ressort seulement si la voyelle a pris la suite d'une autre voyelle
+    // (le chantre y était déjà au pas précédent) ; après une consonne ou un
+    // silence, retour exponentiel jusqu'à la fin de cette voyelle
+    if (seg && V[ph]) { if (s.fSeg !== seg) { s.fSeg = seg; s.fSpring = s.fWasV; } }
+    s.fWasV = !!(seg && V[ph]);
+    if (seg && V[ph] && s.fSpring) {
+      const w = 2.15 / tauF, w2dt = w * w * DT, d2 = 2 * w * DT;
+      for (let i = 0; i < 5; i++) {
+        s.vF[i] += w2dt * (Ft[i] - s.F[i]) - d2 * s.vF[i];
+        s.F[i] += s.vF[i] * DT;
+        s.B[i] += (Bt[i] - s.B[i]) * kF;
+      }
+    } else {
+      for (let i = 0; i < 5; i++) {
+        s.F[i] += (Ft[i] - s.F[i]) * kF; s.vF[i] = 0;
+        s.B[i] += (Bt[i] - s.B[i]) * kF;
+      }
+    }
     // vraie attaque seulement après un silence (repos, respiration) :
     // une consonne sourde au milieu de la phrase ne relance pas la voix
     const fromSilence = s.restT > 0.1 && avT > 0.3;
@@ -981,6 +1154,16 @@ class ChoirProcessor extends AudioWorkletProcessor {
     s.ta = Math.max(0.006, 0.032 - 0.018 * s.effort + s.timbre.taAdd);
     // inclinaison spectrale : voix claire et présente (le chœur de Solesmes
     // a nettement plus d'énergie entre 1,5 et 5 kHz qu'une voix étouffée)
+    // Rd : quotient ouvert du chantre, effort (voix plus pressée et plus
+    // timbrée), timbre selon la hauteur (PITCH_TIMBRE, appris sur VocalSet :
+    // quotient ouvert ajouté, inclinaison) et réglage du chœur (style.rd)
+    const rd = RD_BASE[this.choir] * Math.pow(s.oq0 / RD_OQ[this.choir], 2.5) * this.rdK
+      * Math.exp(-0.6 * (s.effort - 0.5) + 4 * s.pOq) / s.pFc;
+    const rk = Math.log(Math.min(RD_MAX, Math.max(RD_MIN, rd)) / RD_MIN) / RD_LOG;
+    s.rdI = Math.min(RD_K - 2, Math.floor(rk)); s.rdF = Math.min(1, rk - s.rdI);
+    s.te = LF_TE[s.rdI] + (LF_TE[s.rdI + 1] - LF_TE[s.rdI]) * s.rdF;
+    // l'inclinaison ne filtre plus que le bruit (souffle, aspiration) : sa
+    // couleur reste celle des versions précédentes
     const fc = (s.timbre.fc[0] + s.timbre.fc[1] * s.effort) * s.pFc;
     s.kt = 1 - Math.exp(-TAU2 * fc / SR);
     // égalisation (toutes les 8 pas de contrôle ≈ 5 ms), sur les voyelles
@@ -1019,8 +1202,9 @@ class ChoirProcessor extends AudioWorkletProcessor {
 
   noiseCoefs(s) {
     const n = NOISE[s.noiseKey] || NOISE.s;
-    bpCoef(s.bc, 0, n.b1[0] * s.nzK, n.b1[1] * s.nzK);
-    bpCoef(s.bc, 3, n.b2[0] * s.nzK, n.b2[1] * s.nzK);
+    const k = s.nzK * (s.noiseKey === "s" ? s.sibK : 1);
+    bpCoef(s.bc, 0, n.b1[0] * k, n.b1[1] * k);
+    bpCoef(s.bc, 3, n.b2[0] * k, n.b2[1] * k);
     const g = n.g * (s.noiseKey === "breath" ? 1 : s.nzG);
     s.nb = [n.b1[2] * g, n.b2[2] * g, n.hp * g];
   }
@@ -1030,13 +1214,15 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const avA = s.avPrev, avB = s.av, anA = s.anPrev, anB = s.an;
     const lvA = s.levPrev, lvB = s.level * s.trem * s.eq, breathy = s.breathNow;
     const inc0 = s.f0 / SR;
-    const oq = s.oq, kt = s.kt, ta = s.ta, asp = s.asp;
+    const kt = s.kt, asp = s.asp, te = s.te;
+    const lfA = s.rdI * LF_N, lfB = lfA + LF_N, lfF = s.rdF, lfK = this.lfGain;
     const aspA = s.timbre.asp * s.aspK * s.pBr * (1 + 0.6 * (s.lowVoice || 0));
     const rcO = s.rcO;
     // antirésonateur (zéro nasal) : coefficients inverses du résonateur
     const zA = 1 / s.nzc[0], zB = -s.nzc[1] / s.nzc[0], zC = -s.nzc[2] / s.nzc[0];
     const pA = s.npc[0], pB = s.npc[1], pC = s.npc[2];
     const nmix = s.nas;
+    const pulse = s.nzPulse && s.av > 0.1;
     const airK = s.timbre.air * (0.6 + 0.8 * s.breathy / 0.1);
     const mic = s.mic, tD = mic.d, tL = mic.gL, tR = mic.gR, rD = mic.rd, rL = mic.rL, rR = mic.rR;
     const EL = this.eL, ER = this.eR;
@@ -1057,24 +1243,24 @@ class ChoirProcessor extends AudioWorkletProcessor {
         s.jit = 1 + s.jitS;
         s.shim = 1 + s.shimS;
       }
-      const x = s.phase / oq;
-      const open = x < 1;
-      // dérivée du débit KLGLOTT88, prolongée par une phase de retour
-      // exponentielle (modèle LF) : pas de marche à la fermeture — moins
-      // de repliement, timbre moins « buzzer »
-      let g = open ? (2 * x - 3 * x * x) : -Math.exp((oq - s.phase) / ta);
-      // débit glottique (0 à 1, maximal aux 2/3 de l'ouverture) : le souffle
-      // passe quand la glotte est ouverte, et s'y module en douceur
-      const flow = open ? 6.75 * x * x * (1 - x) : 0;
+      // dérivée du débit LF (table), et débit (0 à 1) : le souffle passe
+      // quand la glotte est ouverte, et s'y module en douceur
+      const pp = s.phase * LF_N, pi = pp | 0, pf = pp - pi, pj = (pi + 1) & (LF_N - 1);
+      const gA = LF_G[lfA + pi] + (LF_G[lfA + pj] - LF_G[lfA + pi]) * pf;
+      const gB = LF_G[lfB + pi] + (LF_G[lfB + pj] - LF_G[lfB + pi]) * pf;
+      const uA = LF_U[lfA + pi] + (LF_U[lfA + pj] - LF_U[lfA + pi]) * pf;
+      const uB = LF_U[lfB + pi] + (LF_U[lfB + pj] - LF_U[lfB + pi]) * pf;
+      const flow = s.phase < te ? uA + (uB - uA) * lfF : 0;
+      let g = (gA + (gB - gA) * lfF) * lfK;
       const nz = s.noise();
       // souffle pulsé : bruit aigu (turbulence à la glotte) modulé par le
       // débit à chaque cycle — il fusionne avec la voix (harmoniques aiguës
       // moins « parfaites ») au lieu de siffler à côté
       const hn = nz - s.aspPrev; s.aspPrev = nz;
-      g = g * av * s.shim + nz * (breathy * av * (0.3 + 0.7 * flow) + asp * 0.4)
+      const nzv = nz * (breathy * av * (0.3 + 0.7 * flow) + asp * 0.4)
         + hn * aspA * av * (0.12 + flow);
-      s.tilt += kt * (g - s.tilt);               // inclinaison spectrale (effort)
-      let y = s.tilt * lv;
+      s.tilt += kt * (nzv - s.tilt);             // couleur du bruit
+      let y = (g * av * s.shim + s.tilt) * lv;
       // ---- nasalité : zéro puis pôle ----
       if (nmix > 0.01) {
         const z = zA * y + zB * s.nzs[0] + zC * s.nzs[1];
@@ -1098,6 +1284,11 @@ class ChoirProcessor extends AudioWorkletProcessor {
         const out = rc[o3] * y + rc[o3 + 1] * rs[o2] + rc[o3 + 2] * rs[o2 + 1];
         rs[o2 + 1] = rs[o2]; rs[o2] = out; y = out;
       }
+      {   // pôles supérieurs (fixes)
+        const hc = s.hpc, hs = s.hps;
+        let o = hc[0] * y + hc[1] * hs[0] + hc[2] * hs[1]; hs[1] = hs[0]; hs[0] = o; y = o;
+        o = hc[3] * y + hc[4] * hs[2] + hc[5] * hs[3]; hs[3] = hs[2]; hs[2] = o; y = o;
+      }
       // ---- couleur apprise de la voyelle (4 cloches) ----
       if (s.veqOn) {
         const C = s.veqC, Z = s.veqS;
@@ -1110,7 +1301,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
       // ---- bruit d'articulation (parallèle) ----
       let fric = 0;
       if (an > 1e-4) {
-        const w = s.noise() * an;
+        const w = s.noise() * an * (pulse ? 0.45 + 1.1 * flow : 1);
         const b1 = bc[0] * w - bc[0] * bs[1] - bc[1] * bs[2] - bc[2] * bs[3];
         bs[1] = bs[0]; bs[0] = w; bs[3] = bs[2]; bs[2] = b1;
         const b2 = bc[3] * w - bc[3] * bs[5] - bc[4] * bs[6] - bc[5] * bs[7];
