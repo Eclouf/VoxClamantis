@@ -9,6 +9,7 @@
 //   shift : transposition (demi-tons) de la timeline vers la hauteur chantée
 //   noVowelEq : (option) style sans vowelEq (référence de vowel_calib.py)
 //   VOX_RD (variable d'environnement) : facteur de Rd de la source imposé
+//   VOX_VEQ : fichier JSON { style: vowelEq } (essais de vowel_loop.py)
 //   out   : préfixe de sortie → <out>.f32 (stéréo entrelacé, float32, son
 //           direct + premières réflexions du worklet, 44,1 kHz) et
 //           <out>-ir.f32 (réponse de l'église, stéréo) + <out>.json (méta)
@@ -50,6 +51,12 @@ for (const job of jobs) {
   if (style && job.noVowelEq) style = { ...style, vowelEq: null };
   // essai de la source : facteur de Rd imposé (VOX_RD), cf. style.rd
   if (process.env.VOX_RD) style = { ...(style || {}), rd: Number(process.env.VOX_RD) };
+  // essai de couleur des voyelles : vowelEq par style lu dans un fichier
+  // (VOX_VEQ, cf. tools/learn/vowel_loop.py)
+  if (process.env.VOX_VEQ && style) {
+    const veq = JSON.parse(readFileSync(process.env.VOX_VEQ, "utf8"))[job.style];
+    if (veq) style = { ...style, vowelEq: veq };
+  }
   const evs = await h.timeline(gabc, { bpm: job.bpm, voice: true, expression: true, seed: 1, style,
     officePart: parseGabcHeaders ? parseGabcHeaders(gabc)["office-part"] : undefined });
   const plan = buildVoicePlan(evs);

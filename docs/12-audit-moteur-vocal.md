@@ -324,6 +324,30 @@ L'interface ne change pas, et l'on ne garde que des mesures, jamais d'audio.
 
 - Chaque chœur progresse (Solesmes 1,69 → 0,90 ; Argentan 1,44 → 1,04). Restent : les aigus des hommes, encore 6 à 8 dB sous le réel ; chez les femmes, des sifflantes désormais un peu trop fortes (+2,8 dB) ; la couleur des voyelles, à peine changée (6,1 → 6,8 dB).
 
+### Étape 0.30 — Spectre et couleur des voyelles : mesure corrigée, moteur inchangé
+
+Le but était de réduire l'écart de couleur des voyelles (6,8 dB à la fin de la 0.29). Aucune modification du moteur n'y est parvenue : le moteur reste celui de la 0.29. La 0.30 apporte une mesure plus juste et un diagnostic.
+
+**Mesure corrigée.** Le spectre moyen ne compte plus les bandes de 100 et 126 Hz. Dans les vraies prises (Dom Gajard, Solesmes), elles portent surtout le bruit de fond de l'église, et le banc reprochait au moteur de ne pas l'imiter. Avec cette mesure, la 0.29 est à **1,23** (1,34 avant) et la 0.28 à 1,82.
+
+**Variantes essayées (banc complet, 24 pièces ; 0.29 = 1,23, couleur des voyelles 6,81 dB)**
+
+| Variante | Score | Couleur des voyelles | Constat |
+|---|---|---|---|
+| correction de la couleur d'ensemble de chaque chœur dans la `vowelEq` | 1,29 | — | les cloches butent sur leurs limites |
+| `vowelEq` apprise en boucle fermée (6 pièces par chœur hors banc), 4 bandes | 1,31 | 6,46 | aigus −7,4 dB |
+| même chose, 3 premières bandes seulement | 1,17–1,18 | 6,70–7,39 | gain global dans le bruit du banc ; couleur pire chez Solesmes (8,4) |
+| F6 et pôles supérieurs relevés (6,0 / 7,2 kHz) | 1,68 | — | aigus −13,4 dB |
+| F2/F3 plus dispersés entre chantres, F2 plus large (hommes) | — | — | le creux vers 1,5 kHz ne bouge pas |
+| F1 de i et u abaissés (i 330 → 285 Hz chez les hommes) | — | — | « i » de Solesmes pire (3,7 → 5,9 dB) ; femmes inchangées (F1 tenu par `f1Min`) |
+| gain propre : i −3 dB, o +1 dB | 1,24 | 7,28 | défait la correction par voyelle ; sifflantes et creux entre mots pires |
+
+**Diagnostic**
+- **Part systématique.** Sur la couleur des voyelles, environ 3,8 dB sont communs à toutes les pièces d'un chœur. Le reste varie d'une pièce à l'autre (prise, acoustique, hauteur) : aucune correction fixe ne peut le suivre. L'apprentissage en boucle ne fait baisser l'erreur d'entraînement que de 4,27 à 4,21 dB.
+- **Hommes, a, e, o.** Un creux de −5 à −9 dB vers 1,5 kHz, et un excès de +3 à +4 dB vers 3–3,75 kHz. Ni la dispersion ni la largeur des formants ne comblent ce creux : il tient sans doute à la cascade elle-même (le creux entre F2 et F3 y est plus profond que dans une voix réelle).
+- **« i ».** Trop fort entre 500 et 1250 Hz (+5 à +11 dB) et trop faible sur F1 (−2 à −6 dB vers 200 Hz), chez les hommes comme chez les femmes.
+- **Pistes possibles :** une branche parallèle qui remplit le creux entre F2 et F3, et le F1 du « i » chez les femmes, aujourd'hui tenu par la protection contre les battements entre voix.
+
 ### Ordre et dépendances
 
 ```
