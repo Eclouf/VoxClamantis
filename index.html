@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vox Clamantis — GABC · partition · orgue</title>
+<!-- polices hébergées localement (aucune requête vers un service tiers) -->
+<link rel="preload" href="vendor/fonts/EBGaramond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -60,6 +63,9 @@
       </button>
       <button id="btn-open" class="tool" title="Ouvrir un fichier .gabc" aria-label="Ouvrir un fichier GABC">
         <svg aria-hidden="true"><use href="#i-folder"/></svg><span>Ouvrir</span>
+      </button>
+      <button id="btn-save" class="tool" title="Enregistrer le code GABC dans un fichier .gabc (Ctrl+S). Le travail en cours est aussi gardé automatiquement dans ce navigateur." aria-label="Enregistrer en fichier GABC">
+        <svg aria-hidden="true"><use href="#i-download"/></svg><span>Enregistrer</span>
       </button>
       <button id="btn-clear" class="tool" title="Nouveau document" aria-label="Nouveau document">
         <svg aria-hidden="true"><use href="#i-file-plus"/></svg><span>Nouveau</span>
@@ -130,7 +136,7 @@
     </div>
     <footer class="panel-foot">
       <span id="gabc-stats"></span>
-      <span class="hint">Ctrl+Entrée : rendre</span>
+      <span class="hint">Ctrl+S : enregistrer · Ctrl+Entrée : rendre</span>
     </footer>
   </aside>
   <div class="resizer" id="code-resizer" role="separator" aria-orientation="vertical"
@@ -336,8 +342,11 @@
       </div>
       <div class="set-group">
         <span class="set-cap">Code</span>
+        <button id="btn-save-gabc" class="tool export-btn" title="Enregistrer le code GABC dans un fichier .gabc (Ctrl+S)">
+          <svg aria-hidden="true"><use href="#i-download"/></svg><span>.gabc</span>
+        </button>
         <button id="btn-copy-gabc" class="tool export-btn" title="Copier le code GABC">
-          <svg aria-hidden="true"><use href="#i-copy"/></svg><span>GABC</span>
+          <svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span>
         </button>
       </div>
     </div>
@@ -369,7 +378,7 @@
   <div class="gb-shell">
     <header class="gb-head">
       <h2 id="gb-title">GregoBase</h2>
-      <span class="gb-sub">partitions grégoriennes du domaine public (CC0)</span>
+      <span class="gb-sub" title="Cette fenêtre interroge gregobase.net, site tiers : comme pour toute visite, il reçoit votre adresse IP. Rien n'est envoyé tant que cette fenêtre n'est pas ouverte.">partitions grégoriennes du domaine public (CC0) · données lues sur gregobase.net</span>
       <span class="spacer"></span>
       <span id="gb-status" class="gb-status" aria-live="polite"></span>
       <button type="button" id="gb-refresh" class="set-btn" title="Retélécharger le catalogue (gregobase.net le met à jour chaque nuit ; la copie locale est gardée une semaine)">Actualiser</button>

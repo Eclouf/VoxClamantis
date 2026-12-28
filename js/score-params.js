@@ -148,7 +148,7 @@ export const COLOR_PALETTE = [
 export const LINECOLOR_PALETTE = COLOR_PALETTE.slice(0, 3).concat([["False", null]]);
 
 // Polices proposées (saisie libre possible). EB Garamond et
-// IM Fell English sont chargées depuis Google Fonts si absentes.
+// IM Fell English sont servies par le site (vendor/fonts/).
 export const FONT_SUGGESTIONS = [
   "EB Garamond", "IM Fell English", "Georgia", "Palatino Linotype",
   "Book Antiqua", "Garamond", "Times New Roman", "DejaVu Serif",
@@ -222,10 +222,16 @@ export function cssColor(v) {
 /* ---------------- Polices ---------------- */
 
 const FONT_NAME_RE = /^[\p{L}\p{N} ._+\-]+$/u;
+// Polices hébergées par le site (vendor/fonts/fonts.css, licence OFL) :
+// aucune requête vers un service tiers (Google Fonts), conformément au RGPD.
 const WEB_FONTS = {
-  "EB Garamond": "EB+Garamond:ital,wght@0,400;0,700;1,400;1,700",
-  "IM Fell English": "IM+Fell+English:ital@0;1"
+  "EB Garamond": ["400", "700"],
+  "IM Fell English": ["400"]
 };
+/** Faces à charger pour une police locale (romain et italique, chaque graisse). */
+function fontFaces(family) {
+  return WEB_FONTS[family].flatMap((w) => [`${w} 16px "${family}"`, `italic ${w} 16px "${family}"`]);
+}
 const requested = new Set();
 let onFontLoaded = null;
 /** Rappel appelé quand une police web finit de charger (re-rendu). */
@@ -243,19 +249,41 @@ function fontExists(family) {
   } catch { return false; }
 }
 
+// Charge une police locale déclarée dans vendor/fonts/fonts.css. Si elle
+// n'était pas encore prête, le rappel onFontLoaded relance la mise en page
+// (les mesures de texte faites avec la police de secours sont fausses).
 function requestWebFont(family) {
-  const spec = WEB_FONTS[family];
-  if (!spec || requested.has(family) || typeof document.head?.appendChild !== "function") return;
+  if (!WEB_FONTS[family] || requested.has(family)) return;
   requested.add(family);
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`;
-  link.onload = () => {
-    const done = () => onFontLoaded && onFontLoaded(family);
-    if (document.fonts && document.fonts.load) document.fonts.load(`16px "${family}"`).then(done, done);
-    else done();
-  };
-  document.head.appendChild(link);
+  const fonts = typeof document !== "undefined" && document.fonts;
+  if (!fonts || !fonts.load) return;
+  const faces = fontFaces(family);
+  if (faces.every((f) => fonts.check(f))) return;   // déjà prête : rien à refaire
+  const done = () => onFontLoaded && onFontLoaded(family);
+  Promise.all(faces.map((f) => fonts.load(f))).then(done, done);
+}
+
+/**
+ * Charge, avant le premier rendu, les polices locales qu'utilisent les
+ * paramètres (paroles, lettrine, annotations…) : sans cela, chaque police
+ * arrivée après la mise en page en relance une complète. EB Garamond sert
+ * aussi de police de secours, elle est toujours chargée. Ne bloque jamais
+ * plus de `timeoutMs`.
+ */
+export async function preloadFonts(params = {}, timeoutMs = 1500) {
+  const fonts = typeof document !== "undefined" && document.fonts;
+  if (!fonts || !fonts.load) return;
+  const p = Object.assign({}, DEFAULT_PARAM, flattenParams(params));
+  const families = new Set(["EB Garamond"]);
+  for (const v of Object.values(p)) {
+    if (typeof v === "string" && WEB_FONTS[v.trim()]) families.add(v.trim());
+  }
+  const all = [...families].flatMap(fontFaces);
+  for (const f of families) requested.add(f);   // le rendu n'a pas à les redemander
+  await Promise.race([
+    Promise.all(all.map((f) => fonts.load(f))).catch(() => {}),
+    new Promise((r) => setTimeout(r, timeoutMs))
+  ]);
 }
 
 /** Nom de police (Typo.json) → pile CSS ; charge EB Garamond / IM Fell si besoin. */

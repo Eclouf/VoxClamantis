@@ -13,7 +13,7 @@ import { buildAccompaniment, extractChordMarks, STEP_NAMES } from "./accompanime
 import { renderOffline, toInt16, encodeWav16, encodeMp3, encodeFlacFile } from "./audio-export.js";
 import { initGregoBase, noteEdit, detachCollection } from "./gregobase-ui.js";
 import { DEFAULT_PARAM, PREVIEW_PARAMS, COLOR_PALETTE, LINECOLOR_PALETTE, FONT_SUGGESTIONS,
-         flattenParams, applyParams, cssColor, setFontLoadedHandler } from "./score-params.js";
+         flattenParams, applyParams, cssColor, setFontLoadedHandler, preloadFonts } from "./score-params.js";
 
 // Une valeur « @fichier.gabc » charge le fichier par fetch ; sinon la
 // valeur est le code GABC lui-même.
@@ -28,6 +28,27 @@ const LS = {
   get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} }
 };
+
+/* Brouillon : le code GABC est gardé dans ce navigateur (localStorage,
+   rien n'est envoyé ailleurs) et restauré au chargement suivant. */
+const DRAFT_KEY = "vc-gabc";
+let draftWarned = false;
+function saveDraft() {
+  const text = getGabc();
+  try {
+    localStorage.setItem(DRAFT_KEY, text);
+    draftWarned = false;
+  } catch {
+    if (draftWarned) return;   // une seule alerte tant que ça échoue
+    draftWarned = true;
+    addLog({ kind: "warn", title: "Brouillon non enregistré",
+      metaHTML: "Le stockage local du navigateur est plein ou désactivé : " +
+        "enregistrez la pièce en fichier (Ctrl+S) pour ne pas la perdre." });
+  }
+}
+function loadDraft() {
+  try { return localStorage.getItem(DRAFT_KEY); } catch { return null; }
+}
 
 const state = {
   ctxt: null,
@@ -200,6 +221,7 @@ async function render() {
 
 async function renderOnce() {
   const gabc = getGabc();
+  saveDraft();
   const status = $("status");
   try {
     // stoppe l'ancienne lecture : sans ça, l'ancien player continuait de
@@ -645,6 +667,15 @@ async function exportAudio(format = "wav") {
   }
 }
 
+/** Enregistre le code GABC dans un fichier .gabc (téléchargement). */
+function saveGabcFile() {
+  const text = getGabc();
+  if (!text.trim()) { $("status").textContent = "rien à enregistrer : le document est vide"; return; }
+  const name = `${scoreFilename()}.gabc`;
+  download(new Blob([text], { type: "text/plain;charset=utf-8" }), name);
+  $("status").textContent = `enregistré : ${name}`;
+}
+
 async function copyGabc() {
   const text = getGabc();
   try {
@@ -704,6 +735,7 @@ function updateStats() {
 // saisie utilisateur uniquement (setGabc() est silencieux)
 function onGabcChange() {
   updateStats();
+  saveDraft();
   noteEdit(getGabc()); // pièce du recueil GregoBase : modifications gardées
   clearPlayingMark();
   if (state.livePreview) {
@@ -1073,6 +1105,7 @@ $("btn-clear").addEventListener("click", () => {
   if (state.player) state.player.stop();
   detachCollection();
   setGabc("");
+  saveDraft();
   updateStats();
   $("score").innerHTML = "";
   resetScore();
@@ -1100,6 +1133,8 @@ if ($("btn-export-wav")) $("btn-export-wav").addEventListener("click", () => exp
 if ($("btn-export-flac")) $("btn-export-flac").addEventListener("click", () => exportAudio("flac"));
 if ($("btn-export-mp3")) $("btn-export-mp3").addEventListener("click", () => exportAudio("mp3"));
 $("btn-copy-gabc").addEventListener("click", copyGabc);
+$("btn-save").addEventListener("click", saveGabcFile);
+if ($("btn-save-gabc")) $("btn-save-gabc").addEventListener("click", saveGabcFile);
 
 /* Panneaux */
 $("btn-toggle-code").addEventListener("click", () => togglePanel("code"));
@@ -1367,10 +1402,14 @@ $("btn-theme").addEventListener("click", () => {
 });
 applyTheme();
 
+// dernière sauvegarde du brouillon en quittant (frappe encore non transmise)
+window.addEventListener("pagehide", saveDraft);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveDraft(); });
+
 /* Raccourcis clavier globaux */
 window.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;
-  if (e.key === "s") { e.preventDefault(); exportSVG(); }
+  if (e.key === "s" || e.key === "S") { e.preventDefault(); saveGabcFile(); }
   if (e.key === "`") { e.preventDefault(); togglePanel("code"); }
 });
 
@@ -1437,9 +1476,16 @@ initGregoBase({
   if (!targetSel.value) targetSel.value = "real";
   // contexte audio + moteur : un seul point de création (initAudio)
   if (window.AudioContext || window.webkitAudioContext) initAudio();
-  // charge le premier exemple pour que l'espace de travail ne soit pas vide
+  // reprend le brouillon de la dernière session ; sinon le premier exemple,
+  // pour que l'espace de travail ne soit pas vide
+  const draft = loadDraft();
   const first = Object.values(EXAMPLES)[0];
-  if (!getGabc()) {
+  if (draft && draft.trim()) {
+    setGabc(draft);
+    addLog({ kind: "info", title: "Dernière pièce reprise",
+      metaHTML: "Le code GABC de la dernière session a été restauré : il est gardé dans ce navigateur " +
+        "et n'est envoyé nulle part. « Nouveau » repart d'un document vide." });
+  } else if (!getGabc()) {
     try {
       setGabc(await loadExampleSrc(first));
       $("examples").value = first;
@@ -1448,5 +1494,7 @@ initGregoBase({
     }
   }
   updateStats();
+  // polices locales prêtes avant la mise en page : un seul rendu
+  await preloadFonts(state.params);
   render();
 })();
