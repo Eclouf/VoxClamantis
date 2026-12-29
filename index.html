@@ -185,7 +185,7 @@
 
       <span class="spacer"></span>
 
-      <button id="btn-settings" class="tool icon-only" title="Réglages : son, interprétation, partition" aria-label="Réglages" aria-expanded="true">
+      <button id="btn-settings" class="tool icon-only" title="Réglages : son, interprétation, partition" aria-label="Réglages" aria-expanded="false">
         <svg aria-hidden="true"><use href="#i-settings"/></svg>
       </button>
     </div>
@@ -208,14 +208,14 @@
         <svg aria-hidden="true"><use href="#i-list"/></svg><span>Gérer</span>
       </button>
     </div>
-    <div class="settings-tabs" role="tablist" aria-label="Réglages">
+    <div class="settings-tabs hidden" role="tablist" aria-label="Réglages">
       <button class="stab active" data-tab="sound" role="tab" aria-selected="true">Son</button>
       <button class="stab" data-tab="interp" role="tab" aria-selected="false">Interprétation</button>
       <button class="stab" data-tab="score" role="tab" aria-selected="false">Partition</button>
       <button class="stab" data-tab="export" role="tab" aria-selected="false">Export</button>
     </div>
     <!-- Son : timbre et hauteur — s'appliquent à chaud, sans re-rendu -->
-    <div class="settings" id="settings" data-tab="sound">
+    <div class="settings hidden" id="settings" data-tab="sound">
       <div class="set-group">
         <span class="set-cap">Chant</span>
         <div class="view-toggle parts-toggle" id="voice-parts" role="group" aria-label="Qui joue la mélodie"

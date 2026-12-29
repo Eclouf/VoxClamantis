@@ -255,7 +255,7 @@ async function renderOnce() {
     state.svg = result.svgs[0] || null;
     state.svgs = result.svgs;
     state.exportSvg = result.exportSvg;
-    applyZoom();
+    if (state.autoFit) fitWidth(); else applyZoom();
     state.groups = result.svgs.flatMap(notationGroups);
     status.textContent = `rendu ok — ${state.groups.length} groupes, ${state.score.notations.length} notations`;
 
@@ -515,6 +515,20 @@ function addLog(entry) {
   }
   log.prepend(el);
   while (log.children.length > 30) log.lastChild.remove();
+  markOutputAlert(entry.kind);
+}
+
+// Le panneau Sortie est fermé par défaut : une erreur ou un avertissement
+// allume une pastille sur son bouton, qu'un rendu réussi (erreur) ou
+// l'ouverture du panneau éteint.
+function markOutputAlert(kind) {
+  const btn = $("btn-toggle-output");
+  if (kind === "ok") btn.classList.remove("alert");
+  if (kind !== "error" && kind !== "warn") return;
+  if (panelOpen($("output-panel"))) return;
+  btn.classList.add("alert");
+  btn.title = kind === "error" ? "Sortie : erreur — cliquer pour voir le détail"
+                               : "Sortie : avertissement — cliquer pour voir le détail";
 }
 
 /* ================= Exports ================= */
@@ -702,13 +716,19 @@ function applyZoom() {
   $("score-zoom").textContent = pct;
 }
 
-function zoomBy(f) { setZoom(state.zoom * f); }
+function zoomBy(f) { state.autoFit = false; setZoom(state.zoom * f); }
 
 function fitWidth() {
   const vp = $("viewport");
-  const avail = Math.max(320, vp.clientWidth - 36); // padding du viewport
+  const cs = getComputedStyle(vp);
+  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  const avail = Math.max(240, vp.clientWidth - pad);
   setZoom(avail / (PAGE_WIDTH_PX * state.scoreScale));
 }
+
+// Sur petit écran, la page A4 suit la largeur de la fenêtre tant que
+// l'utilisateur n'a pas zoomé lui-même (« Ajuster » rétablit le suivi).
+function fitWidthOn() { state.autoFit = true; fitWidth(); }
 
 /** Va à la page A4 précédente/suivante. */
 function pageScroll(dir) {
@@ -748,6 +768,8 @@ function onGabcChange() {
 
 const mqMobile = window.matchMedia("(max-width: 900px)");
 const mqMid = window.matchMedia("(max-width: 1280px)");
+state.autoFit = mqMobile.matches;
+mqMobile.addEventListener("change", (e) => { if (e.matches) fitWidthOn(); });
 
 function panelOpen(panel) {
   return mqMobile.matches ? panel.classList.contains("mobile-open")
@@ -766,12 +788,17 @@ function togglePanel(which) {
     LS.set(which === "code" ? "vc-code-open" : "vc-out-open", collapsed ? "0" : "1");
   }
   btn.setAttribute("aria-pressed", String(panelOpen(panel)));
+  if (which === "output" && panelOpen(panel)) {
+    btn.classList.remove("alert");
+    btn.title = "Afficher / masquer la sortie";
+  }
 }
 
 function restorePanels() {
   const wb = $("workbench");
   for (const [which, panel] of [["code", $("code-panel")], ["output", $("output-panel")]]) {
-    if (LS.get(which === "code" ? "vc-code-open" : "vc-out-open", "1") === "0" && !mqMobile.matches) {
+    const open = which === "code" ? LS.get("vc-code-open", "1") : LS.get("vc-out-open", "0");
+    if (open === "0" && !mqMobile.matches) {
       panel.classList.add("is-collapsed");
       wb.classList.add(which === "code" ? "no-code" : "no-output");
     }
@@ -1119,8 +1146,14 @@ $("btn-clear").addEventListener("click", () => {
 });
 
 /* Affichage */
-$("btn-zoom-fit").addEventListener("click", fitWidth);
-$("score-zoom").addEventListener("click", fitWidth);
+$("btn-zoom-fit").addEventListener("click", fitWidthOn);
+$("score-zoom").addEventListener("click", fitWidthOn);
+let fitTimer = 0;
+window.addEventListener("resize", () => {
+  if (!state.autoFit) return;
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitWidth, 120);
+});
 $("zoom-dec").addEventListener("click", () => zoomBy(1 / 1.2));
 $("zoom-inc").addEventListener("click", () => zoomBy(1.2));
 $("page-prev").addEventListener("click", () => pageScroll(-1));
@@ -1149,25 +1182,32 @@ function showSettingsTab(tab) {
   });
   document.querySelectorAll(".settings[data-tab]").forEach((p) => p.classList.toggle("hidden", p.dataset.tab !== tab));
 }
-$("btn-settings").addEventListener("click", () => {
+// Réglages fermés par défaut ; l'ouverture est retenue d'une visite à l'autre.
+function setSettingsOpen(open) {
   const tabs = document.querySelector(".settings-tabs");
-  const open = !tabs.classList.contains("hidden");
   if (open) {
-    tabs.classList.add("hidden");
-    document.querySelectorAll(".settings[data-tab]").forEach((p) => p.classList.add("hidden"));
-  } else {
     tabs.classList.remove("hidden");
     showSettingsTab(document.querySelector(".stab.active")?.dataset.tab || "sound");
+  } else {
+    tabs.classList.add("hidden");
+    document.querySelectorAll(".settings[data-tab]").forEach((p) => p.classList.add("hidden"));
   }
-  $("btn-settings").setAttribute("aria-expanded", String(!open));
+  $("btn-settings").setAttribute("aria-expanded", String(open));
+  $("btn-settings").classList.toggle("on", open);
+}
+$("btn-settings").addEventListener("click", () => {
+  const open = document.querySelector(".settings-tabs").classList.contains("hidden");
+  setSettingsOpen(open);
+  LS.set("vc-settings-open", open ? "1" : "0");
 });
+setSettingsOpen(LS.get("vc-settings-open", "0") === "1");
 
 /* Réglages « Partition » : paramètres Typo.json (comme GABC-Tools-Web) */
 $("score-scale").value = String(state.scoreScale);
 $("score-scale").addEventListener("change", (e) => {
   state.scoreScale = parseFloat(e.target.value) || 1;
   LS.set("vc-score-scale", e.target.value);
-  applyZoom();
+  if (state.autoFit) fitWidth(); else applyZoom();
 });
 
 // Tout changement de paramètre demande un rendu complet (nouveau

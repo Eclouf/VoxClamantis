@@ -116,6 +116,7 @@ button { font-family: inherit; }
   padding: 6px 9px; cursor: pointer; white-space: nowrap;
   transition: background 0.12s ease, color 0.12s ease;
 }
+.tool svg[hidden] { display: none; }
 .tool svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .tool:hover { background: var(--accent-soft); color: var(--accent); }
 .tool:active { background: var(--accent-soft); }
@@ -126,6 +127,14 @@ button { font-family: inherit; }
 .tool.primary:hover { background: var(--accent-hover); color: #fff; }
 .tool.primary svg { stroke: #fff; }
 .tool.toggle.on { color: var(--accent); background: var(--accent-soft); }
+.tool.icon-only.on { color: var(--accent); background: var(--accent-soft); }
+/* pastille : erreur ou avertissement dans le panneau Sortie fermé */
+#btn-toggle-output { position: relative; }
+#btn-toggle-output.alert::after {
+  content: ""; position: absolute; top: 4px; right: 4px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--danger); box-shadow: 0 0 0 2px var(--panel);
+}
 .tool.zoom-level {
   min-width: 46px; justify-content: center;
   font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted);
@@ -299,15 +308,15 @@ button { font-family: inherit; }
 .stab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
 .settings {
-  display: flex; align-items: stretch; gap: 0; flex-wrap: nowrap;
+  display: flex; align-items: stretch; gap: 0; flex-wrap: wrap;
   padding: 0;
   background: var(--panel-soft);
   border-bottom: 1px solid var(--border);
   font-size: 12.5px; color: var(--muted);
   flex: none;
   min-height: 64px;
-  overflow-x: auto;               /* défilement horizontal si trop de sections */
-  overflow-y: hidden;
+  max-height: 45vh;               /* les sections passent à la ligne ; */
+  overflow-y: auto;               /* au-delà, défilement vertical */
 }
 .settings.hidden { display: none; }
 .settings label { display: flex; align-items: center; gap: 6px; }
@@ -335,6 +344,8 @@ button { font-family: inherit; }
   border-left: 1px solid var(--border);
 }
 .set-group:first-child { border-left: none; padding-left: 18px; }
+.settings:not(.params) { row-gap: 0; }
+.settings:not(.params) .set-group { border-top: 1px solid var(--border); margin-top: -1px; }
 .set-group:last-child { padding-right: 18px; }
 .set-cap {
   font-size: 10px; font-weight: 600; text-transform: uppercase;
@@ -347,7 +358,7 @@ button { font-family: inherit; }
 /* Onglet Partition : panneau de paramètres façon GABC-Tools-Web —
    rubriques (h5) côte à côte, libellé à gauche, champ à droite. */
 .settings.params {
-  flex-direction: column; overflow: hidden;
+  flex-direction: column; flex-wrap: nowrap; overflow: hidden;
   max-height: 45vh; min-height: 0;
 }
 .params-bar {
@@ -564,6 +575,26 @@ text.chant-chord-active {
   .tool-groups .group-label { display: none; }
   .tool span.lbl, .tool > span:not(.group-label) { display: none; }
   #progress { width: 90px; }
+  .viewport { padding: 8px; }
+  .brand-sub { display: none; }
+}
+
+/* Téléphone : la barre d'outils passe sur deux rangées (marque et
+   boutons d'affichage en haut, outils Fichier en dessous) pour que
+   GregoBase, Ouvrir, Enregistrer et Nouveau restent accessibles. */
+@media (max-width: 600px) {
+  :root { --toolbar-h: 92px; }
+  .toolbar { flex-wrap: wrap; align-content: center; row-gap: 0; padding: 0 8px; }
+  .brand { flex: 1; min-width: 0; height: 46px; align-items: center; }
+  .toolbar-right { height: 46px; align-items: center; }
+  .tool-groups { order: 3; flex: 1 0 100%; height: 44px; border-top: 1px solid var(--border); }
+  .group { padding: 4px 0; }
+  .select-wrap select { max-width: 140px; }
+}
+
+/* hauteur réelle de l'écran sur mobile (barre d'adresse escamotable) */
+@supports (height: 100dvh) {
+  .workbench { height: calc(100dvh - var(--toolbar-h)); }
 }
 
 /* le panneau code garde une largeur minimale exploitable sur petit écran */
