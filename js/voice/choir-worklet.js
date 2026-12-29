@@ -103,7 +103,7 @@ const kOf = (tau) => 1 - Math.exp(-DT / Math.max(1e-4, tau));
 // o ouvert [ɔ] (« or »), jamais fermé comme « ô » (0.27, à l'écoute).
 const VOWELS = {
   men: {
-    a: { F: [710, 1150, 2600, 3300, 3900], B: [80, 90, 120, 130, 170] },
+    a: { F: [710, 1300, 2600, 3300, 3900], B: [80, 90, 120, 130, 170] },   // F2 1150 → 1300 Hz (0.30 : creux à 1,25–1,5 kHz face aux vrais chœurs)
     e: { F: [440, 1700, 2540, 3300, 3900], B: [70, 90, 120, 130, 170] },
     i: { F: [330, 2080, 2650, 3400, 4000], B: [55, 90, 130, 130, 170] },
     o: { F: [560, 900, 2550, 3300, 3900], B: [75, 85, 120, 130, 170] },
@@ -160,6 +160,15 @@ const VGAIN = { a: 1, e: 0.95, i: 0.9, o: 1, u: 0.88 };   // intensité propre
 const EQ_P = 0.42;                       // gain ∝ (réf / puissance)^0,42 : il reste ~15 % de l'écart (en dB)
 const POW_REF = { men: 0.63, women: 0.75 }; // puissance médiane mesurée des voyelles
 const KPOW = 1 - Math.exp(-DT / 0.05);   // lissage de la mesure de puissance
+// voie parallèle entre F2 et F3 (0.30) : une cascade de formants creuse plus
+// que la voix réelle le creux entre F2 et F3 (hommes : −5 à −9 dB vers
+// 1,5 kHz sur a, e, o au banc d'essai, que ni la largeur ni la dispersion
+// des formants ne comblent). Un passe-bande en parallèle, nourri par la même
+// source, le remplit : son gain est recalculé à chaque bloc d'après la
+// réponse complexe de la cascade à sa fréquence, pour donner exactement le
+// relèvement voulu (g, dB) quelle que soit la phase — sinon il creuserait
+// certaines voyelles au lieu de les remplir
+const PAR_FILL = { men: { F: 1500, BW: 700, g: { a: 5, e: 5, i: 0, o: 5, u: 3 } }, women: null };
 // asp : souffle pulsé (bruit aigu modulé par le débit glottique), réglé sur
 // les vrais chœurs puis à l'oreille — hommes : harmonicité 2–5 kHz côté
 // net de la fourchette réelle 4,7–8,8 (plus, c'était trop soufflé ;
@@ -571,6 +580,9 @@ class Singer {
     this.hpc = new Float64Array(6); this.hps = new Float64Array(4);
     const hk = (choir === "women" ? 1.17 : 1) * this.hiScale;
     resCoef(this.hpc, 0, 5500 * hk, 450); resCoef(this.hpc, 3, 6600 * hk, 550);
+    this.pf = PAR_FILL[choir]; this.pfc = new Float64Array(3); this.pfs = new Float64Array(4);
+    this.pfT = 0; this.pfG = 0;
+    if (this.pf) bpCoef(this.pfc, 0, this.pf.F * this.hiScale, this.pf.BW);
     this.npc = new Float64Array(3); this.nps = new Float64Array(2);
     this.nzc = new Float64Array(3); this.nzs = new Float64Array(2);
     this.bc = new Float64Array(6); this.bs = new Float64Array(8);
@@ -1148,6 +1160,29 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const nzF = 270 + s.nas * (s.nzF - 270);
     resCoef(s.npc, 0, 270, 100);
     resCoef(s.nzc, 0, nzF, 100 + s.nas * 80);
+    // voie parallèle F2–F3 : gain réel c tel que |H + c| = 10^(g/20)·|H| à
+    // la fréquence du passe-bande (H : cascade + pôles supérieurs ; plus
+    // petite racine en valeur absolue)
+    if (s.pf) {
+      const gd = s.pf.g[V[ph] ? ph : s.lastVowel] || 0;
+      let tgt = 0;
+      if (gd > 0) {
+        const w = TAU2 * s.pf.F * s.hiScale / SR;
+        const c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+        let hr = 1, hi = 0;
+        const mul = (a, o) => {
+          const dr = 1 - a[o + 1] * c1 - a[o + 2] * c2, di = a[o + 1] * s1 + a[o + 2] * s2;
+          const m = a[o] / (dr * dr + di * di);
+          const nr = (hr * dr + hi * di) * m; hi = (hi * dr - hr * di) * m; hr = nr;
+        };
+        for (let f = 0; f < 6; f++) mul(s.rc, f * 3);
+        mul(s.hpc, 0); mul(s.hpc, 3);
+        const K = Math.pow(10, gd / 20), m2 = hr * hr + hi * hi;
+        tgt = -hr + (hr < 0 ? -1 : 1) * Math.sqrt(hr * hr + (K * K - 1) * m2);
+      }
+      s.pfT = tgt;
+      s.pfG += (s.pfT - s.pfG) * kOf(0.02);
+    }
     s.oq = Math.min(0.9, Math.max(0.3, s.oq0 - 0.15 * s.effort + s.pOq));
     // phase de retour : fermeture plus franche avec l'effort (voix timbrée),
     // plus douce sinon (voix ronde)
@@ -1227,6 +1262,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const mic = s.mic, tD = mic.d, tL = mic.gL, tR = mic.gR, rD = mic.rd, rL = mic.rL, rR = mic.rR;
     const EL = this.eL, ER = this.eR;
     let acc = 0;
+    const pfG = s.pf ? s.pfG : 0;
     for (let i = 0; i < len; i++) {
       const fr = i / len;
       const av = avA + (avB - avA) * fr, an = anA + (anB - anA) * fr, lv = lvA + (lvB - lvA) * fr;
@@ -1269,6 +1305,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
         s.nps[1] = s.nps[0]; s.nps[0] = p;
         y = y + (p - y) * nmix;
       }
+      const yIn = y;
       // ---- 6 formants en cascade ----
       // F1 suit le débit glottique (interaction source-conduit) : continu,
       // nul à la fermeture, maximal aux 2/3 de l'ouverture — un basculement
@@ -1288,6 +1325,12 @@ class ChoirProcessor extends AudioWorkletProcessor {
         const hc = s.hpc, hs = s.hps;
         let o = hc[0] * y + hc[1] * hs[0] + hc[2] * hs[1]; hs[1] = hs[0]; hs[0] = o; y = o;
         o = hc[3] * y + hc[4] * hs[2] + hc[5] * hs[3]; hs[3] = hs[2]; hs[2] = o; y = o;
+      }
+      if (pfG !== 0) {   // voie parallèle F2–F3
+        const pc = s.pfc, ps = s.pfs;
+        const b = pc[0] * (yIn - ps[1]) - pc[1] * ps[2] - pc[2] * ps[3];
+        ps[1] = ps[0]; ps[0] = yIn; ps[3] = ps[2]; ps[2] = b;
+        y += pfG * b;
       }
       // ---- couleur apprise de la voyelle (4 cloches) ----
       if (s.veqOn) {

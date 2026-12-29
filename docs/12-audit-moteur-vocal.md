@@ -324,9 +324,9 @@ L'interface ne change pas, et l'on ne garde que des mesures, jamais d'audio.
 
 - Chaque chœur progresse (Solesmes 1,69 → 0,90 ; Argentan 1,44 → 1,04). Restent : les aigus des hommes, encore 6 à 8 dB sous le réel ; chez les femmes, des sifflantes désormais un peu trop fortes (+2,8 dB) ; la couleur des voyelles, à peine changée (6,1 → 6,8 dB).
 
-### Étape 0.30 — Spectre et couleur des voyelles : mesure corrigée, moteur inchangé
+### Étape 0.30 — Spectre des voyelles : voie parallèle F2–F3 et F2 du « a »
 
-Le but était de réduire l'écart de couleur des voyelles (6,8 dB à la fin de la 0.29). Aucune modification du moteur n'y est parvenue : le moteur reste celui de la 0.29. La 0.30 apporte une mesure plus juste et un diagnostic.
+Le but était de réduire l'écart de couleur des voyelles (6,8 dB à la fin de la 0.29). Les premiers essais (corrections apprises, formants) ont échoué ; c'est le creux des voix d'hommes vers 1,5 kHz, traité dans le moteur, qui a fait progresser le banc.
 
 **Mesure corrigée.** Le spectre moyen ne compte plus les bandes de 100 et 126 Hz. Dans les vraies prises (Dom Gajard, Solesmes), elles portent surtout le bruit de fond de l'église, et le banc reprochait au moteur de ne pas l'imiter. Avec cette mesure, la 0.29 est à **1,23** (1,34 avant) et la 0.28 à 1,82.
 
@@ -346,7 +346,26 @@ Le but était de réduire l'écart de couleur des voyelles (6,8 dB à la fin de 
 - **Part systématique.** Sur la couleur des voyelles, environ 3,8 dB sont communs à toutes les pièces d'un chœur. Le reste varie d'une pièce à l'autre (prise, acoustique, hauteur) : aucune correction fixe ne peut le suivre. L'apprentissage en boucle ne fait baisser l'erreur d'entraînement que de 4,27 à 4,21 dB.
 - **Hommes, a, e, o.** Un creux de −5 à −9 dB vers 1,5 kHz, et un excès de +3 à +4 dB vers 3–3,75 kHz. Ni la dispersion ni la largeur des formants ne comblent ce creux : il tient sans doute à la cascade elle-même (le creux entre F2 et F3 y est plus profond que dans une voix réelle).
 - **« i ».** Trop fort entre 500 et 1250 Hz (+5 à +11 dB) et trop faible sur F1 (−2 à −6 dB vers 200 Hz), chez les hommes comme chez les femmes.
-- **Pistes possibles :** une branche parallèle qui remplit le creux entre F2 et F3, et le F1 du « i » chez les femmes, aujourd'hui tenu par la protection contre les battements entre voix.
+- **Piste restante :** le F1 du « i » chez les femmes, aujourd'hui tenu par la protection contre les battements entre voix.
+
+**Ce qui est retenu (hommes seulement)**
+- **Voie parallèle F2–F3.** Un passe-bande à 1,5 kHz (largeur 700 Hz), nourri par la même source que la cascade, lui est ajouté. Son gain est recalculé à chaque bloc d'après la réponse complexe de la cascade à 1,5 kHz, pour relever le spectre d'exactement 5 dB (a, e, o) ou 3 dB (u), quelle que soit la phase. Ajoutée sans ce calcul, la branche creuserait certaines voyelles au lieu de les remplir.
+- **F2 du « a » : 1150 → 1300 Hz.** Le creux du « a » collait à son F2 (trop d'énergie à 1 kHz, trop peu à 1,25–1,5 kHz). Monter le F2 du « o » (900 → 1050 Hz) ou descendre celui du « e » n'a pas aidé.
+- La couleur des voyelles de chaque chœur a été recalibrée sur ce moteur.
+
+| | 0.29 | voie parallèle seule | 0.30 (voie + F2 du a) |
+|---|---|---|---|
+| score global | 1,23 | 1,22 | **1,15** |
+| dont timbre | 1,57 | 1,45 | **1,35** |
+| dont articulation | 0,54 | 0,53 | **0,49** |
+| spectre moyen, écart | 5,14 dB | 4,87 | **4,76** |
+| couleur des voyelles, écart | 6,81 dB | 6,82 | 7,02 |
+| souffle aigu 4–8 kHz, moteur − réel | −5,6 dB | −5,3 | **−3,8** |
+| creux entre mots, moteur − réel | +0,87 dB | +1,38 | +1,38 |
+
+- Les chœurs d'hommes progressent ou restent stables (Fontgombault 1,27 → 1,15, ICRSS 1,95 → 1,84, Dom Gajard 1,37 → 1,29 ; Solesmes 0,84 → 0,86, dans le bruit du banc). Argentan est inchangé.
+- La couleur des voyelles ne s'améliore pas en moyenne (pire chez Solesmes, 5,2 → 6,7 dB ; meilleure chez Fontgombault, 9,3 → 8,5) : le gain vient du spectre d'ensemble et des aigus.
+- Le creux entre mots se creuse un peu (+0,5 dB) : à vérifier à l'oreille.
 
 ### Ordre et dépendances
 

@@ -28,4 +28,6 @@
 // 0.29.0  source glottique LF pilotée par Rd ; pôles supérieurs du conduit
 //         (la voix n'est plus étouffée au-dessus de 2,5 kHz) ; compression
 //         douce au lieu d'un limiteur dur (plus de saturation)
-export const VERSION = "0.29.0";
+// 0.30.0  hommes : voie parallèle qui remplit le creux entre F2 et F3
+//         (≈ 1,5 kHz), F2 du a plus haut (1300 Hz) ; couleur recalibrée
+export const VERSION = "0.30.0";

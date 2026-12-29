@@ -87,6 +87,13 @@ Du plus récent au plus ancien.
   aux chanteurs de « Locus iste »). Compression douce (2,5:1, attaque 30 ms)
   au lieu d'un limiteur dur à 12:1 qui saturait sur les notes fortes.
   Couleur par chœur (`vowelEq`) recalibrée.
+- Version 0.30 (hommes) : voie parallèle qui remplit le creux entre F2 et
+  F3 vers 1,5 kHz, plus marqué dans une cascade de formants que dans une
+  vraie voix ; son gain suit la réponse de la cascade, pour relever ce creux
+  de 5 dB (a, e, o) ou 3 dB (u) sans jamais le creuser. F2 du « a » monté de
+  1150 à 1300 Hz. Couleur par chœur recalibrée. Le banc d'essai ne compte
+  plus le spectre sous 150 Hz (bruit de fond des églises). Banc : 1,23 →
+  1,15.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 
