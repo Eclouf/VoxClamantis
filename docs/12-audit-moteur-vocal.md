@@ -437,6 +437,27 @@ La 0.32 laissait les aigus des hommes 3 dB sous le réel : relever la voix elle-
 - Relever tout le souffle et l'aspiration (0.33a) rattrapait les aigus mais débordait sur les voyelles : le souffle rayonné monte progressivement avec la fréquence, et l'aspiration passe par les formants. Retenu : le souffle rayonné seul, au-dessus de 6 kHz (passe-haut du second ordre).
 - Réglages appris (souffle) : Dom Gajard et Solesmes +12 dB (la limite), Triors +9,6, ICRSS +8,8, Fontgombault +1,8, Argentan +1,2. Solesmes passe à 0,63, Dom Gajard à 0,88 ; ICRSS reste le plus éloigné (1,61 : sifflantes −11 dB).
 
+### Étape 0.34 — Le grave de la prise
+
+Une fois le souffle et les aigus réglés, le plus gros écart restant tenait dans le grave. Forme des voyelles des chœurs d'hommes, moteur − réel, au banc (0.33) : −5 à −13 dB à 150 Hz et −1 à −6 dB à 250 Hz, sur **toutes** les voyelles. Le spectre moyen montre le même manque (−2 à −6 dB de 160 à 250 Hz), dans tous les chœurs sauf ICRSS sur le banc ; sur les pièces d'apprentissage, ICRSS en manque aussi.
+
+- **Source moins pressée (Rd × 1,25) : rejetée.** Elle ne relève le grave que de 1 à 2 dB, affaiblit les sifflantes et dégrade la couleur des voyelles (4,34 dB ; score 0,93).
+- **Retenu : grave de la prise par chœur**, `style.low` (dB, ±9) : passe-bas du second ordre ajouté à la voix (200 Hz chez les hommes, 300 Hz chez les femmes), soit un plateau grave. Appris hors banc par `bright_loop.py --low`, sur l'écart du spectre moyen de 160–250 Hz moins celui de 320–800 Hz (6,2 → 0,3 dB en 3 passes). Réglages : Dom Gajard, Fontgombault et Argentan +9 dB (la limite), Solesmes +8,8, ICRSS +8,3, Triors +7,5.
+
+| | 0.33 | essai Rd × 1,25 | **0.34** |
+|---|---|---|---|
+| score, moyenne par pièce | 0,976 | — | **0,940** |
+| score, médiane (rapport) | **0,88** | 0,93 | 0,91 |
+| dont timbre (moyenne) | 1,18 | — | **1,10** |
+| couleur des voyelles (forme) | 3,92 dB | 4,34 | **3,67** |
+| spectre moyen | 3,92 dB | 3,75 | **3,34** |
+| souffle aigu 4–8 kHz, moteur − réel | −1,52 dB | −1,34 | **−0,86** |
+| pointes de sifflantes | −0,62 dB | −1,54 | **−0,17** |
+| creux entre mots, moteur − réel | +0,75 dB | +0,19 | **−0,18** |
+
+- 17 pièces sur 24 se rapprochent du réel. Le recul de la médiane vient de quelques pièces dont les creux et la répercussion bougent, dans les deux sens (Fontgombault Sanctus I : répercussion +2,4 dB) : le grave, plus réverbéré dans l'église, remplit un peu les creux.
+- Il reste chez les hommes un manque de grave sur « a » et « i » (−6 à −8 dB à 150 Hz, −2 à −3 dB jusqu'à 550 Hz) ; chez les femmes, « e », « o » et « u » le dépassent maintenant légèrement à 150 Hz.
+
 ### Ordre et dépendances
 
 ```

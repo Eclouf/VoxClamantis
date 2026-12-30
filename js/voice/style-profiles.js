@@ -126,6 +126,7 @@ export const STYLE_PROFILES = {
     "hf": 9.0,
     "cons": 6.6,
     "air": 12.0,
+    "low": 9.0,
     "transitions": {
       "glide": {
         "upMel": 240.0,
@@ -271,6 +272,7 @@ export const STYLE_PROFILES = {
     "hf": 9.0,
     "cons": 3.5,
     "air": 12.0,
+    "low": 8.8,
     "transitions": {
       "glide": {
         "upMel": 260.0,
@@ -416,6 +418,7 @@ export const STYLE_PROFILES = {
     "hf": 2.2,
     "cons": 7.3,
     "air": 1.8,
+    "low": 9.0,
     "transitions": {
       "glide": {
         "upMel": 200.0,
@@ -561,6 +564,7 @@ export const STYLE_PROFILES = {
     "hf": 9.0,
     "cons": 2.5,
     "air": 9.6,
+    "low": 7.5,
     "transitions": {
       "glide": {
         "upMel": 220.0,
@@ -704,6 +708,7 @@ export const STYLE_PROFILES = {
     "hf": 9.0,
     "cons": -1.6,
     "air": 8.8,
+    "low": 8.3,
     "transitions": {
       "glide": {
         "upMel": 180.0,
@@ -813,6 +818,7 @@ export const STYLE_PROFILES = {
     "hf": 0.9,
     "cons": -0.1,
     "air": 1.2,
+    "low": 9.0,
     "transitions": {
       "glide": {
         "upMel": 290.0,

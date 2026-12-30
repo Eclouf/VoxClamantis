@@ -471,7 +471,10 @@ def main():
             styles[choir]["cons"] = round(bright[choir]["cons"], 1)    # bruit des consonnes (dB)
             if "air" in bright[choir]:
                 styles[choir]["air"] = round(bright[choir]["air"], 1)  # souffle (dB, 0.33)
-            print(f"{'':14}brillance : aigus {styles[choir]['hf']:+.1f} dB, souffle {styles[choir].get('air', 0):+.1f} dB, "
+            if "low" in bright[choir]:
+                styles[choir]["low"] = round(bright[choir]["low"], 1)  # grave de la prise (dB, 0.34)
+            print(f"{'':14}brillance : grave {styles[choir].get('low', 0):+.1f} dB, aigus {styles[choir]['hf']:+.1f} dB, "
+                  f"souffle {styles[choir].get('air', 0):+.1f} dB, "
                   f"consonnes {styles[choir]['cons']:+.1f} dB")
         trn = transitions_of(choir)
         if trn:

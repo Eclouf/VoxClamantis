@@ -168,6 +168,17 @@ const HS_C = (() => {
   const w = TAU2 * 6000 / SR, cw = Math.cos(w), al = Math.sin(w) / (2 * Math.SQRT1_2), a0 = 1 + al;
   return [(1 + cw) / 2 / a0, -(1 + cw) / a0, (1 + cw) / 2 / a0, -2 * cw / a0, (1 - al) / a0];
 })();
+// grave de la prise (style.low, 0.34) : passe-bas du second ordre ajouté à
+// la voix (≈ plateau grave). Au banc d'essai, la voix du moteur manquait de
+// 5 à 13 dB vers 150–250 Hz (fondamentale des hommes) sur TOUTES les
+// voyelles, d'un chœur à l'autre (ICRSS non) : une couleur de prise (salle,
+// micros) plus qu'une voix, qu'une source moins pressée ne comble pas
+const LS_F = { men: 200, women: 300 };
+const LS_C = {};
+for (const k in LS_F) {
+  const w = TAU2 * LS_F[k] / SR, cw = Math.cos(w), al = Math.sin(w) / (2 * Math.SQRT1_2), a0 = 1 + al;
+  LS_C[k] = [(1 - cw) / 2 / a0, (1 - cw) / a0, (1 - cw) / 2 / a0, -2 * cw / a0, (1 - al) / a0];
+}
 // voie parallèle entre F2 et F3 (0.30) : une cascade de formants creuse plus
 // que la voix réelle le creux entre F2 et F3 (hommes : −5 à −9 dB vers
 // 1,5 kHz sur a, e, o au banc d'essai, que ni la largeur ni la dispersion
@@ -589,7 +600,7 @@ class Singer {
     const hk = (choir === "women" ? 1.17 : 1) * this.hiScale;
     resCoef(this.hpc, 0, 5500 * hk, 450); resCoef(this.hpc, 3, 6600 * hk, 550);
     this.pf = PAR_FILL[choir]; this.pfc = new Float64Array(3); this.pfs = new Float64Array(4);
-    this.pfT = 0; this.pfG = 0; this.hsS = new Float64Array(4); this.airS = new Float64Array(4);
+    this.pfT = 0; this.pfG = 0; this.hsS = new Float64Array(4); this.airS = new Float64Array(4); this.lsS = new Float64Array(4);
     if (this.pf) bpCoef(this.pfc, 0, this.pf.F * this.hiScale, this.pf.BW);
     this.npc = new Float64Array(3); this.nps = new Float64Array(2);
     this.nzc = new Float64Array(3); this.nzs = new Float64Array(2);
@@ -685,6 +696,8 @@ class ChoirProcessor extends AudioWorkletProcessor {
     // viennent surtout du souffle ; les relever par la voix (0.31–0.32), ou
     // relever tout le souffle et l'aspiration, éclaircissait les voyelles
     this.airG = Math.pow(10, Math.max(-12, Math.min(12, (st && st.air) || 0)) / 20);
+    // grave de la prise (0.34, style.low, dB) : voix relevée sous ~250 Hz
+    this.lowK = Math.pow(10, Math.max(-9, Math.min(9, (st && st.low) || 0)) / 20) - 1;
     // attaque après un silence, apprise sur le chœur (transitions.py) :
     // par-dessous (−50 à −90 cents mesurés ; repris à 60 %), posée plus
     // lentement — sans style : 12 cents sous la note
@@ -1279,7 +1292,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const nmix = s.nas;
     const pulse = s.nzPulse && s.av > 0.1;
     const airK = s.timbre.air * (0.6 + 0.8 * s.breathy / 0.1), airX = this.airG - 1;
-    const hfK = this.hfK, consG = this.consG * 0.9;
+    const hfK = this.hfK, consG = this.consG * 0.9, lowK = this.lowK, LS = LS_C[this.choir];
     const mic = s.mic, tD = mic.d, tL = mic.gL, tR = mic.gR, rD = mic.rd, rL = mic.rL, rR = mic.rR;
     const EL = this.eL, ER = this.eR;
     let acc = 0;
@@ -1386,6 +1399,11 @@ class ChoirProcessor extends AudioWorkletProcessor {
         const h = s.hsS, hp = HS_C[0] * y + HS_C[1] * h[0] + HS_C[2] * h[1] - HS_C[3] * h[2] - HS_C[4] * h[3];
         h[1] = h[0]; h[0] = y; h[3] = h[2]; h[2] = hp;
         yv = y + hfK * hp;
+      }
+      if (lowK !== 0) {   // grave de la prise (style.low)
+        const h = s.lsS, lp = LS[0] * y + LS[1] * h[0] + LS[2] * h[1] - LS[3] * h[2] - LS[4] * h[3];
+        h[1] = h[0]; h[0] = y; h[3] = h[2]; h[2] = lp;
+        yv += lowK * lp;
       }
       const v0 = yv * 0.55 + fric * consG + air * (1 + hfK);
       // prise : son direct + sol vers les sorties ; réflexions de l'église

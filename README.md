@@ -111,6 +111,12 @@ Du plus récent au plus ancien.
   vrai chœur, les aigus au-delà de 4 kHz viennent surtout du souffle.
   Relever tout le souffle et l'aspiration éclaircissait les voyelles ; ainsi
   ciblé, il ne les touche pas. Banc : 0,94 → 0,88.
+- Version 0.34 : grave de la prise relevé sous ~250 Hz, appris par chœur
+  hors banc d'essai (`style.low`, `bright_loop.py --low`). Sur toutes les
+  voyelles, le moteur manquait de 5 à 13 dB vers 150–250 Hz : une couleur
+  de salle et de micros plus que de voix, qu'une voix moins pressée ne
+  comble pas. Banc, moyenne par pièce : 0,98 → 0,94 ; couleur des voyelles
+  3,92 → 3,67 dB, spectre moyen 3,92 → 3,34 dB.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 

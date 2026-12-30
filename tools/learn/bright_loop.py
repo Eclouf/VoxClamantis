@@ -14,6 +14,10 @@ Le réglage est corrigé de l'écart médian du chœur (pas 0,8), sur 3 passes.
 le souffle aigu règle le souffle rayonné et l'aspiration (style.air) : dans
 un vrai chœur, les aigus au-delà de 4 kHz viennent surtout de là.
 
+--low (0.34) : aigus, souffle et consonnes restent ceux du fichier existant ;
+le grave de la prise (style.low) est réglé sur le spectre moyen : écart des
+bandes de 160 à 250 Hz, moins celui des bandes de 320 à 800 Hz.
+
 Résultat : tools/learn/bright_loop.json { style: { hf, cons } } et écarts.
 Usage : python tools/learn/bright_loop.py [--n 6] [--passes 3] [--jobs 4]
 """
@@ -93,7 +97,9 @@ def one_pass(train, sty, label, jobs):
     for e in train:
         s, r = res.get(e["key"]), B.real_fullband(e)
         if s and r:
-            diff.setdefault(e["choir"], []).append((s["sib_med"] - r["sib_med"], s["sib_p97"] - r["sib_p97"]))
+            dl = np.array(s["ltas"]) - np.array(r["ltas"])
+            diff.setdefault(e["choir"], []).append((s["sib_med"] - r["sib_med"], s["sib_p97"] - r["sib_p97"],
+                                                    dl[2:5].mean() - dl[5:10].mean()))
     return {c: np.median(np.array(v), 0) for c, v in diff.items()}
 
 
@@ -103,10 +109,13 @@ def main():
     ap.add_argument("--passes", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--air", action="store_true")
+    ap.add_argument("--low", action="store_true")
     a = ap.parse_args()
-    prev = json.load(open(OUT, encoding="utf-8"))["styles"] if a.air and os.path.exists(OUT) else {}
+    prev = json.load(open(OUT, encoding="utf-8"))["styles"] if (a.air or a.low) and os.path.exists(OUT) else {}
     train = train_set(a.n)
     print(f"{len(train)} pièces d'apprentissage : " + ", ".join(f"{c} {sum(e['choir'] == c for e in train)}" for c in B.CHOIRS))
+    if a.low:
+        return low_loop(a, prev, train)
     sty = {c: ({"hf": prev.get(c, {}).get("hf", 0.0), "air": 0.0, "cons": prev.get(c, {}).get("cons", 0.0)}
                if a.air else {"hf": 0.0, "cons": 0.0}) for c in B.CHOIRS}
     knob = "air" if a.air else "hf"
@@ -126,6 +135,27 @@ def main():
             # les pointes suivent les aigus (≈ moitié de leur part)
             cons = float(np.clip(sty[c]["cons"] - STEP * (dp - 0.5 * dm), -LIM, LIM))
             sty[c] = {**sty[c], knob: round(k, 2), "cons": round(cons, 2)}
+    best = min(hist, key=lambda h: h["err"])
+    json.dump({"best_pass": best["pass"], "err_db": round(best["err"], 2), "styles": best["sty"], "history": hist},
+              open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"meilleure passe {best['pass']} ({best['err']:.2f} dB) → {OUT}")
+
+
+def low_loop(a, prev, train):
+    """grave de la prise (0.34) : style.low seul, les autres réglages fixes"""
+    sty = {c: {**prev.get(c, {}), "low": 0.0} for c in B.CHOIRS}
+    hist = []
+    for k in range(a.passes + 1):
+        d = one_pass(train, sty, f"l{k}", a.jobs)
+        err = float(np.mean([abs(v[2]) for v in d.values()]))
+        hist.append({"pass": k, "sty": json.loads(json.dumps(sty)), "err": err,
+                     "diff": {c: [round(float(x), 2) for x in v] for c, v in d.items()}})
+        print(f"passe {k} : écart moyen du grave {err:.2f} dB  " +
+              "  ".join(f"{c[:8]} {v[2]:+.1f} (low {sty[c]['low']:+.1f})" for c, v in d.items()), flush=True)
+        if k == a.passes:
+            break
+        for c, v in d.items():
+            sty[c] = {**sty[c], "low": round(float(np.clip(sty[c]["low"] - v[2], -LIM, LIM)), 2)}
     best = min(hist, key=lambda h: h["err"])
     json.dump({"best_pass": best["pass"], "err_db": round(best["err"], 2), "styles": best["sty"], "history": hist},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
