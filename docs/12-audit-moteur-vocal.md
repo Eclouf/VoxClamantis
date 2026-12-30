@@ -421,6 +421,22 @@ Chaque enregistrement a sa propre brillance (micros, distance, époque), et le m
 - À 6 kHz, l'apprentissage bute sur la limite (+9 dB) pour quatre chœurs d'hommes et les aigus restent 3 dB sous le réel. À 4,5 kHz, il les rattrape, mais les voyelles s'éclaircissent de nouveau : relever les aigus de la voix ne peut pas corriger à la fois le souffle et les voyelles. Dans un vrai chœur, ces aigus viennent surtout du souffle et des consonnes ; c'est là qu'il faudra les chercher.
 - Fontgombault reste en retrait (0,88 en 0.30 → 1,03) : ses pièces d'apprentissage réclament des consonnes plus fortes (+7 dB) que celles du banc.
 
+### Étape 0.33 — Les aigus par le souffle
+
+La 0.32 laissait les aigus des hommes 3 dB sous le réel : relever la voix elle-même éclaircissait les voyelles. Dans un vrai chœur, les aigus au-delà de 4 kHz viennent surtout du souffle. Un troisième réglage par chœur, `style.air` (dB), relève le souffle ; il est appris hors banc par `bright_loop.py --air`, les aigus de la voix (`hf`) de la 0.32 restant fixes.
+
+| | 0.32 | 0.33a : souffle et aspiration entiers | 0.33 : souffle rayonné au-dessus de 6 kHz |
+|---|---|---|---|
+| score global | 0,94 | 0,94 | **0,88** |
+| couleur des voyelles (forme) | **3,92 dB** | 4,30 | **3,92** |
+| spectre moyen | 4,02 dB | **3,59** | 3,92 |
+| souffle aigu 4–8 kHz, moteur − réel | −3,08 dB | **+0,22** | −1,52 |
+| pointes de sifflantes | −1,71 dB | +0,85 | **−0,62** |
+| creux entre mots, moteur − réel | **+0,75 dB** | +1,23 | **+0,75** |
+
+- Relever tout le souffle et l'aspiration (0.33a) rattrapait les aigus mais débordait sur les voyelles : le souffle rayonné monte progressivement avec la fréquence, et l'aspiration passe par les formants. Retenu : le souffle rayonné seul, au-dessus de 6 kHz (passe-haut du second ordre).
+- Réglages appris (souffle) : Dom Gajard et Solesmes +12 dB (la limite), Triors +9,6, ICRSS +8,8, Fontgombault +1,8, Argentan +1,2. Solesmes passe à 0,63, Dom Gajard à 0,88 ; ICRSS reste le plus éloigné (1,61 : sifflantes −11 dB).
+
 ### Ordre et dépendances
 
 ```

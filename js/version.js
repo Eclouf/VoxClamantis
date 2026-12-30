@@ -34,4 +34,5 @@
 //         consonnes), apprise hors banc d'essai
 // 0.32.0  aigus par chœur sur le souffle seul (au-dessus de 5 kHz) : les
 //         voyelles ne sont plus éclaircies ; banc d'essai plus fiable
-export const VERSION = "0.32.0";
+// 0.33.0  souffle rayonné relevé au-dessus de 6 kHz, appris par chœur
+export const VERSION = "0.33.0";

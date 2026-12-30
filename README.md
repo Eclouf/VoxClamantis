@@ -106,6 +106,11 @@ Du plus récent au plus ancien.
   relèvement des aigus, dès 3 kHz, éclaircissait aussi les voyelles. Il
   agit désormais au-dessus de 5 kHz (second ordre à 6 kHz), réappris par
   chœur. Banc : 0,96 (0.30) → 0,94.
+- Version 0.33 : souffle rayonné relevé au-dessus de 6 kHz, appris par
+  chœur hors banc d'essai (`style.air`, `bright_loop.py --air`) : dans un
+  vrai chœur, les aigus au-delà de 4 kHz viennent surtout du souffle.
+  Relever tout le souffle et l'aspiration éclaircissait les voyelles ; ainsi
+  ciblé, il ne les touche pas. Banc : 0,94 → 0,88.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 

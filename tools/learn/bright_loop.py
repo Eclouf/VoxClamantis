@@ -10,6 +10,10 @@ compare au vrai enregistrement :
     la part due à hf ôtée
 Le réglage est corrigé de l'écart médian du chœur (pas 0,8), sur 3 passes.
 
+--air (0.33) : les aigus de la voix (hf) restent ceux du fichier existant et
+le souffle aigu règle le souffle rayonné et l'aspiration (style.air) : dans
+un vrai chœur, les aigus au-delà de 4 kHz viennent surtout de là.
+
 Résultat : tools/learn/bright_loop.json { style: { hf, cons } } et écarts.
 Usage : python tools/learn/bright_loop.py [--n 6] [--passes 3] [--jobs 4]
 """
@@ -98,10 +102,14 @@ def main():
     ap.add_argument("--n", type=int, default=6)
     ap.add_argument("--passes", type=int, default=3)
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--air", action="store_true")
     a = ap.parse_args()
+    prev = json.load(open(OUT, encoding="utf-8"))["styles"] if a.air and os.path.exists(OUT) else {}
     train = train_set(a.n)
     print(f"{len(train)} pièces d'apprentissage : " + ", ".join(f"{c} {sum(e['choir'] == c for e in train)}" for c in B.CHOIRS))
-    sty = {c: {"hf": 0.0, "cons": 0.0} for c in B.CHOIRS}
+    sty = {c: ({"hf": prev.get(c, {}).get("hf", 0.0), "air": 0.0, "cons": prev.get(c, {}).get("cons", 0.0)}
+               if a.air else {"hf": 0.0, "cons": 0.0}) for c in B.CHOIRS}
+    knob = "air" if a.air else "hf"
     hist = []
     for k in range(a.passes + 1):
         d = one_pass(train, sty, f"p{k}", a.jobs)
@@ -109,15 +117,15 @@ def main():
         hist.append({"pass": k, "sty": json.loads(json.dumps(sty)), "err": err,
                      "diff": {c: [round(float(x), 2) for x in v] for c, v in d.items()}})
         print(f"passe {k} : écart moyen {err:.2f} dB  " +
-              "  ".join(f"{c[:8]} med {v[0]:+.1f} p97 {v[1]:+.1f} (hf {sty[c]['hf']:+.1f} cons {sty[c]['cons']:+.1f})"
+              "  ".join(f"{c[:8]} med {v[0]:+.1f} p97 {v[1]:+.1f} ({knob} {sty[c][knob]:+.1f} cons {sty[c]['cons']:+.1f})"
                         for c, v in d.items()), flush=True)
         if k == a.passes:
             break
         for c, (dm, dp) in d.items():
-            hf = float(np.clip(sty[c]["hf"] - STEP * dm, -LIM, LIM))
-            # les pointes suivent les aigus de la voix (≈ moitié de leur part)
+            k = float(np.clip(sty[c][knob] - STEP * dm, -12.0 if a.air else -LIM, 12.0 if a.air else LIM))
+            # les pointes suivent les aigus (≈ moitié de leur part)
             cons = float(np.clip(sty[c]["cons"] - STEP * (dp - 0.5 * dm), -LIM, LIM))
-            sty[c] = {"hf": round(hf, 2), "cons": round(cons, 2)}
+            sty[c] = {**sty[c], knob: round(k, 2), "cons": round(cons, 2)}
     best = min(hist, key=lambda h: h["err"])
     json.dump({"best_pass": best["pass"], "err_db": round(best["err"], 2), "styles": best["sty"], "history": hist},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

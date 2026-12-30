@@ -469,7 +469,10 @@ def main():
         if choir in bright:
             styles[choir]["hf"] = round(bright[choir]["hf"], 1)        # aigus de la voix (dB)
             styles[choir]["cons"] = round(bright[choir]["cons"], 1)    # bruit des consonnes (dB)
-            print(f"{'':14}brillance : aigus {styles[choir]['hf']:+.1f} dB, consonnes {styles[choir]['cons']:+.1f} dB")
+            if "air" in bright[choir]:
+                styles[choir]["air"] = round(bright[choir]["air"], 1)  # souffle (dB, 0.33)
+            print(f"{'':14}brillance : aigus {styles[choir]['hf']:+.1f} dB, souffle {styles[choir].get('air', 0):+.1f} dB, "
+                  f"consonnes {styles[choir]['cons']:+.1f} dB")
         trn = transitions_of(choir)
         if trn:
             styles[choir]["transitions"] = trn          # conduite d'une note à l'autre (transitions.py)

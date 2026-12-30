@@ -589,7 +589,7 @@ class Singer {
     const hk = (choir === "women" ? 1.17 : 1) * this.hiScale;
     resCoef(this.hpc, 0, 5500 * hk, 450); resCoef(this.hpc, 3, 6600 * hk, 550);
     this.pf = PAR_FILL[choir]; this.pfc = new Float64Array(3); this.pfs = new Float64Array(4);
-    this.pfT = 0; this.pfG = 0; this.hsS = new Float64Array(4);
+    this.pfT = 0; this.pfG = 0; this.hsS = new Float64Array(4); this.airS = new Float64Array(4);
     if (this.pf) bpCoef(this.pfc, 0, this.pf.F * this.hiScale, this.pf.BW);
     this.npc = new Float64Array(3); this.nps = new Float64Array(2);
     this.nzc = new Float64Array(3); this.nzs = new Float64Array(2);
@@ -680,6 +680,11 @@ class ChoirProcessor extends AudioWorkletProcessor {
     // sens (hommes trop sourds, Argentan trop brillant)
     this.hfK = Math.pow(10, Math.max(-9, Math.min(9, (st && st.hf) || 0)) / 20) - 1;
     this.consG = Math.pow(10, Math.max(-9, Math.min(9, (st && st.cons) || 0)) / 20);
+    // souffle (0.33, style.air, dB) : souffle rayonné, relevé au-dessus de
+    // 6 kHz seulement — dans un vrai chœur, les aigus au-delà de 4 kHz
+    // viennent surtout du souffle ; les relever par la voix (0.31–0.32), ou
+    // relever tout le souffle et l'aspiration, éclaircissait les voyelles
+    this.airG = Math.pow(10, Math.max(-12, Math.min(12, (st && st.air) || 0)) / 20);
     // attaque après un silence, apprise sur le chœur (transitions.py) :
     // par-dessous (−50 à −90 cents mesurés ; repris à 60 %), posée plus
     // lentement — sans style : 12 cents sous la note
@@ -1273,7 +1278,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const pA = s.npc[0], pB = s.npc[1], pC = s.npc[2];
     const nmix = s.nas;
     const pulse = s.nzPulse && s.av > 0.1;
-    const airK = s.timbre.air * (0.6 + 0.8 * s.breathy / 0.1);
+    const airK = s.timbre.air * (0.6 + 0.8 * s.breathy / 0.1), airX = this.airG - 1;
     const hfK = this.hfK, consG = this.consG * 0.9;
     const mic = s.mic, tD = mic.d, tL = mic.gL, tR = mic.gR, rD = mic.rd, rL = mic.rL, rR = mic.rR;
     const EL = this.eL, ER = this.eR;
@@ -1370,7 +1375,12 @@ class ChoirProcessor extends AudioWorkletProcessor {
       }
       acc += y * y;
       // souffle aigu rayonné (air au-dessus de ~5 kHz), proportionnel à la voix
-      const na = s.noise(); const air = (na - s.airPrev) * airK * av * lv; s.airPrev = na;
+      const na = s.noise(); let air = (na - s.airPrev) * airK * av * lv; s.airPrev = na;
+      if (airX !== 0) {   // souffle relevé au-dessus de 6 kHz seulement (style.air)
+        const h = s.airS, hp = HS_C[0] * air + HS_C[1] * h[0] + HS_C[2] * h[1] - HS_C[3] * h[2] - HS_C[4] * h[3];
+        h[1] = h[0]; h[0] = air; h[3] = h[2]; h[2] = hp;
+        air += airX * hp;
+      }
       let yv = y;
       if (hfK !== 0) {
         const h = s.hsS, hp = HS_C[0] * y + HS_C[1] * h[0] + HS_C[2] * h[1] - HS_C[3] * h[2] - HS_C[4] * h[3];
