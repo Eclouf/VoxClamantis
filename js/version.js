@@ -30,4 +30,6 @@
 //         douce au lieu d'un limiteur dur (plus de saturation)
 // 0.30.0  hommes : voie parallèle qui remplit le creux entre F2 et F3
 //         (≈ 1,5 kHz), F2 du a plus haut (1300 Hz) ; couleur recalibrée
-export const VERSION = "0.30.0";
+// 0.31.0  brillance de la prise par chœur (aigus de la voix, bruit des
+//         consonnes), apprise hors banc d'essai
+export const VERSION = "0.31.0";

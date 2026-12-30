@@ -204,6 +204,8 @@ export function searchChants(cat, { query = "", usage = "", mode = "", inSource 
     if (mode && String(c.mode).replace(/\D.*$/, "") !== String(mode)) continue;
     if (language && !c.languages.includes(language)) continue;
     if (inSource && !inSource.has(c.id)) continue;
+    // pièce sans incipit (« #21160 ») : seulement dans la liste d'un livre
+    if (!c.norm && !inSource) continue;
     let score = 0;
     if (words.length) {
       const toks = c.norm.split(" ");

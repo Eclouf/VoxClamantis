@@ -160,6 +160,7 @@ const VGAIN = { a: 1, e: 0.95, i: 0.9, o: 1, u: 0.88 };   // intensité propre
 const EQ_P = 0.42;                       // gain ∝ (réf / puissance)^0,42 : il reste ~15 % de l'écart (en dB)
 const POW_REF = { men: 0.63, women: 0.75 }; // puissance médiane mesurée des voyelles
 const KPOW = 1 - Math.exp(-DT / 0.05);   // lissage de la mesure de puissance
+const HS_A = 1 - Math.exp(-TAU2 * 3000 / SR);   // plateau des aigus (style.hf)
 // voie parallèle entre F2 et F3 (0.30) : une cascade de formants creuse plus
 // que la voix réelle le creux entre F2 et F3 (hommes : −5 à −9 dB vers
 // 1,5 kHz sur a, e, o au banc d'essai, que ni la largeur ni la dispersion
@@ -581,7 +582,7 @@ class Singer {
     const hk = (choir === "women" ? 1.17 : 1) * this.hiScale;
     resCoef(this.hpc, 0, 5500 * hk, 450); resCoef(this.hpc, 3, 6600 * hk, 550);
     this.pf = PAR_FILL[choir]; this.pfc = new Float64Array(3); this.pfs = new Float64Array(4);
-    this.pfT = 0; this.pfG = 0;
+    this.pfT = 0; this.pfG = 0; this.hsLp = 0;
     if (this.pf) bpCoef(this.pfc, 0, this.pf.F * this.hiScale, this.pf.BW);
     this.npc = new Float64Array(3); this.nps = new Float64Array(2);
     this.nzc = new Float64Array(3); this.nzs = new Float64Array(2);
@@ -665,6 +666,13 @@ class ChoirProcessor extends AudioWorkletProcessor {
     this.vowelEq = st && st.vowelEq ? st.vowelEq : null;
     // source : facteur de Rd propre au chœur (appris au banc d'essai, 0.29)
     this.rdK = st && st.rd > 0 ? st.rd : 1;
+    // brillance de la prise, apprise par chœur (0.31) : aigus de la voix
+    // au-dessus de ~3 kHz (style.hf, dB, plateau du premier ordre) et bruit
+    // des consonnes (style.cons, dB). Chaque enregistrement a la sienne
+    // (micros, distance, époque) ; le moteur la ratait toujours dans le même
+    // sens (hommes trop sourds, Argentan trop brillant)
+    this.hfK = Math.pow(10, Math.max(-9, Math.min(9, (st && st.hf) || 0)) / 20) - 1;
+    this.consG = Math.pow(10, Math.max(-9, Math.min(9, (st && st.cons) || 0)) / 20);
     // attaque après un silence, apprise sur le chœur (transitions.py) :
     // par-dessous (−50 à −90 cents mesurés ; repris à 60 %), posée plus
     // lentement — sans style : 12 cents sous la note
@@ -1259,6 +1267,7 @@ class ChoirProcessor extends AudioWorkletProcessor {
     const nmix = s.nas;
     const pulse = s.nzPulse && s.av > 0.1;
     const airK = s.timbre.air * (0.6 + 0.8 * s.breathy / 0.1);
+    const hfK = this.hfK, consG = this.consG * 0.9, hsA = HS_A;
     const mic = s.mic, tD = mic.d, tL = mic.gL, tR = mic.gR, rD = mic.rd, rL = mic.rL, rR = mic.rR;
     const EL = this.eL, ER = this.eR;
     let acc = 0;
@@ -1355,7 +1364,9 @@ class ChoirProcessor extends AudioWorkletProcessor {
       acc += y * y;
       // souffle aigu rayonné (air au-dessus de ~5 kHz), proportionnel à la voix
       const na = s.noise(); const air = (na - s.airPrev) * airK * av * lv; s.airPrev = na;
-      const v0 = y * 0.55 + fric * 0.9 + air;
+      let yv = y;
+      if (hfK !== 0) { s.hsLp += hsA * (y - s.hsLp); yv = y + hfK * (y - s.hsLp); }
+      const v0 = yv * 0.55 + fric * consG + air * (1 + hfK);
       // prise : son direct + sol vers les sorties ; réflexions de l'église
       // à part (adoucies ensemble : pierre, air)
       const dl = s.dl, p0 = s.dlPos;

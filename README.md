@@ -94,6 +94,10 @@ Du plus récent au plus ancien.
   1150 à 1300 Hz. Couleur par chœur recalibrée. Le banc d'essai ne compte
   plus le spectre sous 150 Hz (bruit de fond des églises). Banc : 1,23 →
   1,15.
+- Version 0.31 : brillance de la prise apprise par chœur — aigus de la voix
+  au-dessus de 3 kHz (`hf`, +7 à +9 dB chez la plupart des chœurs d'hommes)
+  et bruit des consonnes (`cons`), appris par `tools/learn/bright_loop.py`
+  sur des pièces hors banc d'essai. Banc : 1,15 → 1,07.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 

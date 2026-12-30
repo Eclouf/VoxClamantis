@@ -153,6 +153,13 @@ const PART_NAMES = { organ: "Orgue", men: "Chœur d'hommes", women: "Chœur de f
 const activeChoirs = () => CHOIRS.filter((c) => state.parts[c]);
 const anyChoir = () => activeChoirs().length > 0;
 /** Libellé des parties actives (journal) ; l'orgue avec son registre. */
+/** Transposition en clair : « hauteur écrite », « transposé +2 demi-tons ». */
+function transposeLabel(st) {
+  const n = Math.round(Number(st) || 0);
+  if (!n) return "hauteur écrite";
+  return `transposé ${n > 0 ? "+" : "−"}${Math.abs(n)} demi-ton${Math.abs(n) > 1 ? "s" : ""}`;
+}
+
 function partsLabel() {
   return [
     ...(state.parts.organ ? [$("rank").selectedOptions[0].textContent] : []),
@@ -330,22 +337,14 @@ async function renderOnce() {
       kind: missing.length ? "warn" : "ok",
       title: "Partition rendue",
       metaHTML:
-        `<b>Format</b> SVG · TexSurge &nbsp;·&nbsp; ` +
-        `<b>Fichier</b> ${escapeHtml(scoreFilename())}.svg &nbsp;·&nbsp; ` +
-        `<b>Détails</b> ${state.groups.length} groupes · ${state.score.notations.length} notations · ` +
-        `${sounding} notes · ${state.events.length} événements · ${fmt(state.player.duration)}` +
-        (shift ? ` · registre ${shift > 0 ? "+" : ""}${shift} st` : "") +
-        ` &nbsp;·&nbsp; <b>Paramètres</b> ${partsLabel()} · ${bpm} BPM · transpo ${applyTranspose.last ?? $("transpose").value} st`,
+        `<b>Durée</b> ${fmt(state.player.duration)} · ${sounding} notes &nbsp;·&nbsp; ` +
+        `<b>Joué par</b> ${escapeHtml(partsLabel())} · tempo ${bpm} &nbsp;·&nbsp; ` +
+        `<b>Hauteur</b> ${transposeLabel(applyTranspose.last ?? parseInt($("transpose").value, 10))}`,
       warnings: missing.length
-        ? [`${missing.length} note(s) hors couverture de la banque : ${missing.map((m) => `${midiName(m)} (${m})`).join(", ")}`]
+        ? [`${missing.length} note(s) trop graves ou trop aiguës pour ce jeu d'orgue : ${missing.map(midiName).join(", ")}`]
         : [],
       actions: [
-        { label: "SVG", fn: exportSVG },
-        { label: "PNG", fn: exportPNG },
-        { label: "WAV", fn: () => exportAudio("wav") },
-        { label: "FLAC", fn: () => exportAudio("flac") },
-        { label: "MP3", fn: () => exportAudio("mp3") },
-        { label: "Copier GABC", fn: copyGabc },
+        { label: "Exporter…", fn: openExportTab },
         { label: "Relancer", fn: render }
       ]
     });
@@ -380,6 +379,13 @@ function updateProgress(pos, dur) {
 function fmt(s) {
   s = Math.max(0, Math.floor(s || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Vrai si la touche doit aller à l'élément (saisie, bouton, liste…). */
+function isTypingTarget(el) {
+  if (!el || el === document.body) return false;
+  if (el.isContentEditable || el.closest(".CodeMirror, dialog")) return true;
+  return /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(el.tagName);
 }
 
 async function togglePlay() {
@@ -764,6 +770,23 @@ function onGabcChange() {
   }
 }
 
+/* ================= Accueil (première visite) ================= */
+
+function showWelcome() {
+  const box = $("welcome");
+  if (!box) return;
+  const close = () => { box.hidden = true; LS.set("vc-welcome", "vu"); };
+  box.hidden = false;
+  $("welcome-close").addEventListener("click", close);
+  $("welcome-gb").addEventListener("click", () => { close(); $("btn-gregobase").click(); });
+  $("welcome-listen").addEventListener("click", () => {
+    close();
+    if (panelOpen($("code-panel"))) togglePanel("code");
+  });
+  // la première lecture vaut découverte : l'accueil a servi
+  $("btn-play").addEventListener("click", close, { once: true });
+}
+
 /* ================= Panneaux latéraux ================= */
 
 const mqMobile = window.matchMedia("(max-width: 900px)");
@@ -954,9 +977,9 @@ function showTransposeInfo(mode, base) {
   if (mode === "dominante") {
     el.textContent = r.dominant == null
       ? "mode inconnu (en-tête mode:) — pas de transposition"
-      : `dominante du mode ${r.mode} : ${r.dominantName} → jouée ${target} (${base > 0 ? "+" : ""}${base} st)`;
+      : `dominante du mode ${r.mode} : ${r.dominantName} → jouée ${target} (${transposeLabel(base)})`;
   } else if (mode === "depart") {
-    el.textContent = r.first == null ? "" : `départ → ${target} (${base > 0 ? "+" : ""}${base} st)`;
+    el.textContent = r.first == null ? "" : `première note → jouée ${target} (${transposeLabel(base)})`;
   } else el.textContent = "";
 }
 /* ---------- Accompagnement (accords [alt:…]) ---------- */
@@ -1182,6 +1205,14 @@ function showSettingsTab(tab) {
   });
   document.querySelectorAll(".settings[data-tab]").forEach((p) => p.classList.toggle("hidden", p.dataset.tab !== tab));
 }
+/** Ouvre les réglages sur l'onglet Export (partition, audio, GABC). */
+function openExportTab() {
+  setSettingsOpen(true);
+  LS.set("vc-settings-open", "1");
+  showSettingsTab("export");
+  document.querySelector('.stab[data-tab="export"]')?.focus();
+}
+
 // Réglages fermés par défaut ; l'ouverture est retenue d'une visite à l'autre.
 function setSettingsOpen(open) {
   const tabs = document.querySelector(".settings-tabs");
@@ -1448,6 +1479,12 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) saveD
 
 /* Raccourcis clavier globaux */
 window.addEventListener("keydown", (e) => {
+  // Espace : lecture / pause, sauf dans un champ, un bouton ou l'éditeur
+  if (e.key === " " && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !isTypingTarget(e.target)) {
+    e.preventDefault();
+    togglePlay();
+    return;
+  }
   if (!(e.ctrlKey || e.metaKey)) return;
   if (e.key === "s" || e.key === "S") { e.preventDefault(); saveGabcFile(); }
   if (e.key === "`") { e.preventDefault(); togglePanel("code"); }
@@ -1520,6 +1557,7 @@ initGregoBase({
   // pour que l'espace de travail ne soit pas vide
   const draft = loadDraft();
   const first = Object.values(EXAMPLES)[0];
+  if (!(draft && draft.trim()) && LS.get("vc-welcome", "") !== "vu") showWelcome();
   if (draft && draft.trim()) {
     setGabc(draft);
     addLog({ kind: "info", title: "Dernière pièce reprise",

@@ -372,6 +372,10 @@ def main():
     model = acoustic_model()
     vcf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vowel_calib.json")
     vcal = json.load(open(vcf, encoding="utf-8")) if os.path.exists(vcf) else {}
+    # brillance de la prise par chœur (aigus de la voix, bruit des consonnes),
+    # apprise en boucle hors banc d'essai par bright_loop.py (0.31)
+    bf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bright_loop.json")
+    bright = json.load(open(bf, encoding="utf-8")).get("styles", {}) if os.path.exists(bf) else {}
     print(f"{'chœur':<14}{'pièces':>7}{'ok':>5}  BPM   barres (total/nôtre) 1/2/3/4     nuances  creux syl/mot")
     for choir, rs in sorted(by.items(), key=lambda kv: -len(kv[1])):
         ok = [r for r in rs if r.get("ok")]
@@ -462,6 +466,10 @@ def main():
             if veq:
                 styles[choir]["vowelEq"] = veq          # couleur par voyelle (4 bandes, dB)
                 print(f"{'':14}voyelles (dB à 380/1000/2100/3400 Hz) {veq}")
+        if choir in bright:
+            styles[choir]["hf"] = round(bright[choir]["hf"], 1)        # aigus de la voix (dB)
+            styles[choir]["cons"] = round(bright[choir]["cons"], 1)    # bruit des consonnes (dB)
+            print(f"{'':14}brillance : aigus {styles[choir]['hf']:+.1f} dB, consonnes {styles[choir]['cons']:+.1f} dB")
         trn = transitions_of(choir)
         if trn:
             styles[choir]["transitions"] = trn          # conduite d'une note à l'autre (transitions.py)

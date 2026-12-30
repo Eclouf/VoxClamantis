@@ -287,6 +287,38 @@ button { font-family: inherit; }
 .vsep { width: 1px; height: 20px; background: var(--border); flex: none; }
 .pages, .zoombar { display: flex; align-items: center; gap: 2px; }
 .zoom-readout { font-size: 12px; color: var(--muted); min-width: 38px; text-align: center; font-variant-numeric: tabular-nums; }
+/* bouton lecture : plus grand, plein, repérable */
+.tool.play-btn {
+  width: 34px; height: 34px; padding: 0; justify-content: center;
+  border-radius: 50%; background: var(--accent); color: #fff;
+}
+.tool.play-btn:hover { background: var(--accent-hover); color: #fff; }
+.tool.play-btn svg { width: 18px; height: 18px; fill: currentColor; stroke: currentColor; }
+[data-theme="dark"] .tool.play-btn, [data-theme="dark"] .tool.play-btn:hover { color: #10151c; }
+.tempo { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; margin-left: 4px; }
+.tempo input {
+  width: 52px; font: inherit; font-size: 12px; color: var(--text);
+  background: var(--panel-soft); border: 1px solid var(--border-strong);
+  border-radius: 6px; padding: 2px 4px; font-variant-numeric: tabular-nums;
+}
+.seed-row { display: flex; align-items: center; gap: 6px; }
+
+/* accueil de la première visite */
+.welcome {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 10px 14px; background: var(--accent-soft); color: var(--text);
+  border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.welcome[hidden] { display: none; }
+.welcome p { margin: 0; flex: 1 1 420px; line-height: 1.5; }
+.welcome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.welcome .set-btn {
+  font: inherit; font-size: 12.5px; color: var(--accent); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--border-strong);
+  border-radius: 6px; padding: 4px 10px;
+}
+.welcome .set-btn:hover { border-color: var(--accent); }
+.welcome-x { font-size: 18px; line-height: 1; }
 #btn-play .ic-pause { display: none; }
 #btn-play.playing .ic-play { display: none; }
 #btn-play.playing .ic-pause { display: block; }
@@ -590,6 +622,11 @@ text.chant-chord-active {
   .tool-groups { order: 3; flex: 1 0 100%; height: 44px; border-top: 1px solid var(--border); }
   .group { padding: 4px 0; }
   .select-wrap select { max-width: 140px; }
+  /* lecteur : lecture, stop, progression, tempo et réglages tiennent sur
+     la largeur ; pages et zoom sont masqués (la largeur s'ajuste seule) */
+  .score-toolbar .pages, .score-toolbar .zoombar, .score-toolbar .vsep { display: none; }
+  #progress { width: 70px; }
+  .time { min-width: 0; }
 }
 
 /* hauteur réelle de l'écran sur mobile (barre d'adresse escamotable) */
@@ -678,6 +715,14 @@ text.chant-chord-active {
 .gb-incipit { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .gb-mode { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .gb-srcs { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* autres éditions de la même pièce : rattachées à la première ligne,
+   l'édition (colonne de droite) devient l'information principale */
+.gb-row.gb-same { margin-top: -3px; }
+.gb-row.gb-same .gb-usage { visibility: hidden; }
+.gb-row.gb-same .gb-incipit { color: var(--muted); font-weight: 400; padding-left: 14px; }
+.gb-row.gb-same .gb-incipit::before { content: "↳ "; }
+.gb-row:not(.gb-same) { margin-top: 3px; }
+.gb-row .gb-srcs { color: var(--text); }
 
 .gb-section { margin: 12px 0 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
 .gb-group { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 5px; background: var(--panel); }

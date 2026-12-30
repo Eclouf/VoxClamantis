@@ -45,7 +45,7 @@
   <div class="brand">
     <svg class="brand-icon" aria-hidden="true"><use href="#i-note"/></svg>
     <span class="brand-name">Vox Clamantis</span>
-    <span class="brand-sub">GABC · orgue</span>
+    <span class="brand-sub">GABC · orgue · chœur</span>
     <span id="version-badge" class="version-badge" title="Version du chœur synthétique"></span>
   </div>
 
@@ -146,7 +146,7 @@
   <main class="score-area" aria-label="Partition">
     <div class="score-toolbar">
       <div class="transport" role="group" aria-label="Lecture">
-        <button id="btn-play" class="tool icon-only" title="Lecture / pause" aria-label="Lecture / pause">
+        <button id="btn-play" class="tool icon-only play-btn" title="Lecture / pause (Espace)" aria-label="Lecture / pause">
           <svg aria-hidden="true" class="ic-play"><use href="#i-play"/></svg>
           <svg aria-hidden="true" class="ic-pause" hidden><use href="#i-pause"/></svg>
         </button>
@@ -155,6 +155,8 @@
         </button>
         <input id="progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Progression de la lecture">
         <span id="time" class="time">0:00 / 0:00</span>
+        <label class="tempo" title="Tempo : nombre de notes simples (punctum) par minute. Un style d'interprétation propose le sien, que l'on peut ensuite modifier.">Tempo
+          <input id="bpm" type="number" value="108" min="40" max="240" step="1" aria-label="Tempo (notes par minute)"></label>
       </div>
 
       <span class="vsep" aria-hidden="true"></span>
@@ -253,7 +255,7 @@
         <label id="transpose-target-wrap" title="Note sur laquelle placer la référence (dominante ou note de départ) ; « sa note réelle » la garde sur sa vraie note, l'octave étant toujours la plus proche du la 440">placée sur
           <select id="transpose-target"></select>
         </label>
-        <label title="Ajustement fin en demi-tons, ajouté au mode choisi">+/-
+        <label title="Ajustement fin en demi-tons, ajouté au mode choisi">Ajuster (demi-tons)
           <input id="transpose" type="number" value="0" min="-24" max="24" step="1" size="3"></label>
         <span id="transpose-info" class="param-note" aria-live="polite"></span>
       </div>
@@ -287,15 +289,13 @@
     <!-- Interprétation : rythme et exécution — recalculent la timeline -->
     <div class="settings hidden" id="settings-interp" data-tab="interp">
       <div class="set-group">
-        <span class="set-cap">Mouvement</span>
-        <label>Tempo <input id="bpm" type="number" value="108" min="40" max="240" step="1"> BPM</label>
-      </div>
-      <div class="set-group">
         <span class="set-cap">Méthode de Solesmes</span>
-        <label title="Interprétation selon Dom Mocquereau et Dom Gajard : arsis/thésis des ictus, ligne dynamique et grand rythme, accent latin, épisèmes selon la position, tempo souple. Désactivée par défaut pour un rendu d'orgue sobre (toujours appliquée au futur moteur vocal)."><input type="checkbox" id="expr"> Interprétation Solesmes</label>
-        <label title="Graine de l'aléa d'exécution (jitter, repos, nuances) : même graine = même interprétation">Graine
-          <input id="seed" type="number" value="1" min="0" max="999999" step="1" size="6">
-          <button type="button" id="btn-reseed" class="set-btn" title="Nouvelle exécution (graine au hasard)">Varier</button></label>
+        <label title="Interprétation selon Dom Mocquereau et Dom Gajard : élan et repos des ictus, ligne dynamique, accent latin, épisèmes, tempo souple. Concerne l'orgue ; décochée, l'orgue joue les notes de façon égale. Le chœur chante toujours ainsi."><input type="checkbox" id="expr"> Interprétation Solesmes (orgue)</label>
+        <div class="seed-row">
+          <label title="Chaque exécution varie un peu (respirations, nuances, légères irrégularités). Le même numéro redonne exactement la même exécution.">Exécution n°
+            <input id="seed" type="number" value="1" min="0" max="999999" step="1" size="6"></label>
+          <button type="button" id="btn-reseed" class="set-btn" title="Tirer une autre exécution au hasard">Varier</button>
+        </div>
       </div>
     </div>
     <!-- Partition : paramètres repris de GABC-Tools-Web (Typo.json) -->
@@ -348,6 +348,18 @@
         <button id="btn-copy-gabc" class="tool export-btn" title="Copier le code GABC">
           <svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Accueil : affiché à la première visite seulement -->
+    <div class="welcome" id="welcome" role="note" aria-label="Bienvenue" hidden>
+      <p><b>Bienvenue.</b> Choisissez une pièce dans les <b>Exemples</b> ou dans <b>GregoBase</b>,
+        ou tapez du GABC dans le panneau de gauche ; puis <b>▶</b> (ou la touche Espace) pour l'écouter
+        à l'orgue ou chantée par un chœur. Les réglages ⚙ choisissent les voix, le jeu d'orgue et la hauteur.</p>
+      <div class="welcome-actions">
+        <button type="button" class="set-btn" id="welcome-gb">Chercher dans GregoBase</button>
+        <button type="button" class="set-btn" id="welcome-listen">Écouter seulement (masquer le code)</button>
+        <button type="button" class="tool icon-only welcome-x" id="welcome-close" title="Fermer" aria-label="Fermer l'accueil">×</button>
       </div>
     </div>
 

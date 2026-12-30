@@ -367,6 +367,37 @@ Le but était de réduire l'écart de couleur des voyelles (6,8 dB à la fin de 
 - La couleur des voyelles ne s'améliore pas en moyenne (pire chez Solesmes, 5,2 → 6,7 dB ; meilleure chez Fontgombault, 9,3 → 8,5) : le gain vient du spectre d'ensemble et des aigus.
 - Le creux entre mots se creuse un peu (+0,5 dB) : à vérifier à l'oreille.
 
+### Étape 0.31 — Brillance de la prise, apprise par chœur
+
+Chaque enregistrement a sa propre brillance (micros, distance, époque), et le moteur la ratait toujours dans le même sens : aigus des hommes 4 à 7 dB trop faibles, sifflantes de −2 à −11 dB.
+
+- **Deux réglages par chœur** dans le moteur : `hf`, relèvement des aigus de la voix au-dessus de ~3 kHz (plateau du premier ordre, en dB), et `cons`, gain du bruit des consonnes (dB).
+- **Appris hors banc d'essai** par `tools/learn/bright_loop.py` : 6 pièces par chœur qui ne sont pas au banc, rendues, passées par l'église et comparées au vrai enregistrement (souffle aigu → `hf`, pointes de sifflantes → `cons`), en boucle fermée sur 3 passes (écart 3,58 → 0,92 dB). `profile.py` les reporte dans les profils.
+
+| Chœur | Aigus (`hf`) | Consonnes (`cons`) |
+|---|---|---|
+| Dom Gajard | +9,0 dB | −1,3 dB |
+| Triors | +8,2 | −2,8 |
+| Fontgombault | +1,2 | +7,3 |
+| Solesmes | +9,0 | −2,8 |
+| ICRSS | +6,9 | −4,0 |
+| Argentan | +0,6 | −0,3 |
+
+**Banc d'essai (24 pièces, jamais vues par l'apprentissage)**
+
+| | 0.30 | 0.31 |
+|---|---|---|
+| score global | 1,15 | **1,07** |
+| dont timbre | 1,35 | **1,29** |
+| couleur des voyelles, écart | 7,02 dB | **6,41** |
+| spectre moyen, écart | 4,76 dB | **4,43** |
+| souffle aigu 4–8 kHz, moteur − réel | −3,83 dB | **+0,45** |
+| pointes de sifflantes, moteur − réel | −1,98 dB | +2,25 |
+| creux entre mots, moteur − réel | +1,38 dB | +1,66 |
+
+- Progrès nets chez Triors (1,36 → 1,14), ICRSS (1,84 → 1,64) et Dom Gajard (1,29 → 1,26) ; Solesmes stable (0,84), avec un creux entre mots enfin proche du réel (+0,25 dB).
+- **Fontgombault recule** (1,15 → 1,31) : ses pièces d'apprentissage ont appris des consonnes plus fortes (+7,3 dB) que celles du banc. Les sifflantes dépassent maintenant le réel en moyenne (+2,3 dB ; Solesmes +4) : la part « consonnes » de l'apprentissage est la moins sûre.
+
 ### Ordre et dépendances
 
 ```

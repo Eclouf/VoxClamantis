@@ -340,9 +340,12 @@ export class Player {
     // scroll doux, throttle : uniquement si le groupe sort de la zone centrale
     const now = performance.now();
     if (now - this._lastScroll < SCROLL_MIN_INTERVAL) return;
+    // zone visible = la vue de la partition (sous les barres d'outils et
+    // les réglages), pas toute la fenêtre
     const r = group.getBoundingClientRect();
-    const vh = window.innerHeight;
-    if (r.top < vh * 0.25 || r.bottom > vh * 0.85) {
+    const vp = group.closest(".viewport");
+    const box = vp ? vp.getBoundingClientRect() : { top: 0, height: window.innerHeight };
+    if (r.top < box.top + box.height * 0.2 || r.bottom > box.top + box.height * 0.85) {
       this._lastScroll = now;
       group.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
     }

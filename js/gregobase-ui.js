@@ -201,10 +201,14 @@ function fillFilters() {
 
 /* ================= Rendu des listes ================= */
 
-function chantRow(c, { page = null, extra = "" } = {}) {
+function chantRow(c, { page = null, extra = "", same = false } = {}) {
   const checked = ui.selection.has(c.id) ? " checked" : "";
   const active = ui.detailId === c.id ? " active" : "";
-  return `<div class="gb-row${active}" data-id="${c.id}" data-page="${esc(page ?? "")}">` +
+  // « same » : autre édition de la pièce de la ligne précédente (même
+  // incipit, même type) — rattachée visuellement à la première
+  const cls = `gb-row${active}${same ? " gb-same" : ""}`;
+  return `<div class="${cls}" data-id="${c.id}" data-page="${esc(page ?? "")}"` +
+    (same ? ` title="Autre édition de « ${esc(c.incipit)} » : ${esc(c.version || "source inconnue")}"` : "") + `>` +
     `<input type="checkbox" class="gb-check" aria-label="Sélectionner ${esc(c.incipit)}"${checked}>` +
     (page !== null ? `<span class="gb-page">${esc(page)}</span>` : "") +
     `<span class="gb-usage u-${esc(c.usage)}">${esc(usageLabel(c.usage))}</span>` +
@@ -212,6 +216,11 @@ function chantRow(c, { page = null, extra = "" } = {}) {
     `<span class="gb-mode">${c.mode ? "mode " + esc(c.mode) : ""}</span>` +
     (page === null ? `<span class="gb-srcs">${esc(c.version)}</span>` : "") +
     `</div>`;
+}
+
+/** Même pièce dans une autre édition : même incipit et même type. */
+function sameChant(a, b) {
+  return a.norm === b.norm && a.usage === b.usage && !!a.norm;
 }
 
 async function runSearch() {
@@ -243,7 +252,7 @@ async function runSearch() {
   box.innerHTML =
     `<p class="gb-count">${total.toLocaleString("fr-FR")} pièce${total > 1 ? "s" : ""}` +
     (total > items.length ? ` — ${items.length} premières affichées, précisez la recherche` : "") + `</p>` +
-    items.map((c) => chantRow(c)).join("");
+    items.map((c, i) => chantRow(c, { same: i > 0 && sameChant(items[i - 1], c) })).join("");
 }
 
 /* ----- Livre : messes et offices ----- */

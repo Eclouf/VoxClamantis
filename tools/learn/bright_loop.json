@@ -1,0 +1,256 @@
+{
+ "best_pass": 3,
+ "err_db": 0.92,
+ "styles": {
+  "Dom Gajard": {
+   "hf": 9.0,
+   "cons": -1.34
+  },
+  "Triors": {
+   "hf": 8.15,
+   "cons": -2.76
+  },
+  "Fontgombault": {
+   "hf": 1.17,
+   "cons": 7.35
+  },
+  "Solesmes": {
+   "hf": 9.0,
+   "cons": -2.76
+  },
+  "ICRSS": {
+   "hf": 6.93,
+   "cons": -3.96
+  },
+  "Argentan": {
+   "hf": 0.63,
+   "cons": -0.32
+  }
+ },
+ "history": [
+  {
+   "pass": 0,
+   "sty": {
+    "Dom Gajard": {
+     "hf": 0.0,
+     "cons": 0.0
+    },
+    "Triors": {
+     "hf": 0.0,
+     "cons": 0.0
+    },
+    "Fontgombault": {
+     "hf": 0.0,
+     "cons": 0.0
+    },
+    "Solesmes": {
+     "hf": 0.0,
+     "cons": 0.0
+    },
+    "ICRSS": {
+     "hf": 0.0,
+     "cons": 0.0
+    },
+    "Argentan": {
+     "hf": 0.0,
+     "cons": 0.0
+    }
+   },
+   "err": 3.5824999999999996,
+   "diff": {
+    "Dom Gajard": [
+     -7.06,
+     -4.22
+    ],
+    "Triors": [
+     -5.7,
+     -2.57
+    ],
+    "Fontgombault": [
+     -1.11,
+     -5.21
+    ],
+    "Solesmes": [
+     -6.94,
+     -3.51
+    ],
+    "ICRSS": [
+     -4.8,
+     -1.39
+    ],
+    "Argentan": [
+     -0.35,
+     -0.11
+    ]
+   }
+  },
+  {
+   "pass": 1,
+   "sty": {
+    "Dom Gajard": {
+     "hf": 5.65,
+     "cons": 0.56
+    },
+    "Triors": {
+     "hf": 4.56,
+     "cons": -0.22
+    },
+    "Fontgombault": {
+     "hf": 0.89,
+     "cons": 3.72
+    },
+    "Solesmes": {
+     "hf": 5.55,
+     "cons": 0.03
+    },
+    "ICRSS": {
+     "hf": 3.84,
+     "cons": -0.81
+    },
+    "Argentan": {
+     "hf": 0.28,
+     "cons": -0.05
+    }
+   },
+   "err": 1.6325,
+   "diff": {
+    "Dom Gajard": [
+     -3.73,
+     -0.95
+    ],
+    "Triors": [
+     -3.05,
+     -0.16
+    ],
+    "Fontgombault": [
+     -0.35,
+     -3.99
+    ],
+    "Solesmes": [
+     -3.6,
+     -0.47
+    ],
+    "ICRSS": [
+     -2.56,
+     0.47
+    ],
+    "Argentan": [
+     -0.25,
+     0.02
+    ]
+   }
+  },
+  {
+   "pass": 2,
+   "sty": {
+    "Dom Gajard": {
+     "hf": 8.63,
+     "cons": -0.18
+    },
+    "Triors": {
+     "hf": 7.0,
+     "cons": -1.31
+    },
+    "Fontgombault": {
+     "hf": 1.17,
+     "cons": 6.77
+    },
+    "Solesmes": {
+     "hf": 8.43,
+     "cons": -1.03
+    },
+    "ICRSS": {
+     "hf": 5.89,
+     "cons": -2.21
+    },
+    "Argentan": {
+     "hf": 0.48,
+     "cons": -0.16
+    }
+   },
+   "err": 0.975416666666666,
+   "diff": {
+    "Dom Gajard": [
+     -1.76,
+     0.57
+    ],
+    "Triors": [
+     -1.43,
+     1.09
+    ],
+    "Fontgombault": [
+     0.0,
+     -0.72
+    ],
+    "Solesmes": [
+     -1.66,
+     1.34
+    ],
+    "ICRSS": [
+     -1.29,
+     1.53
+    ],
+    "Argentan": [
+     -0.19,
+     0.11
+    ]
+   }
+  },
+  {
+   "pass": 3,
+   "sty": {
+    "Dom Gajard": {
+     "hf": 9.0,
+     "cons": -1.34
+    },
+    "Triors": {
+     "hf": 8.15,
+     "cons": -2.76
+    },
+    "Fontgombault": {
+     "hf": 1.17,
+     "cons": 7.35
+    },
+    "Solesmes": {
+     "hf": 9.0,
+     "cons": -2.76
+    },
+    "ICRSS": {
+     "hf": 6.93,
+     "cons": -3.96
+    },
+    "Argentan": {
+     "hf": 0.63,
+     "cons": -0.32
+    }
+   },
+   "err": 0.9187499999999998,
+   "diff": {
+    "Dom Gajard": [
+     -1.54,
+     0.79
+    ],
+    "Triors": [
+     -0.65,
+     1.94
+    ],
+    "Fontgombault": [
+     0.04,
+     -0.3
+    ],
+    "Solesmes": [
+     -1.3,
+     1.64
+    ],
+    "ICRSS": [
+     -0.7,
+     1.84
+    ],
+    "Argentan": [
+     -0.12,
+     0.16
+    ]
+   }
+  }
+ ]
+}
