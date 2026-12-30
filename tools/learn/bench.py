@@ -172,16 +172,25 @@ def measure_synth(args):
     return e["key"], r
 
 
+# 0.32 : une pièce n'a souvent qu'une ou deux attaques après silence ou fins
+# de phrase ; mesurées sur si peu, elles pesaient jusqu'à 10 points sur le
+# score de la pièce → comptées à partir de 4 (les courbes mises en commun du
+# rapport restent)
+TRANS_MIN_N = 4
+# 0.32 : voyelle comptée si mesurée sur au moins 60 trames de part et d'autre
+VOWEL_MIN_N = 60
+
+
 def trans_feats(c):
     if not c or c.get("skip"):
         return {}
     f = TR.features(TR.merge([c]))
     out = {}
-    if f.get("onset") and f["onset"]["n"] >= 2:
+    if f.get("onset") and f["onset"]["n"] >= TRANS_MIN_N:
         out["onset_cents"] = f["onset"]["start"]
         if np.isfinite(f["onset"]["settle_ms"]):
             out["onset_settle"] = f["onset"]["settle_ms"]
-    if f.get("end") and f["end"]["n"] >= 2:
+    if f.get("end") and f["end"]["n"] >= TRANS_MIN_N:
         out["end_fall"] = f["end"]["fall200"]
     return out
 
@@ -192,19 +201,27 @@ def compare(s, r, fs, fr, tr_real=None):
     if not s.get("ok"):
         out["fail"] = s.get("why") or f"alignement q={s.get('q_med')}"
         return out
-    # couleur des voyelles : écart d'enveloppe 150–4000 Hz, décalage commun ôté
+    # couleur des voyelles : écart de FORME d'enveloppe 150–4000 Hz, le niveau
+    # propre de chaque voyelle ôté (0.32). Ce niveau, mesuré sur le vrai
+    # enregistrement, n'est pas fiable : des trames de silence ou de souffle
+    # attribuées à une voyelle la font sortir jusqu'à 25 dB sous les autres
+    # (Solesmes, Sanctus X), et l'écart entier comptait comme « couleur ».
+    # Il reste en diagnostic (vowel_lvl), hors score.
     sv, rv = s.get("vowels", {}), r.get("vowels", {})
-    vs = [v for v in "aeiou" if v in sv and v in rv]
+    vs = [v for v in "aeiou" if v in sv and v in rv
+          and sv[v].get("n", 0) >= VOWEL_MIN_N and rv[v].get("n", 0) >= VOWEL_MIN_N]
     if vs:
         f = np.arange(len(sv[vs[0]]["env_db"])) * 2 * A.SR / 512
         band = (f >= 150) & (f <= 4000)
         D = {v: np.array(sv[v]["env_db"])[band] - np.array(rv[v]["env_db"])[band] for v in vs}
         off = np.mean([d.mean() for d in D.values()])
-        out["vowel"] = {v: round(float(np.sqrt(np.mean((d - off) ** 2))), 2) for v, d in D.items()}
+        out["vowel_lvl"] = {v: round(float(d.mean() - off), 1) for v, d in D.items()}
+        D = {v: d - d.mean() for v, d in D.items()}
+        out["vowel"] = {v: round(float(np.sqrt(np.mean(d ** 2))), 2) for v, d in D.items()}
         out["vowel_rms"] = round(float(np.mean(list(out["vowel"].values()))), 2)
         # où : écart moyen par bande (comme vowelEq), positif = moteur trop fort
         fb = f[band]
-        out["vowel_bands"] = {v: [round(float((d - off)[(fb >= lo) & (fb < hi)].mean()), 1)
+        out["vowel_bands"] = {v: [round(float(d[(fb >= lo) & (fb < hi)].mean()), 1)
                                   for lo, hi in ((150, 600), (600, 1400), (1400, 2600), (2600, 4000))] for v, d in D.items()}
     for k in ("note", "syllabe", "mot"):
         if k in s.get("dips_db", {}) and k in r.get("dips_db", {}):
@@ -266,7 +283,7 @@ def run(label, root, keep_wav, jobs):
         trr = json.load(open(tp)) if os.path.exists(tp) else None
         res["pieces"].append({**{k: e[k] for k in ("key", "choir", "gb_id", "incipit")},
                               "diff": compare(s, r, s.get("fullband"), real[e["key"]], trr),
-                              "synth": {k: s.get(k) for k in ("q_med", "dips_db", "repercussion_db", "glide_ms", "s_per_beat", "trans")}})
+                              "synth": {k: s.get(k) for k in ("q_med", "dips_db", "repercussion_db", "glide_ms", "s_per_beat", "trans", "vowels")}})
     os.makedirs(os.path.join(BENCH, "results"), exist_ok=True)
     json.dump(res, open(os.path.join(BENCH, "results", f"{label}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{time.time() - t0:.0f} s au total")

@@ -398,6 +398,29 @@ Chaque enregistrement a sa propre brillance (micros, distance, époque), et le m
 - Progrès nets chez Triors (1,36 → 1,14), ICRSS (1,84 → 1,64) et Dom Gajard (1,29 → 1,26) ; Solesmes stable (0,84), avec un creux entre mots enfin proche du réel (+0,25 dB).
 - **Fontgombault recule** (1,15 → 1,31) : ses pièces d'apprentissage ont appris des consonnes plus fortes (+7,3 dB) que celles du banc. Les sifflantes dépassent maintenant le réel en moyenne (+2,3 dB ; Solesmes +4) : la part « consonnes » de l'apprentissage est la moins sûre.
 
+### Étape 0.32 — Banc d'essai fiabilisé ; aigus sur le souffle seul
+
+**Mesure de la couleur des voyelles.** Quelques pièces dominaient l'écart (Solesmes Sanctus X, « i » 18 dB ; Fontgombault Sanctus I, « a » 15 dB). Les enveloppes réelles y étaient normales ; c'est le **niveau** propre de la voyelle, mesuré sur le vrai enregistrement, qui était faux : le « i » du Sanctus X sortait 25 dB sous les autres voyelles, sans doute à cause de trames de silence ou de souffle attribuées à la voyelle. Le banc n'ôtait qu'un décalage commun, si bien que ce niveau faux comptait entièrement comme « couleur ». Désormais :
+- la couleur compare la **forme** de chaque voyelle, son niveau propre ôté (gardé en diagnostic, `vowel_lvl`) ;
+- une voyelle n'est comptée qu'avec au moins 60 trames de part et d'autre ;
+- attaques après silence et fins de phrase n'entrent dans le score d'une pièce qu'à partir de 4 événements (elles pesaient jusqu'à 10 points sur une pièce, pour une ou deux fins mesurées).
+
+**Effet sur les versions précédentes (nouvelle mesure)** : 0.29 = 1,05 ; 0.30 = 0,96 ; 0.31 = 0,97. La 0.31 n'apportait donc rien : son relèvement des aigus (premier ordre dès 3 kHz, jusqu'à +9 dB) éclaircissait aussi les voyelles (+2 à +4 dB à 2,6–4 kHz ; forme des voyelles 3,96 → 4,63 dB).
+
+**Correction.** Le relèvement est un passe-haut du second ordre à 6 kHz, ajouté à la voix : il touche le souffle et les sifflantes, presque plus les voyelles. Réappris par chœur hors banc (`bright_loop.py`).
+
+| | 0.30 | 0.31 | 0.32 (6 kHz) | essai 4,5 kHz, ±12 dB |
+|---|---|---|---|---|
+| score global | 0,96 | 0,97 | **0,94** | 0,96 |
+| couleur des voyelles (forme) | 3,96 dB | 4,63 | **3,92** | 4,68 |
+| spectre moyen | 4,76 dB | 4,43 | 4,02 | **3,63** |
+| souffle aigu 4–8 kHz, moteur − réel | −3,83 dB | +0,45 | −3,08 | **+0,44** |
+| pointes de sifflantes | −1,98 dB | +2,25 | **−1,71** | +2,03 |
+| creux entre mots, moteur − réel | +1,38 dB | +1,66 | **+0,75** | +1,21 |
+
+- À 6 kHz, l'apprentissage bute sur la limite (+9 dB) pour quatre chœurs d'hommes et les aigus restent 3 dB sous le réel. À 4,5 kHz, il les rattrape, mais les voyelles s'éclaircissent de nouveau : relever les aigus de la voix ne peut pas corriger à la fois le souffle et les voyelles. Dans un vrai chœur, ces aigus viennent surtout du souffle et des consonnes ; c'est là qu'il faudra les chercher.
+- Fontgombault reste en retrait (0,88 en 0.30 → 1,03) : ses pièces d'apprentissage réclament des consonnes plus fortes (+7 dB) que celles du banc.
+
 ### Ordre et dépendances
 
 ```

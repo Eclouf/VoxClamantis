@@ -32,4 +32,6 @@
 //         (≈ 1,5 kHz), F2 du a plus haut (1300 Hz) ; couleur recalibrée
 // 0.31.0  brillance de la prise par chœur (aigus de la voix, bruit des
 //         consonnes), apprise hors banc d'essai
-export const VERSION = "0.31.0";
+// 0.32.0  aigus par chœur sur le souffle seul (au-dessus de 5 kHz) : les
+//         voyelles ne sont plus éclaircies ; banc d'essai plus fiable
+export const VERSION = "0.32.0";

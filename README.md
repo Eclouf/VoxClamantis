@@ -98,6 +98,14 @@ Du plus récent au plus ancien.
   au-dessus de 3 kHz (`hf`, +7 à +9 dB chez la plupart des chœurs d'hommes)
   et bruit des consonnes (`cons`), appris par `tools/learn/bright_loop.py`
   sur des pièces hors banc d'essai. Banc : 1,15 → 1,07.
+- Version 0.32 : banc d'essai plus fiable — la couleur des voyelles compare
+  leur forme seule (le niveau propre d'une voyelle, mesuré sur le vrai
+  enregistrement, pouvait être faussé de 25 dB par des trames de silence),
+  au moins 60 trames par voyelle, fins de phrase comptées à partir de 4.
+  Avec cette mesure, la 0.31 n'apportait rien (0,96 → 0,97) : son
+  relèvement des aigus, dès 3 kHz, éclaircissait aussi les voyelles. Il
+  agit désormais au-dessus de 5 kHz (second ordre à 6 kHz), réappris par
+  chœur. Banc : 0,96 (0.30) → 0,94.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 
