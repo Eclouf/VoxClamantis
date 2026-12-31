@@ -376,6 +376,9 @@ def main():
     # apprise en boucle hors banc d'essai par bright_loop.py (0.31)
     bf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bright_loop.json")
     bright = json.load(open(bf, encoding="utf-8")).get("styles", {}) if os.path.exists(bf) else {}
+    # couleur des voyelles apprise en boucle hors banc d'essai (vowel_loop.py, 0.35)
+    vf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vowel_loop.json")
+    vloop = json.load(open(vf, encoding="utf-8")).get("styles", {}) if os.path.exists(vf) else {}
     print(f"{'chœur':<14}{'pièces':>7}{'ok':>5}  BPM   barres (total/nôtre) 1/2/3/4     nuances  creux syl/mot")
     for choir, rs in sorted(by.items(), key=lambda kv: -len(kv[1])):
         ok = [r for r in rs if r.get("ok")]
@@ -463,6 +466,9 @@ def main():
             # femmes : harmoniques espacées de 400 Hz et plus, enveloppe mal
             # dessinée → correction prudente (cf. vowels : pas de formants appris)
             veq = vowel_eq(real, vcal[part]["env_db"], *((0.6, 4.0) if part == "women" else (VEQ_WEIGHT, VEQ_MAX)))
+            # 0.35 : réglée en boucle fermée hors banc (vowel_loop.py), si disponible
+            if choir in vloop:
+                veq = vloop[choir]
             if veq:
                 styles[choir]["vowelEq"] = veq          # couleur par voyelle (4 bandes, dB)
                 print(f"{'':14}voyelles (dB à 380/1000/2100/3400 Hz) {veq}")

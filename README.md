@@ -117,6 +117,12 @@ Du plus récent au plus ancien.
   de salle et de micros plus que de voix, qu'une voix moins pressée ne
   comble pas. Banc, moyenne par pièce : 0,98 → 0,94 ; couleur des voyelles
   3,92 → 3,67 dB, spectre moyen 3,92 → 3,34 dB.
+- Version 0.35 : couleur des voyelles (`vowelEq`) apprise en boucle fermée
+  sur des pièces hors banc d'essai (`tools/learn/vowel_loop.py`), avec la
+  mesure de forme du banc ; seul l'écart de chaque voyelle à la voyelle
+  moyenne est corrigé. Souffle et consonnes réappris par-dessus. Banc :
+  médiane 0,91 → 0,85, moyenne par pièce 0,94 → 0,93 ; couleur des
+  voyelles 3,67 → 3,48 dB.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 

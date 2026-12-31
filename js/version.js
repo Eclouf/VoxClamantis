@@ -36,4 +36,5 @@
 //         voyelles ne sont plus éclaircies ; banc d'essai plus fiable
 // 0.33.0  souffle rayonné relevé au-dessus de 6 kHz, appris par chœur
 // 0.34.0  grave de la prise (sous ~250 Hz) relevé, appris par chœur
-export const VERSION = "0.34.0";
+// 0.35.0  couleur des voyelles apprise en boucle fermée, hors banc d'essai
+export const VERSION = "0.35.0";

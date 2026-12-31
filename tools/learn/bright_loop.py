@@ -116,7 +116,7 @@ def main():
     print(f"{len(train)} pièces d'apprentissage : " + ", ".join(f"{c} {sum(e['choir'] == c for e in train)}" for c in B.CHOIRS))
     if a.low:
         return low_loop(a, prev, train)
-    sty = {c: ({"hf": prev.get(c, {}).get("hf", 0.0), "air": 0.0, "cons": prev.get(c, {}).get("cons", 0.0)}
+    sty = {c: ({**prev.get(c, {}), "hf": prev.get(c, {}).get("hf", 0.0), "air": 0.0, "cons": prev.get(c, {}).get("cons", 0.0)}
                if a.air else {"hf": 0.0, "cons": 0.0}) for c in B.CHOIRS}
     knob = "air" if a.air else "hf"
     hist = []
@@ -130,7 +130,7 @@ def main():
                         for c, v in d.items()), flush=True)
         if k == a.passes:
             break
-        for c, (dm, dp) in d.items():
+        for c, (dm, dp, *_) in d.items():
             k = float(np.clip(sty[c][knob] - STEP * dm, -12.0 if a.air else -LIM, 12.0 if a.air else LIM))
             # les pointes suivent les aigus (≈ moitié de leur part)
             cons = float(np.clip(sty[c]["cons"] - STEP * (dp - 0.5 * dm), -LIM, LIM))

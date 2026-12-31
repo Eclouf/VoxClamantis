@@ -458,6 +458,29 @@ Une fois le souffle et les aigus réglés, le plus gros écart restant tenait da
 - 17 pièces sur 24 se rapprochent du réel. Le recul de la médiane vient de quelques pièces dont les creux et la répercussion bougent, dans les deux sens (Fontgombault Sanctus I : répercussion +2,4 dB) : le grave, plus réverbéré dans l'église, remplit un peu les creux.
 - Il reste chez les hommes un manque de grave sur « a » et « i » (−6 à −8 dB à 150 Hz, −2 à −3 dB jusqu'à 550 Hz) ; chez les femmes, « e », « o » et « u » le dépassent maintenant légèrement à 150 Hz.
 
+### Étape 0.35 — La couleur des voyelles apprise en boucle
+
+Après la 0.34, la couleur des voyelles (3,67 dB) restait l'écart le plus lourd du score.
+
+**Formants hauts des hommes : rejetés.** Tous les chœurs d'hommes montraient −1,5 à −4 dB vers 2,4–2,8 kHz et +1 à +7 dB vers 3–4 kHz, sur toutes les voyelles : un « formant du chanteur » trop haut. F4 et F5 abaissés (3,3 / 3,9 → 3,0 / 3,55 kHz) inversent l'écart et éteignent les aigus (sifflantes −4,2 dB) ; F4 seul (3,15 kHz) remet cette zone en place sans que le score suive.
+
+**Retenu : `vowelEq` apprise en boucle fermée** (`tools/learn/vowel_loop.py`). Comme `bright_loop.py` : 6 pièces par chœur hors banc, rendues avec la correction courante (`VOX_VEQ`), passées par l'église et analysées comme le banc (forme de chaque voyelle, niveau propre ôté) ; l'écart médian est ajusté sur les 4 cloches, en 3 passes. En 0.30, le même essai avait échoué (apprentissage 4,27 → 4,21 dB) sur une mesure faussée par le niveau des voyelles.
+- Laissée libre, la boucle fait mieux à l'apprentissage (3,77 → 3,21 dB), mais les cloches dérivent ensemble (jusqu'à ±4–6 dB sur une bande, commun à toutes les voyelles) : elles reprennent la couleur d'ensemble, que `low`, `hf` et `air` règlent déjà, et les aigus tombent (−2,0 dB).
+- Retenu : seul l'écart de chaque voyelle **à la voyelle moyenne** du chœur est corrigé, moindres carrés régularisés pour que deux cloches voisines ne s'échangent pas leur gain (apprentissage 3,77 → 3,54 dB). Souffle et consonnes sont ensuite réappris par-dessus (`bright_loop.py --air`). `profile.py` prend la `vowelEq` de `vowel_loop.json` quand il existe.
+
+| | 0.34 | F4/F5 abaissés | F4 seul | boucle libre | boucle relative | **0.35** (+ souffle et consonnes réappris) |
+|---|---|---|---|---|---|---|
+| score, médiane (rapport) | 0,91 | 0,99 | 0,88 | 0,87 | 0,87 | **0,85** |
+| score, moyenne par pièce | 0,940 | 1,080 | 0,962 | 0,968 | 0,945 | **0,929** |
+| couleur des voyelles (forme) | 3,67 dB | 4,37 | 3,75 | **3,46** | 3,48 | 3,48 |
+| spectre moyen | **3,34 dB** | 4,02 | 3,55 | 3,67 | 3,71 | 3,61 |
+| souffle aigu 4–8 kHz, moteur − réel | **−0,86 dB** | −3,02 | −1,46 | −2,02 | −0,89 | −1,29 |
+| pointes de sifflantes | **−0,17 dB** | −4,21 | −1,55 | −1,27 | −1,48 | −1,21 |
+
+- Gain modeste, dans le même sens sur la médiane et la moyenne ; l'articulation progresse aussi (0,667 → 0,640 en moyenne). Le spectre moyen et les sifflantes reculent un peu : les cloches agissent aussi sur la voix pendant les consonnes.
+- Il reste chez les hommes le manque de grave de « a » et « i » (−6 dB à 150 Hz), l'excès de « o » vers 550–850 Hz (+4 dB) et le creux vers 2,4 kHz (−2 à −3 dB), que les cloches à 380 Hz et 2,1 kHz atteignent mal.
+- Corrigé au passage dans `bright_loop.py --air` : depuis la 0.34, ce mode perdait le grave (`low`) et plantait sur la mesure du grave.
+
 ### Ordre et dépendances
 
 ```
