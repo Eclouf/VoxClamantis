@@ -164,6 +164,31 @@ def occurrences(path):
     return segs
 
 
+# erreur d'octave (0.36) : YIN prend parfois la sous-octave sur une prise
+# réverbérée — 15 pièces de Fontgombault sur 115, 3 d'ICRSS, 1 de Dom Gajard,
+# chantées d'après lui vers MIDI 42–46 (sol2) quand leur chœur chante vers
+# 56–58. Vérifié à 16 kHz sur les 4 pièces du banc : les harmoniques impairs
+# de la hauteur mesurée ne dépassent pas le fond, les pairs le dominent de
+# 4 à 9 dB → la vraie fondamentale est une octave plus haut. Le banc faisait
+# chanter le moteur une octave trop bas sur ces pièces. Règle : hauteur
+# médiane hors de la tessiture plausible du chœur → les trames de l'octave
+# fautive sont ramenées d'une octave. Chœurs inconnus : rien.
+WOMEN = {"Argentan"}
+SUNG_RANGE = {"men": (47, 67), "women": (55, 79)}
+
+
+def octave_fix(midi, voiced, choir):
+    if not choir or choir in ("?", "moteur"):
+        return midi, 0
+    lo, hi = SUNG_RANGE["women" if choir in WOMEN else "men"]
+    med = float(np.median(midi[voiced])) if voiced.any() else 0
+    if med and med < lo:
+        return np.where(midi < med + 6, midi + 12, midi), 12
+    if med > hi:
+        return np.where(midi > med - 6, midi - 12, midi), -12
+    return midi, 0
+
+
 # ---------------------------------------------------------------- mesures
 def analyze_one(item, tl, x, keep=None):
     """keep : dict facultatif, reçoit la hauteur alignée (rel, voiced, db,
@@ -174,6 +199,7 @@ def analyze_one(item, tl, x, keep=None):
     midi = 69 + 12 * np.log2(np.maximum(f0, 1) / 440)
     thr = np.percentile(db, 25)
     voiced = (conf > 0.75) & (db > thr)
+    midi, oct_fix = octave_fix(midi, voiced, item.get("choir"))
     notes = np.array([[n[0], n[1], n[2]] for n in tl["notes"]], float)
     rests = tl["rests"]
     cands = key_candidates(midi, voiced, tl["notes"])
@@ -207,7 +233,7 @@ def analyze_one(item, tl, x, keep=None):
     res = {"ok": q_med < 0.35 and q_in > 0.6, "q_med": round(q_med, 3), "q_in": round(q_in, 3),
            "shift": round(float(shift), 2), "cost": round(float(cost), 3),
            "drift_range": round(float(drift.max() - drift.min()), 3),
-           "duration": round(len(x) / SR, 1)}
+           "duration": round(len(x) / SR, 1), "octave_fix": oct_fix}
     if not res["ok"]:
         return res
     # hauteur chantée : médiane absolue (MIDI) et dominante probable
@@ -462,7 +488,11 @@ def key_of(item):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--choir"); ap.add_argument("--limit", type=int, default=0); ap.add_argument("--force", action="store_true")
+    ap.add_argument("--keys", help="fichier : une clé d'analyse par ligne (réanalyse ciblée, implique --force)")
     a = ap.parse_args()
+    only = set(open(a.keys).read().split()) if a.keys else None
+    if only:
+        a.force = True
     corpus = json.load(open(os.path.join(DATA, "corpus.json"), encoding="utf-8"))
     base = corpus["base"]
     items = [e for e in corpus["items"] if e.get("gb_id") and (not a.choir or e["choir"] == a.choir)]
@@ -470,6 +500,8 @@ def main():
     done = 0
     for e in items:
         out = os.path.join(DATA, "analysis", key_of(e) + ".json")
+        if only is not None and key_of(e) not in only:
+            continue
         if os.path.exists(out) and not a.force:
             continue
         tlp = os.path.join(DATA, "timelines", f"{e['gb_id']}.json")

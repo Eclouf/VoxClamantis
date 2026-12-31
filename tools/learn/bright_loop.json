@@ -15,9 +15,9 @@
    "low": 7.47
   },
   "Fontgombault": {
-   "hf": 2.21,
-   "air": 3.01,
-   "cons": 7.73,
+   "hf": 6.39,
+   "air": 4.58,
+   "cons": 9.0,
    "low": 9.0
   },
   "Solesmes": {
@@ -336,5 +336,10 @@
     ]
    }
   }
- ]
+ ],
+ "octave_036": {
+  "Fontgombault": {
+   "low": 9.0
+  }
+ }
 }

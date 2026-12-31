@@ -123,6 +123,13 @@ Du plus récent au plus ancien.
   moyenne est corrigé. Souffle et consonnes réappris par-dessus. Banc :
   médiane 0,91 → 0,85, moyenne par pièce 0,94 → 0,93 ; couleur des
   voyelles 3,67 → 3,48 dB.
+- Version 0.36 : l'analyse des enregistrements corrige les hauteurs lues une
+  octave trop bas (ou trop haut) : 20 pièces du corpus, surtout
+  Fontgombault, étaient rendues une octave sous le chant réel. La hauteur
+  médiane doit tomber dans la tessiture du chœur (hommes MIDI 47–67,
+  femmes 55–79). Fontgombault réappris sur la bonne octave. Banc, sur la
+  référence corrigée : moyenne par pièce 0,990 → 0,978, médiane
+  0,88 → 0,87 ; Fontgombault 1,24 → 1,11.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 

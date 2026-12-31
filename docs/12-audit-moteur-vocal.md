@@ -481,6 +481,36 @@ Après la 0.34, la couleur des voyelles (3,67 dB) restait l'écart le plus lourd
 - Il reste chez les hommes le manque de grave de « a » et « i » (−6 dB à 150 Hz), l'excès de « o » vers 550–850 Hz (+4 dB) et le creux vers 2,4 kHz (−2 à −3 dB), que les cloches à 380 Hz et 2,1 kHz atteignent mal.
 - Corrigé au passage dans `bright_loop.py --air` : depuis la 0.34, ce mode perdait le grave (`low`) et plantait sur la mesure du grave.
 
+### Étape 0.36 — La bonne octave
+
+**Écarté d'abord, sans effet ou nuisible :**
+- profondeur de la répercussion réglable (`style.rep`, de 0,2× à 3×) : l'écart d'apprentissage ne bouge pas ;
+- `dynScale` appris en boucle fermée : il converge à l'apprentissage mais le banc recule (moyenne 0,929 → 0,957, voyelles 3,48 → 4,12 dB) ;
+- 6 cloches de voyelles au lieu de 4 : apprentissage 3,55 → 3,54 dB, rien.
+
+**Trouvé : des hauteurs lues une octave trop bas.** Fontgombault et ICRSS restaient les pires chœurs du banc, avec un « a » et un « i » auxquels manquait le grave. Leurs pièces sortaient de l'analyse vers MIDI 41–45 (fa–la grave), sous la tessiture d'un chœur d'hommes. Un test des harmoniques à 16 kHz sur les 4 pièces du banc concernées le confirme : les harmoniques impairs de la hauteur lue sont au niveau du bruit, les pairs 4 à 9 dB au-dessus. La vraie fondamentale est donc l'octave au-dessus ; YIN à 8 kHz prenait la sous-octave. Le moteur rendait donc ces pièces une octave trop bas, et `hf`, `cons`, `air`, `low` et `vowelEq` avaient été appris sur ces rendus faux.
+
+**Correction (`tools/learn/analyze.py`).** Si la hauteur médiane chantée sort de la tessiture du chœur (hommes MIDI 47–67, femmes 55–79), les trames de l'octave fautive sont décalées de 12 demi-tons ; l'analyse note `octave_fix`. Un détecteur par saillance des harmoniques, essayé d'abord, n'était pas fiable à 8 kHz : il signalait le Magnificat d'ICRSS à tort et en manquait d'autres. Nouvelle option `--keys FICHIER` pour réanalyser des pièces choisies. Ont été réanalysées 20 pièces : Fontgombault 15, ICRSS 4 (dont une lue trop haut, *Regis superni*), Dom Gajard 1 (*Ite missa est* IX). Toutes tombent maintenant entre MIDI 50,6 et 56,7. Sur le banc, 4 pièces changent de transposition : Fontgombault *Dirigatur*, *Sanctus* I et *Agnus Dei* XII, ICRSS *Dixit*.
+
+**Réapprentissage.** Avec la référence corrigée, le moteur 0.35 recule (moyenne 0,929 → 0,990), mais seulement sur Fontgombault (1,03 → 1,24) et ICRSS (1,52 → 1,66) : leurs réglages étaient faits pour les rendus faux. `hf`/`cons`, `air`, `low` puis `vowelEq` ont été réappris pour ces deux chœurs.
+- Fontgombault y gagne (1,24 → 1,11) : spectre moyen 4,38 → 3,71 dB, sifflantes −2,9 → −1,0. Il réclame toujours des consonnes et un grave en butée (9).
+- ICRSS y perd (1,66 → 1,77) : il garde ses réglages 0.35. Ses écarts (spectre 7,7 dB, sifflantes −14,6) tiennent sans doute à la prise et ne se règlent pas ainsi.
+
+| | 0.35 (référence fausse) | 0.35 sur référence corrigée | les deux réappris | **0.36** (Fontgombault réappris) |
+|---|---|---|---|---|
+| score, médiane (rapport) | 0,85 | 0,88 | 0,87 | **0,87** |
+| score, moyenne par pièce | 0,929 | 0,990 | 0,983 | **0,978** |
+| Fontgombault | 1,03 | 1,24 | 1,11 | **1,11** |
+| ICRSS | 1,52 | 1,66 | 1,77 | 1,73 |
+| couleur des voyelles (forme) | 3,48 dB | 3,44 | 3,48 | 3,45 |
+| spectre moyen | 3,61 dB | 3,79 | 3,61 | 3,61 |
+| souffle aigu 4–8 kHz, moteur − réel | −1,29 dB | −1,62 | −1,80 | −1,65 |
+| pointes de sifflantes | −1,21 dB | −1,82 | −1,82 | −1,82 |
+
+- La première colonne ne se compare pas aux autres : elle mesure Fontgombault et ICRSS contre des enregistrements analysés à la mauvaise octave.
+- ICRSS bouge un peu (1,66 → 1,73) alors que ses réglages appris sont ceux de la 0.35. Les petits changements de tenues et de durées dus à l'analyse corrigée suffisent à faire varier sa mesure de répercussion (*Magnificat* −0,1 → +1,2 dB). Cela montre la sensibilité de cette mesure.
+- Les autres profils bougent à peine (durées, tenues, formants à 1–4 Hz près) : 20 analyses ont changé dans les moyennes du corpus.
+
 ### Ordre et dépendances
 
 ```
