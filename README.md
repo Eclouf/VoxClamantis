@@ -130,6 +130,12 @@ Du plus récent au plus ancien.
   femmes 55–79). Fontgombault réappris sur la bonne octave. Banc, sur la
   référence corrigée : moyenne par pièce 0,990 → 0,978, médiane
   0,88 → 0,87 ; Fontgombault 1,24 → 1,11.
+- Version 0.37 : place des formants F1 et F2 de chaque voyelle apprise en
+  boucle fermée hors banc d'essai, par chœur (`style.fmt`,
+  `tools/learn/fmt_loop.py`). Seul l'écart de chaque voyelle à la voyelle
+  moyenne est corrigé ; les décalages restent petits (1 à 4 % le plus
+  souvent). Banc : moyenne par pièce 0,978 → 0,972 ; couleur des voyelles
+  3,45 → 3,32 dB, spectre moyen 3,61 → 3,51 dB.
 
 ### GregoBase, onglet Export, repère de lecture (`f92469c`)
 

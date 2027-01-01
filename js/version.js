@@ -39,4 +39,5 @@
 // 0.35.0  couleur des voyelles apprise en boucle fermée, hors banc d'essai
 // 0.36.0  hauteur des enregistrements corrigée d'une octave (analyse) ;
 //         Fontgombault réappris sur la bonne octave
-export const VERSION = "0.36.0";
+// 0.37.0  place de F1 / F2 par voyelle apprise en boucle fermée, par chœur
+export const VERSION = "0.37.0";

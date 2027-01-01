@@ -511,6 +511,31 @@ Après la 0.34, la couleur des voyelles (3,67 dB) restait l'écart le plus lourd
 - ICRSS bouge un peu (1,66 → 1,73) alors que ses réglages appris sont ceux de la 0.35. Les petits changements de tenues et de durées dus à l'analyse corrigée suffisent à faire varier sa mesure de répercussion (*Magnificat* −0,1 → +1,2 dB). Cela montre la sensibilité de cette mesure.
 - Les autres profils bougent à peine (durées, tenues, formants à 1–4 Hz près) : 20 analyses ont changé dans les moyennes du corpus.
 
+### Étape 0.37 — La place des formants apprise en boucle
+
+Après la 0.36, chez les hommes, « o » et « u » gardaient trop d'énergie vers 550–850 Hz et trop peu vers 1200 Hz. « a » manquait de grave et avait un léger excès vers 700–1000 Hz. Plusieurs cloches de `vowelEq` étaient en butée (±6 dB) : une cloche change le niveau d'une bande, pas la place d'un pic.
+
+**Nouveau réglage `style.fmt`** : pour chaque voyelle, F1 et F2 sont décalés d'un facteur (log, ±0,2 dans le moteur), appliqué après les F2 / F3 mesurés sur le corpus.
+
+**`tools/learn/fmt_loop.py`.** Mêmes pièces hors banc et même mesure de forme que `vowel_loop.py`. L'effet d'un décalage sur la forme n'a pas de formule simple, il est donc mesuré : un rendu avec F1 de toutes les voyelles décalé de 6 %, un autre pour F2. Comme chaque voyelle est mesurée à part, un rendu par formant suffit. On obtient une jacobienne par voyelle (bandes × 2), puis des moindres carrés régularisés, en 3 passes. Pour chaque chœur, la meilleure passe est gardée.
+- **Laissée libre (0.37a)**, la boucle fait mieux à l'apprentissage (3,58 → 3,36 dB). Mais elle abaisse F1 de toutes les voyelles de Fontgombault jusqu'à la butée (−18 %), et reprend ainsi le grave d'ensemble que `low` (déjà à +9 dB) ne donne plus. Avec F1 si près des harmoniques, les creux entre notes et la répercussion se creusent, et même la hauteur mesurée sur le rendu se décale (attaque, glissé). Fontgombault passe de 1,11 à 1,28. C'est la même dérive commune qu'en 0.35.
+- **Retenu (0.37b)** : comme pour `vowelEq`, seul l'écart de chaque voyelle à la voyelle moyenne du chœur est corrigé (jacobienne et écart moyens ôtés), avec une butée à ±0,12. Les décalages restent petits, 1 à 4 % le plus souvent (ICRSS : « e » F1 +10 %, « o » F1 −7 %). Dom Gajard garde ses formants : aucune passe ne fait mieux.
+- `vowelEq` réappris ensuite par-dessus (0.37c) : rien de plus (apprentissage 3,52 → 3,50 dB, banc 0,973). Les cloches de la 0.36 sont gardées.
+
+| | 0.36 | F1/F2 libres | **0.37** (relatifs) | + cloches réapprises |
+|---|---|---|---|---|
+| score, médiane (rapport) | 0,87 | 0,88 | **0,87** | 0,87 |
+| score, moyenne par pièce | 0,978 | 1,015 | **0,972** | 0,973 |
+| dont timbre (rapport) | 0,92 | **0,88** | 0,89 | 0,89 |
+| dont articulation (rapport) | **0,51** | 0,62 | 0,54 | 0,55 |
+| couleur des voyelles (forme) | 3,45 dB | 3,44 | **3,32** | 3,34 |
+| spectre moyen | 3,61 dB | 3,55 | **3,51** | 3,53 |
+| souffle aigu 4–8 kHz, moteur − réel | −1,65 dB | −1,64 | **−1,28** | −1,58 |
+| pointes de sifflantes | −1,82 dB | −1,81 | **−1,62** | −1,66 |
+
+- Le gain est petit mais va dans le même sens sur le timbre. L'articulation recule un peu, surtout chez Solesmes (0,47 → 0,61) : bouger un formant change le niveau des harmoniques d'une note à l'autre, et les mesures de creux y sont sensibles.
+- L'essentiel de l'écart de forme ne tient donc pas à la place de F1 et F2. Restent le creux commun vers 2,4 kHz chez les hommes (−2 à −3 dB, toutes voyelles) et le grave de « a » et « i » (−6 dB à 150 Hz).
+
 ### Ordre et dépendances
 
 ```

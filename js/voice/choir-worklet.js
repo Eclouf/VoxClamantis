@@ -676,6 +676,17 @@ class ChoirProcessor extends AudioWorkletProcessor {
         V.men[v].F[i] *= rc; V.women[v].F[i] *= rc;
       }
     }
+    // place de F1 et F2 par voyelle, apprise en boucle fermée hors banc
+    // (0.37, style.fmt, log du facteur, tools/learn/fmt_loop.py) : les
+    // cloches de vowelEq changent le niveau d'une bande, pas la place d'un pic
+    const fm = (st && st.fmt) || {};
+    for (const [v, k] of Object.entries(fm)) {
+      if (!VOWELS.men[v] || !Array.isArray(k)) continue;
+      for (let i = 0; i < 2; i++) {
+        const r = Math.exp(Math.max(-0.2, Math.min(0.2, k[i] || 0)));
+        V.men[v].F[i] *= r; V.women[v].F[i] *= r;
+      }
+    }
     this.vowels = V;
     this.legatoDepth = st && st.legatoDepth ? Math.max(0.4, Math.min(1.4, st.legatoDepth)) : 1;
     this.dynExp = 4.8 * (st && st.dynScale ? Math.max(0.5, Math.min(1.6, st.dynScale)) : 1);

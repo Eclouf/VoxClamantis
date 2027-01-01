@@ -379,6 +379,9 @@ def main():
     # couleur des voyelles apprise en boucle hors banc d'essai (vowel_loop.py, 0.35)
     vf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vowel_loop.json")
     vloop = json.load(open(vf, encoding="utf-8")).get("styles", {}) if os.path.exists(vf) else {}
+    # place de F1 / F2 par voyelle apprise en boucle hors banc (fmt_loop.py, 0.37)
+    ff = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fmt_loop.json")
+    floop = json.load(open(ff, encoding="utf-8")).get("styles", {}) if os.path.exists(ff) else {}
     print(f"{'chœur':<14}{'pièces':>7}{'ok':>5}  BPM   barres (total/nôtre) 1/2/3/4     nuances  creux syl/mot")
     for choir, rs in sorted(by.items(), key=lambda kv: -len(kv[1])):
         ok = [r for r in rs if r.get("ok")]
@@ -472,6 +475,9 @@ def main():
             if veq:
                 styles[choir]["vowelEq"] = veq          # couleur par voyelle (4 bandes, dB)
                 print(f"{'':14}voyelles (dB à 380/1000/2100/3400 Hz) {veq}")
+        if floop.get(choir):
+            styles[choir]["fmt"] = floop[choir]      # F1, F2 par voyelle (log du facteur, 0.37)
+            print(f"{'':14}formants (log F1/F2) {floop[choir]}")
         if choir in bright:
             styles[choir]["hf"] = round(bright[choir]["hf"], 1)        # aigus de la voix (dB)
             styles[choir]["cons"] = round(bright[choir]["cons"], 1)    # bruit des consonnes (dB)
